@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-11-26 14:47:19
+Date: 2026-11-30 13:02:28
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -21080,7 +21080,10 @@ class MembershipEmailPreferencesDto implements IConvertible
     // @DataMember
     MembershipEmailActionSettingsDto? deactivationViaEmail;
 
-    MembershipEmailPreferencesDto({this.registrationViaEmail,this.verificationViaEmail,this.passwordResetViaEmail,this.invitationViaEmail,this.deactivationViaEmail});
+    // @DataMember
+    MembershipEmailActionSettingsDto? passwordChangedViaEmail;
+
+    MembershipEmailPreferencesDto({this.registrationViaEmail,this.verificationViaEmail,this.passwordResetViaEmail,this.invitationViaEmail,this.deactivationViaEmail,this.passwordChangedViaEmail});
     MembershipEmailPreferencesDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -21089,6 +21092,7 @@ class MembershipEmailPreferencesDto implements IConvertible
         passwordResetViaEmail = JsonConverters.fromJson(json['passwordResetViaEmail'],'MembershipEmailActionSettingsDto',context!);
         invitationViaEmail = JsonConverters.fromJson(json['invitationViaEmail'],'MembershipEmailActionSettingsDto',context!);
         deactivationViaEmail = JsonConverters.fromJson(json['deactivationViaEmail'],'MembershipEmailActionSettingsDto',context!);
+        passwordChangedViaEmail = JsonConverters.fromJson(json['passwordChangedViaEmail'],'MembershipEmailActionSettingsDto',context!);
         return this;
     }
 
@@ -21097,7 +21101,8 @@ class MembershipEmailPreferencesDto implements IConvertible
         'verificationViaEmail': JsonConverters.toJson(verificationViaEmail,'MembershipEmailActionSettingsDto',context!),
         'passwordResetViaEmail': JsonConverters.toJson(passwordResetViaEmail,'MembershipEmailActionSettingsDto',context!),
         'invitationViaEmail': JsonConverters.toJson(invitationViaEmail,'MembershipEmailActionSettingsDto',context!),
-        'deactivationViaEmail': JsonConverters.toJson(deactivationViaEmail,'MembershipEmailActionSettingsDto',context!)
+        'deactivationViaEmail': JsonConverters.toJson(deactivationViaEmail,'MembershipEmailActionSettingsDto',context!),
+        'passwordChangedViaEmail': JsonConverters.toJson(passwordChangedViaEmail,'MembershipEmailActionSettingsDto',context!)
     };
 
     getTypeName() => "MembershipEmailPreferencesDto";
@@ -32004,17 +32009,22 @@ class CreateAccountResponse extends IdResponse implements IConvertible
     // @DataMember
     String? token;
 
-    CreateAccountResponse({this.token});
+    // @DataMember
+    AuthenticateResponse? auth;
+
+    CreateAccountResponse({this.token,this.auth});
     CreateAccountResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         token = json['token'];
+        auth = JsonConverters.fromJson(json['auth'],'AuthenticateResponse',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'token': token
+        'token': token,
+        'auth': JsonConverters.toJson(auth,'AuthenticateResponse',context!)
     });
 
     getTypeName() => "CreateAccountResponse";
@@ -37437,6 +37447,69 @@ class GetFolderFilesResponse extends ResponseBase implements IConvertible
     });
 
     getTypeName() => "GetFolderFilesResponse";
+    TypeContext? context = _ctx;
+}
+
+class ImportFileFromLinkResponse extends ResponseBase implements IConvertible
+{
+    String? path;
+    String? fileName;
+    int? sizeBytes;
+    String? contentType;
+    bool? verified;
+
+    ImportFileFromLinkResponse({this.path,this.fileName,this.sizeBytes,this.contentType,this.verified});
+    ImportFileFromLinkResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        path = json['path'];
+        fileName = json['fileName'];
+        sizeBytes = json['sizeBytes'];
+        contentType = json['contentType'];
+        verified = json['verified'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'path': path,
+        'fileName': fileName,
+        'sizeBytes': sizeBytes,
+        'contentType': contentType,
+        'verified': verified
+    });
+
+    getTypeName() => "ImportFileFromLinkResponse";
+    TypeContext? context = _ctx;
+}
+
+class RequestFileUploadLinkResponse extends ResponseBase implements IConvertible
+{
+    String? uploadUrl;
+    String? method;
+    String? contentType;
+    String? next;
+
+    RequestFileUploadLinkResponse({this.uploadUrl,this.method,this.contentType,this.next});
+    RequestFileUploadLinkResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        uploadUrl = json['uploadUrl'];
+        method = json['method'];
+        contentType = json['contentType'];
+        next = json['next'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'uploadUrl': uploadUrl,
+        'method': method,
+        'contentType': contentType,
+        'next': next
+    });
+
+    getTypeName() => "RequestFileUploadLinkResponse";
     TypeContext? context = _ctx;
 }
 
@@ -46120,9 +46193,9 @@ class GetAuthorizationSettings extends CodeMashRequestBase implements IReturn<Ge
 class GetMembershipEmailBindings extends CodeMashRequestBase implements IReturn<GetMembershipEmailBindingsResponse>, IConvertible, IGet
 {
     /**
-    * Welcome, Verification, PasswordReset, Invitation, Deactivation or LoginAlert.
+    * Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert or PasswordChanged.
     */
-    // @ApiMember(Description="Welcome, Verification, PasswordReset, Invitation, Deactivation or LoginAlert.", IsRequired=true)
+    // @ApiMember(Description="Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert or PasswordChanged.", IsRequired=true)
     String setting = "";
 
     /**
@@ -46263,15 +46336,27 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
     String? welcomeEmailTemplate;
 
     /**
-    * With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.
+    * Setting = 'AllowPasswordChangedEmail': true = a password change or a finished reset sends the "Your password was changed" security e-mail (the default), false = it sends nothing.
     */
-    // @ApiMember(Description="With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.")
+    // @ApiMember(Description="Setting = 'AllowPasswordChangedEmail': true = a password change or a finished reset sends the \"Your password was changed\" security e-mail (the default), false = it sends nothing.")
+    bool? allowPasswordChangedEmail;
+
+    /**
+    * Setting = 'PasswordChangedTemplate': the "Password changed" e-mail template id (tmpl_…) of this environment; empty = the built-in "Password changed" template.
+    */
+    // @ApiMember(Description="Setting = 'PasswordChangedTemplate': the \"Password changed\" e-mail template id (tmpl_…) of this environment; empty = the built-in \"Password changed\" template.")
+    String? passwordChangedEmailTemplate;
+
+    /**
+    * With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate, PasswordChangedTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.
+    */
+    // @ApiMember(Description="With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate, PasswordChangedTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.")
     List<MembershipTokenBindingDto>? bindings;
 
     /**
-    * Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert).
+    * Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert, PasswordChanged).
     */
-    // @ApiMember(Description="Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert).")
+    // @ApiMember(Description="Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert, PasswordChanged).")
     String? bindingsEvent;
 
     int minLength = 0;
@@ -46286,7 +46371,7 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
     int? maxSpecial;
     String? allowedSpecial;
 
-    UpdateAuthorizationSettings({this.setting,this.defaultRoles,this.allowedRegistrationRoles,this.allowGuestUsers,this.guestCleanupPeriodDays,this.userRegistersAsRole,this.guestRegistersAsRole,this.allowedRegisterRoles,this.needVerification,this.verificationEmailTemplate,this.deactivationEmailTemplate,this.allowInviteUsers,this.allowDeactivateUsers,this.inviteUserEmailTemplate,this.invitationExpiration,this.emailVerificationExpiration,this.deactivationExpiration,this.defaultSubscribeToNews,this.allowEmailRegistration,this.inviteOnly,this.allowAnyoneToSignUp,this.allowResetPassword,this.resetPasswordEmailTemplate,this.resetPasswordTokenExpiration,this.resetPasswordCallback,this.requireEmailVerification,this.verificationCallback,this.welcomeEmailTemplate,this.bindings,this.bindingsEvent,this.minLength=0,this.maxLength,this.minNumbers,this.maxNumbers,this.minUpper,this.maxUpper,this.minLower,this.maxLower,this.minSpecial,this.maxSpecial,this.allowedSpecial});
+    UpdateAuthorizationSettings({this.setting,this.defaultRoles,this.allowedRegistrationRoles,this.allowGuestUsers,this.guestCleanupPeriodDays,this.userRegistersAsRole,this.guestRegistersAsRole,this.allowedRegisterRoles,this.needVerification,this.verificationEmailTemplate,this.deactivationEmailTemplate,this.allowInviteUsers,this.allowDeactivateUsers,this.inviteUserEmailTemplate,this.invitationExpiration,this.emailVerificationExpiration,this.deactivationExpiration,this.defaultSubscribeToNews,this.allowEmailRegistration,this.inviteOnly,this.allowAnyoneToSignUp,this.allowResetPassword,this.resetPasswordEmailTemplate,this.resetPasswordTokenExpiration,this.resetPasswordCallback,this.requireEmailVerification,this.verificationCallback,this.welcomeEmailTemplate,this.allowPasswordChangedEmail,this.passwordChangedEmailTemplate,this.bindings,this.bindingsEvent,this.minLength=0,this.maxLength,this.minNumbers,this.maxNumbers,this.minUpper,this.maxUpper,this.minLower,this.maxLower,this.minSpecial,this.maxSpecial,this.allowedSpecial});
     UpdateAuthorizationSettings.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -46319,6 +46404,8 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
         requireEmailVerification = json['requireEmailVerification'];
         verificationCallback = json['verificationCallback'];
         welcomeEmailTemplate = json['welcomeEmailTemplate'];
+        allowPasswordChangedEmail = json['allowPasswordChangedEmail'];
+        passwordChangedEmailTemplate = json['passwordChangedEmailTemplate'];
         bindings = JsonConverters.fromJson(json['bindings'],'List<MembershipTokenBindingDto>',context!);
         bindingsEvent = json['bindingsEvent'];
         minLength = json['minLength'] ?? 0;
@@ -46364,6 +46451,8 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
         'requireEmailVerification': requireEmailVerification,
         'verificationCallback': verificationCallback,
         'welcomeEmailTemplate': welcomeEmailTemplate,
+        'allowPasswordChangedEmail': allowPasswordChangedEmail,
+        'passwordChangedEmailTemplate': passwordChangedEmailTemplate,
         'bindings': JsonConverters.toJson(bindings,'List<MembershipTokenBindingDto>',context!),
         'bindingsEvent': bindingsEvent,
         'minLength': minLength,
@@ -53507,10 +53596,10 @@ class ResumeCodeWorkflowRun extends CodeMashRequestBase implements IReturn<Workf
 }
 
 /**
-* Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.
+* What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.
 */
 // @Route("/{version}/code/workflows/resume/{Token}", "GET")
-// @Api(Description="Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.")
+// @Api(Description="What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.")
 // @DataContract
 class OpenCodeWorkflowResumeLink extends RequestBase implements IReturn<CodeWorkflowResumeLinkResponse>, IConvertible, IGet
 {
@@ -53541,10 +53630,10 @@ class OpenCodeWorkflowResumeLink extends RequestBase implements IReturn<CodeWork
 }
 
 /**
-* Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.
+* Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.
 */
 // @Route("/{version}/code/workflows/resume/{Token}", "POST")
-// @Api(Description="Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.")
+// @Api(Description="Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.")
 // @DataContract
 class UseCodeWorkflowResumeLink extends RequestBase implements IReturn<WorkflowRunResponse>, IConvertible, IPost
 {
@@ -59161,6 +59250,50 @@ class MakeFolderPublicRequest extends CodeMashRequestBase implements IReturn<IdR
     TypeContext? context = _ctx;
 }
 
+// @Route("/{version}/files/upload-link/commit", "POST")
+class CommitFileUploadLink extends CodeMashRequestBase implements IReturn<EmptyResponse>, IConvertible, IPost
+{
+    /**
+    * The files integration id, as given to request_file_upload_link.
+    */
+    // @ApiMember(Description="The files integration id, as given to request_file_upload_link.", IsRequired=true)
+    String filesIntegrationId = "";
+
+    /**
+    * The same Path as given to request_file_upload_link.
+    */
+    // @ApiMember(Description="The same Path as given to request_file_upload_link.", IsRequired=true)
+    String path = "";
+
+    /**
+    * Optional. The name people see; the last part of Path when absent.
+    */
+    // @ApiMember(Description="Optional. The name people see; the last part of Path when absent.")
+    String? fileName;
+
+    CommitFileUploadLink({this.filesIntegrationId="",this.path="",this.fileName});
+    CommitFileUploadLink.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        filesIntegrationId = json['filesIntegrationId'] ?? "";
+        path = json['path'] ?? "";
+        fileName = json['fileName'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'filesIntegrationId': filesIntegrationId,
+        'path': path,
+        'fileName': fileName
+    });
+
+    createResponse() => EmptyResponse();
+    getResponseTypeName() => "EmptyResponse";
+    getTypeName() => "CommitFileUploadLink";
+    TypeContext? context = _ctx;
+}
+
 // @Route("/{version}/files/folder", "GET")
 class GetFolderFiles extends CodeMashListPaginationRequestBase implements IReturn<GetFolderFilesResponse>, IConvertible, IGet
 {
@@ -59194,6 +59327,110 @@ class GetFolderFiles extends CodeMashListPaginationRequestBase implements IRetur
     createResponse() => GetFolderFilesResponse();
     getResponseTypeName() => "GetFolderFilesResponse";
     getTypeName() => "GetFolderFiles";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/files/import", "POST")
+class ImportFileFromLink extends CodeMashRequestBase implements IReturn<ImportFileFromLinkResponse>, IConvertible, IPost
+{
+    /**
+    * The files integration id to store into, from get_files_integrations.
+    */
+    // @ApiMember(Description="The files integration id to store into, from get_files_integrations.", IsRequired=true)
+    String filesIntegrationId = "";
+
+    /**
+    * The public https link of the file. Signed links are fine; their query is never shown or logged.
+    */
+    // @ApiMember(Description="The public https link of the file. Signed links are fine; their query is never shown or logged.", IsRequired=true)
+    String url = "";
+
+    /**
+    * Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4.
+    */
+    // @ApiMember(Description="Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4.", IsRequired=true)
+    String path = "";
+
+    /**
+    * Optional. The name people see; the last part of Path when absent.
+    */
+    // @ApiMember(Description="Optional. The name people see; the last part of Path when absent.")
+    String? fileName;
+
+    ImportFileFromLink({this.filesIntegrationId="",this.url="",this.path="",this.fileName});
+    ImportFileFromLink.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        filesIntegrationId = json['filesIntegrationId'] ?? "";
+        url = json['url'] ?? "";
+        path = json['path'] ?? "";
+        fileName = json['fileName'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'filesIntegrationId': filesIntegrationId,
+        'url': url,
+        'path': path,
+        'fileName': fileName
+    });
+
+    createResponse() => ImportFileFromLinkResponse();
+    getResponseTypeName() => "ImportFileFromLinkResponse";
+    getTypeName() => "ImportFileFromLink";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/files/upload-link", "POST")
+class RequestFileUploadLink extends CodeMashRequestBase implements IReturn<RequestFileUploadLinkResponse>, IConvertible, IPost
+{
+    /**
+    * The files integration id to store into, from get_files_integrations.
+    */
+    // @ApiMember(Description="The files integration id to store into, from get_files_integrations.", IsRequired=true)
+    String filesIntegrationId = "";
+
+    /**
+    * Where the file goes, folders included, e.g. marketing/launch/cover.png.
+    */
+    // @ApiMember(Description="Where the file goes, folders included, e.g. marketing/launch/cover.png.", IsRequired=true)
+    String path = "";
+
+    /**
+    * The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.
+    */
+    // @ApiMember(Description="The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.", IsRequired=true)
+    String fileContentType = "";
+
+    /**
+    * Optional. How long the link works, in seconds (default 15 minutes).
+    */
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    int? expirationSeconds;
+
+    RequestFileUploadLink({this.filesIntegrationId="",this.path="",this.fileContentType="",this.expirationSeconds});
+    RequestFileUploadLink.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        filesIntegrationId = json['filesIntegrationId'] ?? "";
+        path = json['path'] ?? "";
+        fileContentType = json['fileContentType'] ?? "";
+        expirationSeconds = json['expirationSeconds'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'filesIntegrationId': filesIntegrationId,
+        'path': path,
+        'fileContentType': fileContentType,
+        'expirationSeconds': expirationSeconds
+    });
+
+    createResponse() => RequestFileUploadLinkResponse();
+    getResponseTypeName() => "RequestFileUploadLinkResponse";
+    getTypeName() => "RequestFileUploadLink";
     TypeContext? context = _ctx;
 }
 
@@ -63685,6 +63922,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'GetFolderFilesResponse': TypeInfo(TypeOf.Class, create:() => GetFolderFilesResponse()),
     'PaginatedResponse<FileResourceRefDto>': TypeInfo(TypeOf.Class, create:() => PaginatedResponse<FileResourceRefDto>()),
     'List<PublicFolderDto>': TypeInfo(TypeOf.Class, create:() => <PublicFolderDto>[]),
+    'ImportFileFromLinkResponse': TypeInfo(TypeOf.Class, create:() => ImportFileFromLinkResponse()),
+    'RequestFileUploadLinkResponse': TypeInfo(TypeOf.Class, create:() => RequestFileUploadLinkResponse()),
     'GetCollectionImportResponse': TypeInfo(TypeOf.Class, create:() => GetCollectionImportResponse()),
     'GetCollectionImportsResponse': TypeInfo(TypeOf.Class, create:() => GetCollectionImportsResponse()),
     'PaginatedResponse<CollectionImportDto>': TypeInfo(TypeOf.Class, create:() => PaginatedResponse<CollectionImportDto>()),
@@ -64317,7 +64556,10 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'MakeFilePublicRequest': TypeInfo(TypeOf.Class, create:() => MakeFilePublicRequest()),
     'MakeFolderPrivateRequest': TypeInfo(TypeOf.Class, create:() => MakeFolderPrivateRequest()),
     'MakeFolderPublicRequest': TypeInfo(TypeOf.Class, create:() => MakeFolderPublicRequest()),
+    'CommitFileUploadLink': TypeInfo(TypeOf.Class, create:() => CommitFileUploadLink()),
     'GetFolderFiles': TypeInfo(TypeOf.Class, create:() => GetFolderFiles()),
+    'ImportFileFromLink': TypeInfo(TypeOf.Class, create:() => ImportFileFromLink()),
+    'RequestFileUploadLink': TypeInfo(TypeOf.Class, create:() => RequestFileUploadLink()),
     'CreateCollectionImport': TypeInfo(TypeOf.Class, create:() => CreateCollectionImport()),
     'DeleteCollectionImportRequest': TypeInfo(TypeOf.Class, create:() => DeleteCollectionImportRequest()),
     'GetCollectionImport': TypeInfo(TypeOf.Class, create:() => GetCollectionImport()),
