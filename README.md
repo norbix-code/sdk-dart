@@ -324,7 +324,169 @@ await api.auth.signIn(userName: email, password: password, rememberMe: true);
 Project users can sign in with Google, Apple, Microsoft, GitHub, Facebook, X or
 Okta. The project's enabled providers are in the public config
 (`publicProjects.getPublicProjectConfig` → `auth.socialSignIn`: `provider`,
-`displayName`, `startPath`).
+`displayName`, `startPath`, `startUrl` — the absolute start on the project's
+own API host, the same link `socialSignInUrl` builds — and `callbackUrl`, the
+redirect URI to register at the provider).
+
+The flow on every platform:
+
+1. **Start** — a browser navigation (not a call) to
+   `https://pr-<32 hex>.api.norbix.ai/v3/membership/auth/social/<provider>?projectId=pr_…[&env=TEST][&mode=…][&returnUrl=…][&codeChallenge=…]`.
+   The gateway sets a short cookie and redirects to the provider.
+2. The provider sends the browser back to the gateway's **callback** on the
+   same project host.
+3. The gateway redirects to the **app page**: `?code=<one-time>&provider=<p>`
+   (a link: `&intent=link`) or `?error=<reason>`. The app page is `returnUrl`
+   when given and allowed, else the OAuth mode's Callback URL.
+4. **Exchange** — `POST …/social/<provider>/exchange {code, codeVerifier?}`
+   gives the project JWT. The code lasts 2 minutes and works once.
+
+### Redirect URI to register at the provider
+
+`https://pr-<32 hex>.api.norbix.ai/v3/membership/auth/social/<provider>/callback/pr_…/<ENV>`
+— one per environment that signs users in (`PROD`, `TEST`, …). Cloud shows it
+ready to copy on each membership integration; the API gives it as
+`callbackUrl` (`hub.integrations` → `GET /v3/membership/integrations/{id}` →
+`item.callbackUrl`, and the public config's `auth.socialSignIn[].callbackUrl`).
+Apple: put it in the Services ID's "Return URLs" and the project host under
+"Domains and Subdomains". An environment with no integration copy of its own
+uses the PROD copy, so the PROD OAuth client must register that
+environment's URI too.
+
+### Flutter (iOS, Android) and other native apps
+
+Open the start link in the **system browser auth session**, never an embedded
+web view (Google refuses embedded web views, and the sign-in cookie must stay
+in one browser). In Flutter use
+[`flutter_web_auth_2`](https://pub.dev/packages/flutter_web_auth_2); this SDK
+does not depend on it (or on Flutter) — add it to your app.
+
+1. **An OAuth mode for the app.** In Cloud, on the provider's membership
+   integration, add a mode per app (for example `ios`, `android`) whose
+   **Callback URL** is the app's own: a custom scheme
+   (`com.example.app://auth/callback`) or a universal / App Link (`https://…`).
+   A `returnUrl` cannot be an app scheme (it must be https on an allowed
+   origin), so a native app always sends `mode`.
+2. **PKCE** — required in practice for native apps: another app that
+   registered the same scheme cannot use an intercepted code without the
+   verifier. `beginSocialSignIn` makes it for you.
+3. **The code:**
+
+```dart
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+import 'package:norbix/norbix_api.dart';
+
+final api = NorbixApi(projectId: 'pr_…'); // env: 'TEST' for a test env
+
+Future<void> signInWithGoogle() async {
+  // The start link (project host, mode, PKCE challenge) and its verifier.
+  final start = api.users.beginSocialSignIn('google', mode: 'ios');
+
+  // Opens ASWebAuthenticationSession on iOS / Custom Tabs on Android and
+  // waits until the browser opens com.example.app://auth/callback?…
+  final callback = await FlutterWebAuth2.authenticate(
+    url: start.url.toString(),
+    callbackUrlScheme: 'com.example.app',
+  );
+
+  // error → SocialSignInError; a sign-in code is exchanged (no credentials).
+  final result = await api.users.completeSocialSignIn(callback,
+      codeVerifier: start.codeVerifier, env: start.env);
+  switch (result) {
+    case SocialSignedIn(:final bearerToken):
+      api.setBearerToken(bearerToken); // the SDK does not store it
+    case SocialSignInError(:final error):
+      showError(error); // access_denied, email_in_use, invite_only, …
+    case SocialLinkCode() || SocialNoReturn():
+      break; // not a sign-in answer
+  }
+}
+```
+
+`flutter_web_auth_2` setup (read from its README, version 6.1.0 — check the
+version you install):
+
+- **Android** — add its callback activity to `android/app/src/main/AndroidManifest.xml`
+  (`android:exported="true"` is needed from Android 12):
+
+  ```xml
+  <activity
+      android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+      android:exported="true"
+      android:taskAffinity="">
+    <intent-filter android:label="flutter_web_auth_2">
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.DEFAULT" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="com.example.app" />
+    </intent-filter>
+  </activity>
+  ```
+
+- **iOS / macOS** — a custom scheme needs no extra setup. An `https`
+  callback (universal link) needs Associated Domains, an
+  `apple-app-site-association` file on the domain, and `httpsHost` /
+  `httpsPath` in `FlutterWebAuth2Options`.
+- The scheme must start with a letter and use only lowercase letters,
+  digits, `+`, `-` and `.` (no `_`, no capitals) — and match the mode's
+  Callback URL exactly.
+- A failure in the browser session (the user closed it) is a
+  `PlatformException` from `authenticate`, not a Norbix error.
+
+The pair, in pure Dart (also usable from a desktop or server app that drives
+its own browser):
+
+- `users.beginSocialSignIn(provider, mode:, env:)` → `SocialSignInStart`
+  `{url, codeVerifier, provider, env}`. Sends nothing. Keep `codeVerifier`
+  in memory; never put it in a URL or a log.
+- `users.completeSocialSignIn(callbackUrl, codeVerifier:, env:)` →
+  `SocialSignedIn` (`bearerToken`, `userId`, `displayName`, `expiresAt`,
+  `credentialVersion`, `response`) after the exchange; or, with no call made,
+  `SocialSignInError` (`error=…`), `SocialLinkCode` (`intent=link`: finish it
+  with `users.linkIdentity`) or `SocialNoReturn`. Give it the same `env` as
+  the start: the code is only found in that environment.
+- `parseSocialReturn(url)` reads a callback (app scheme, https or a bare
+  query) without a call.
+
+**Not supported:** native "Sign in with Apple"
+(`ASAuthorizationAppleIDProvider`, `sign_in_with_apple`) and the native Google
+Sign-In / Credential Manager packages (`google_sign_in`) that give an
+**id token**: the gateway has no id-token exchange. Native apps use the
+browser flow above.
+
+**Not run on a device:** these native flows are covered by unit tests only;
+they have not been run on a device or simulator yet.
+
+### Flutter web and other browser apps
+
+On the web, use the **redirect flow**: the whole page goes to the start link
+and comes back to your https page with `?code=…`. The page reloads, so keep
+the PKCE verifier in `sessionStorage` (`package:web`), not in memory.
+
+- `returnUrl` must be absolute `https` (http only on localhost) and its
+  origin must be in the project's allowed origins (CORS) or be the project's
+  hosted Admin Portal; refused → the mode's failure page with
+  `error=return_url_not_allowed`. Without `returnUrl` the mode's Callback URL
+  is used.
+- Starting needs no SDK — a plain link works:
+  `<a href="{startUrl}&returnUrl={your https page}">Sign in with Google</a>`
+  (no PKCE then; the code is still bound to that browser by the cookie, and
+  lasts 2 minutes, once). Finishing always needs the exchange (one POST),
+  for example `completeSocialSignIn(Uri.base, codeVerifier: …)` on the return
+  page.
+
+### Errors on the app page
+
+`error=` is one of: `access_denied` (or another provider error),
+`email_in_use`, `invite_only`, `user_blocked`, `state_mismatch` (the callback
+came back in another browser, or the cookie was lost), `return_url_not_allowed`,
+`provider_not_available`, `integration_not_configured`, `provider_error`,
+`account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
+JSON errors at the start: `CM-ERRORS-MEMBERSHIP-050` (mode not found), `-052`
+(`returnUrl` refused and the mode has no failure page), `-059` (the PKCE
+challenge is not S256).
+
+### The calls one by one
 
 ```dart
 // 1. Open the start URL in the system browser (ASWebAuthenticationSession /
@@ -355,9 +517,10 @@ await api.users.linkIdentity(userId: 'usr_…',
     body: {'code': linkCode, 'codeVerifier': linkPkce.codeVerifier});
 ```
 
-- `socialSignInUrl(provider, mode:, returnUrl:)` puts the project id and a
-  non-PROD env in the query, because a navigation sends no headers. The start
-  and the provider callback have no call method.
+- `socialSignInUrl(provider, mode:, returnUrl:, codeChallenge:, env:)` puts
+  the project id and a non-PROD env in the query, because a navigation sends
+  no headers. It is built on the project's own API host, like the API calls.
+  The start and the provider callback have no call method.
 - `exchangeSocialSignInCode` sends no credentials, even when the client has a
   key or a JWT: the gateway refuses an old token on any route, and the
   exchange is how a user signs in again.
