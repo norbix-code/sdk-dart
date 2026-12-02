@@ -10,7 +10,7 @@ Not in scope: regenerated DTOs (`oAuthModes` / `nativeClientIds` / `appReturnUrl
 2. [done] feat(sdk-dart:membership:social): `users.signInWithIdToken` → POST /v3/membership/auth/social/{provider}/id-token → `SocialSignedIn`; `NorbixNonce.make()` (raw + sha256 hex)
 3. [done] test(sdk-dart:membership:social): FakeHttpDriver tests for the id-token call and the nonce; mode tests changed to returnUrl
 4. [done] docs(sdk-dart:membership:social): README — Flutter native (sign_in_with_apple, google_sign_in, flutter_facebook_auth), then flutter_web_auth_2 with returnUrl
-5. [doing] release(sdk-dart): pull request with nbx-ship --no-merge — do not merge until the gateway is released
+5. [done] release(sdk-dart): pull request open, not merged (waits for the gateway release) — https://github.com/norbix-code/sdk-dart/pull/91
 
 ## Changes
 | file (absolute, branch) | what changed | step |
