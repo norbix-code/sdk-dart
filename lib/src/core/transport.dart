@@ -293,22 +293,25 @@ class Transport {
   /// and a non-PROD env go into the query (`?projectId=…&env=…`), followed by
   /// [query] in order; null values are left out.
   ///
-  /// The link stays on the shared host (or the regional one, or the template
-  /// without its label), never the project's own: the gateway's sign-in
-  /// callback comes back to the shared host and its nonce cookie is
-  /// host-only.
+  /// The link is built on the same host as the API calls — the project's own
+  /// (`https://pr-<32 hex>.api.norbix.ai`, or the template / pasted project
+  /// host filled with its label) when the address serves one. The gateway's
+  /// provider callback comes back to that host, so its short sign-in cookie
+  /// does too; the shared host would refuse a project of another region
+  /// (CM-ERRORS-PROJECTS-040) before the start runs. [env] wins over the
+  /// client's env for this link.
   Uri navigationUrl({
     required String route,
     Map<String, Object?>? pathParams,
     Map<String, Object?>? query,
+    String? env,
   }) {
     final projectId = config.projectId ?? _pathDefault('projectId');
-    final env = config.env;
+    env ??= config.env;
     return _resolveUrl(
       route: route,
       pathParams: pathParams,
       projectId: projectId,
-      shared: true,
       query: <String, Object?>{
         'projectId': projectId,
         if (env.isNotEmpty && env != 'PROD') 'env': env,
@@ -322,7 +325,6 @@ class Transport {
     Map<String, Object?>? query,
     Map<String, Object?>? pathParams,
     String? projectId,
-    bool shared = false,
   }) {
     var normalizedRoute = route;
     // A per-call value wins over the client default, but only when it is
@@ -358,15 +360,15 @@ class Transport {
     //
     // Then the project host (API client only): on an address that serves one
     // a project's calls go to its own host — no region label on norbix.ai,
-    // its DNS record already points at its region. A navigation link uses
-    // the shared form of the same address.
+    // its DNS record already points at its region. A navigation link (the
+    // social sign-in start) goes to the same host.
     final clientRegion = config.region;
     var base = clientRegion == null
         ? config.baseUrl
         : composeRegionalBaseUrl(config.baseUrl, clientRegion);
     if (projectHosts) {
       final hosts = projectApiBaseUrl(base, projectId);
-      base = shared ? hosts.shared : hosts.project;
+      base = hosts.project;
     }
     final fullUrl = normalizedRoute.startsWith('/')
         ? '$base$normalizedRoute'

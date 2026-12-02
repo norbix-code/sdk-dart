@@ -112,9 +112,9 @@ String? composeProjectBaseUrl(String baseUrl, String? projectId) {
 /// - any other address (staging, localhost, `http://`, a plain own domain) is
 ///   used as given.
 ///
-/// `shared` is the same address without a project label; the social sign-in
-/// link is built on it. With a project id that does not decode, `project` is
-/// `shared`. Scheme, port and path are kept. Never throws.
+/// `shared` is the same address without a project label. The client sends
+/// API calls and the social sign-in start link to `project`. With a project
+/// id that does not decode, `project` is `shared`. Scheme, port and path are kept. Never throws.
 ({String project, String shared}) projectApiBaseUrl(
   String baseUrl,
   String? projectId,
