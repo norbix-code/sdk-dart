@@ -173,9 +173,12 @@ class UsersResource extends Resource {
   /// `GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&env=…][&mode=…][&returnUrl=…][&codeChallenge=…]`.
   ///
   /// Not a call: open it in the system browser (ASWebAuthenticationSession /
-  /// Custom Tabs, not an embedded web view) and the gateway redirects to the
-  /// provider. A navigation carries no headers, so the project id and a
-  /// non-PROD env travel in the query. [provider]: google, apple, microsoft,
+  /// Custom Tabs / `flutter_web_auth_2`, not an embedded web view) and the
+  /// gateway redirects to the provider. Built on the project's own API host,
+  /// the same host as the API calls (the public config's `startUrl`). A
+  /// navigation carries no headers, so the project id and a non-PROD env
+  /// travel in the query; [env] wins over the client's env.
+  /// [provider]: google, apple, microsoft,
   /// github, facebook, x or okta. [mode]: the integration's OAuth mode
   /// (default: the only one, else the first by name). [returnUrl]: the page
   /// to come back to — absolute https (http only on localhost), origin in the
@@ -186,9 +189,10 @@ class UsersResource extends Resource {
   ///
   /// Hand-written: the start route answers a 302, so it has no call method.
   Uri socialSignInUrl(String provider,
-      {String? mode, String? returnUrl, String? codeChallenge}) {
+      {String? mode, String? returnUrl, String? codeChallenge, String? env}) {
     return transport.navigationUrl(
       route: '/{version}/membership/auth/social/{provider}',
+      env: env,
       pathParams: <String, Object?>{'provider': provider},
       query: <String, Object?>{
         'mode': mode,

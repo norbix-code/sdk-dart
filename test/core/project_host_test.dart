@@ -198,8 +198,7 @@ void main() {
       expect(_headers(driver)[_project], equals(_virginia));
     });
 
-    test(
-        'the social sign-in link stays on the shared host (the callback comes back there)',
+    test('the social sign-in link is on the project host, like the API calls',
         () {
       final api = NorbixApi(projectId: _virginia, driver: FakeHttpDriver());
 
@@ -207,7 +206,7 @@ void main() {
 
       expect(
         url,
-        startsWith('https://api.norbix.ai/v3/membership/auth/social/google?'),
+        startsWith('$_virginiaHost/v3/membership/auth/social/google?'),
       );
       expect(url, contains('projectId=$_virginia'));
     });
@@ -280,7 +279,9 @@ void main() {
       expect(_url(driver), startsWith('https://nb-eu-germany.api.norbix.ai/'));
     });
 
-    test('the social sign-in link uses the regional shared host', () {
+    test(
+        'the social sign-in link is on the project host, not the regional shared host',
+        () {
       final api = NorbixApi(
         projectId: _germany,
         region: 'nb-eu-germany',
@@ -289,7 +290,7 @@ void main() {
 
       expect(
         api.users.socialSignInUrl('google').toString(),
-        startsWith('https://nb-eu-germany.api.norbix.ai/'),
+        startsWith('$_germanyHost/v3/membership/auth/social/google?'),
       );
     });
   });
@@ -542,7 +543,7 @@ void main() {
     });
 
     test(
-        'a written-out regional norbix.ai address: project host; sign-in link on the regional shared host',
+        'a written-out regional norbix.ai address: project host for calls and the sign-in link',
         () async {
       final driver = FakeHttpDriver();
       final api = apiOn(
@@ -557,9 +558,7 @@ void main() {
       expect(_headers(driver)[_project], equals(_germany));
       expect(
         api.users.socialSignInUrl('google').toString(),
-        startsWith(
-          'https://nb-eu-germany.api.norbix.ai/v3/membership/auth/social/google?',
-        ),
+        startsWith('$_germanyHost/v3/membership/auth/social/google?'),
       );
     });
 
@@ -578,7 +577,7 @@ void main() {
       expect(_headers(driver)['nb-region'], equals('nb-eu-germany'));
       expect(
         api.users.socialSignInUrl('google').toString(),
-        startsWith('https://nb-eu-germany.api.norbix.ai/'),
+        startsWith('$_germanyHost/'),
       );
     });
 
@@ -617,16 +616,14 @@ void main() {
       expect(_headers(driver).containsKey(_project), isFalse);
     });
 
-    test('a template: the sign-in link is on the shared address', () {
+    test('a template: the sign-in link is on the project host', () {
       final api = apiOn(template, _virginia, FakeHttpDriver());
 
       final url = api.users.socialSignInUrl('google').toString();
 
       expect(
         url,
-        startsWith(
-          'https://api.customer.com/v3/membership/auth/social/google?',
-        ),
+        startsWith('$customHost/v3/membership/auth/social/google?'),
       );
       expect(url, contains('projectId=$_virginia'));
     });
@@ -692,7 +689,9 @@ void main() {
       expect(_headers(driver)[_project], equals(_germany));
       expect(
         api.users.socialSignInUrl('google').toString(),
-        startsWith('https://api.customer.com/'),
+        startsWith(
+          'https://pr-184336d00e2141c3be5138e8dcf52e81.api.customer.com/v3/membership/auth/social/google?',
+        ),
       );
     });
 

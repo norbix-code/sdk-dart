@@ -224,8 +224,11 @@ What does not change:
 - a client with no project id, or with an id that is not a Norbix project
   id (`projectHostLabel` returns null), keeps the shared address (a
   template loses its label: `https://api.example.com`);
-- the social sign-in start link (`api.users.socialSignInUrl`) stays on the
-  shared address, where the gateway's callback returns.
+- the social sign-in start link (`api.users.socialSignInUrl`) is built on
+  the same host as the API calls — the project's own. Before this it was on
+  the shared address, which refuses a project of another region
+  (`CM-ERRORS-PROJECTS-040`); the provider's callback now comes back to the
+  project host.
 
 If your network filters outgoing traffic, allow `*.api.norbix.ai`.
 

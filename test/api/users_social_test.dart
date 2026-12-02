@@ -104,6 +104,32 @@ void main() {
           '&mode=app&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=$_challenge');
     });
 
+    test('an env argument wins over the client env', () {
+      final prod = _client(FakeHttpDriver());
+      expect(prod.users.socialSignInUrl('google', env: 'TEST').toString(),
+          'https://api.test/v3/membership/auth/social/google?projectId=pr_1&env=TEST');
+      final test = _client(FakeHttpDriver(), env: 'TEST');
+      expect(test.users.socialSignInUrl('google', env: 'PROD').toString(),
+          'https://api.test/v3/membership/auth/social/google?projectId=pr_1');
+    });
+
+    test(
+        'a Norbix project id: the link is on the project host, as the public config startUrl',
+        () {
+      // A Frankfurt project: the shared host (Virginia) would refuse it with
+      // CM-ERRORS-PROJECTS-040 before the start runs.
+      final api = NorbixApi(
+          projectId: 'pr_89W9MJvt0StwxsEvyohlJ',
+          region: 'nb-eu-germany',
+          env: 'TEST',
+          driver: FakeHttpDriver());
+      expect(
+          api.users.socialSignInUrl('google', mode: 'ios').toString(),
+          'https://pr-60d101b1938747659947d507192a5204.api.norbix.ai'
+          '/v3/membership/auth/social/google'
+          '?projectId=pr_89W9MJvt0StwxsEvyohlJ&env=TEST&mode=ios');
+    });
+
     test('escapes the provider', () {
       final url = _client(FakeHttpDriver()).users.socialSignInUrl('a/b');
       expect(url.toString(),
