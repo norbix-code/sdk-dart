@@ -420,29 +420,37 @@ integration's **web** client id. In Google Cloud, create an iOS client
 in the same project, and add both client ids to the integration's **native
 client ids** (`nativeClientIds`, Norbix Cloud → Membership → Google). On iOS
 also set `GIDClientID` (the iOS client id) and the reversed client id URL
-scheme in `Info.plist`, as the package's README says. Google takes the raw
-nonce. With `google_sign_in` 7.x:
+scheme in `Info.plist`, as the package's README says. With `google_sign_in`
+7.x, `initialize` must be called exactly once, so its `nonce` cannot be fresh
+per sign-in: leave it out. Norbix checks a Google token without a nonce the
+same way (signature, issuer, audience, expiry), only not "once".
 
 ```dart
 import 'package:google_sign_in/google_sign_in.dart';
 
+// Once, at app start.
+Future<void> setUpGoogle() => GoogleSignIn.instance.initialize(
+      serverClientId: '1234-web.apps.googleusercontent.com', // the integration's web client id
+    );
+
 Future<void> signInWithGoogle() async {
-  final nonce = NorbixNonce.make();
-  await GoogleSignIn.instance.initialize(
-    serverClientId: '1234-web.apps.googleusercontent.com', // the integration's web client id
-    nonce: nonce.raw, // Google: the raw value
-  );
   final account = await GoogleSignIn.instance.authenticate();
   final result = await api.users.signInWithIdToken('google',
-      idToken: account.authentication.idToken, rawNonce: nonce.raw);
+      idToken: account.authentication.idToken);
   api.setBearerToken(result.bearerToken);
 }
 ```
 
-**Facebook** (`flutter_facebook_auth`). On iOS, Limited Login gives a JWT
-(send it as `idToken`); on Android the SDK gives a classic access token
-(send it as `accessToken` — Norbix checks it with Facebook and that it
-belongs to the integration's app id).
+If you do pass `nonce:` to `initialize`, use `NorbixNonce.make().raw` (Google
+takes the raw value), keep it, and send the same value as `rawNonce`.
+
+**Facebook** (`flutter_facebook_auth` 7.x). On iOS, Limited Login gives a
+JWT (`AccessTokenType.limited`: send it as `idToken`); on Android the SDK
+gives a classic access token (send it as `accessToken` — Norbix checks it
+with Facebook and that it belongs to the integration's app id). The package
+does not say whether `nonce` is the raw value or its hash; Facebook's iOS SDK
+puts the value it gets into the token as is, and Norbix accepts either
+(raw or SHA-256 hex), as long as `rawNonce` is the raw value.
 
 ```dart
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
