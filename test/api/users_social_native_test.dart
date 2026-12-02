@@ -6,11 +6,13 @@ import 'package:test/test.dart';
 import '../_fake_driver.dart';
 
 /// The native-app pair (sup_5mQE): beginSocialSignIn → the start link with
-/// PKCE and a mode; completeSocialSignIn → reads the app's callback URL and
+/// PKCE and the app link as returnUrl; completeSocialSignIn → reads the app's callback URL and
 /// exchanges a sign-in code. Pure Dart: no Flutter, no browser.
 const _frankfurt = 'pr_89W9MJvt0StwxsEvyohlJ';
 const _frankfurtHost =
     'https://pr-60d101b1938747659947d507192a5204.api.norbix.ai';
+const _app = 'com.example.app://auth/callback';
+const _appEncoded = 'com.example.app%3A%2F%2Fauth%2Fcallback';
 
 NorbixApi _client(FakeHttpDriver driver, {String env = 'PROD'}) => NorbixApi(
       config: NorbixConfig(
@@ -32,13 +34,13 @@ HttpDriverResponse _tokenAnswer(int _) => const HttpDriverResponse(
 void main() {
   group('users.beginSocialSignIn', () {
     test(
-        'the start link: project host, project id, env, mode and the challenge of the verifier',
+        'the start link: project host, project id, env, returnUrl and the challenge of the verifier',
         () {
       final driver = FakeHttpDriver();
       final api = NorbixApi(
           projectId: _frankfurt, region: 'nb-eu-germany', driver: driver);
 
-      final start = api.users.beginSocialSignIn('google', mode: 'ios');
+      final start = api.users.beginSocialSignIn('google', returnUrl: _app);
 
       expect(start.provider, 'google');
       expect(start.env, isNull);
@@ -46,7 +48,7 @@ void main() {
       expect(
           start.url.toString(),
           '$_frankfurtHost/v3/membership/auth/social/google'
-          '?projectId=$_frankfurt&mode=ios'
+          '?projectId=$_frankfurt&returnUrl=$_appEncoded'
           '&codeChallenge=${pkceChallenge(start.codeVerifier)}');
       expect(start.url.toString(), isNot(contains(start.codeVerifier)));
       expect(driver.lastRequest, isNull);
@@ -55,18 +57,25 @@ void main() {
     test('env wins over the client env and is kept on the start', () {
       final start = _client(FakeHttpDriver())
           .users
-          .beginSocialSignIn('apple', mode: 'android', env: 'TEST');
+          .beginSocialSignIn('apple', returnUrl: _app, env: 'TEST');
       expect(start.env, 'TEST');
       expect(start.url.queryParameters['env'], 'TEST');
-      expect(start.url.queryParameters['mode'], 'android');
+      expect(start.url.queryParameters['returnUrl'], _app);
+      expect(start.url.queryParameters.containsKey('mode'), isFalse);
     });
 
     test('a fresh verifier each time', () {
       final users = _client(FakeHttpDriver()).users;
-      final a = users.beginSocialSignIn('google', mode: 'ios');
-      final b = users.beginSocialSignIn('google', mode: 'ios');
+      final a = users.beginSocialSignIn('google', returnUrl: _app);
+      final b = users.beginSocialSignIn('google', returnUrl: _app);
       expect(a.codeVerifier, isNot(b.codeVerifier));
       expect(a.url, isNot(b.url));
+    });
+
+    test('a blank returnUrl is refused before anything is built', () {
+      final users = _client(FakeHttpDriver()).users;
+      expect(() => users.beginSocialSignIn('google', returnUrl: ' '),
+          throwsArgumentError);
     });
   });
 
@@ -175,7 +184,7 @@ void main() {
       final driver = FakeHttpDriver(_tokenAnswer);
       final api = NorbixApi(projectId: _frankfurt, driver: driver);
       final start =
-          api.users.beginSocialSignIn('google', mode: 'ios', env: 'TEST');
+          api.users.beginSocialSignIn('google', returnUrl: _app, env: 'TEST');
 
       await api.users.completeSocialSignIn(
           'com.example.app://auth/callback?code=c&provider=google',

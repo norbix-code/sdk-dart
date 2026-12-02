@@ -72,16 +72,14 @@ void main() {
       expect(driver.lastRequest, isNull);
     });
 
-    test('encodes mode and returnUrl', () {
+    test('encodes returnUrl; no mode', () {
       final url = _client(FakeHttpDriver()).users.socialSignInUrl('github',
-          mode: 'Admin portal & app',
           returnUrl: 'https://app.example.com/oauth/callback?next=/a b&x=1');
       expect(
           url.toString(),
           'https://api.test/v3/membership/auth/social/github?projectId=pr_1'
-          '&mode=Admin+portal+%26+app'
           '&returnUrl=https%3A%2F%2Fapp.example.com%2Foauth%2Fcallback%3Fnext%3D%2Fa+b%26x%3D1');
-      expect(url.queryParameters['mode'], 'Admin portal & app');
+      expect(url.queryParameters.containsKey('mode'), isFalse);
       expect(url.queryParameters['returnUrl'],
           'https://app.example.com/oauth/callback?next=/a b&x=1');
     });
@@ -95,13 +93,11 @@ void main() {
 
     test('carries the PKCE codeChallenge last', () {
       final url = _client(FakeHttpDriver()).users.socialSignInUrl('google',
-          mode: 'app',
-          returnUrl: 'https://app.test/cb',
-          codeChallenge: _challenge);
+          returnUrl: 'https://app.test/cb', codeChallenge: _challenge);
       expect(
           url.toString(),
           'https://api.test/v3/membership/auth/social/google?projectId=pr_1'
-          '&mode=app&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=$_challenge');
+          '&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=$_challenge');
     });
 
     test('an env argument wins over the client env', () {
@@ -124,10 +120,14 @@ void main() {
           env: 'TEST',
           driver: FakeHttpDriver());
       expect(
-          api.users.socialSignInUrl('google', mode: 'ios').toString(),
+          api.users
+              .socialSignInUrl('google',
+                  returnUrl: 'com.example.app://auth/callback')
+              .toString(),
           'https://pr-60d101b1938747659947d507192a5204.api.norbix.ai'
           '/v3/membership/auth/social/google'
-          '?projectId=pr_89W9MJvt0StwxsEvyohlJ&env=TEST&mode=ios');
+          '?projectId=pr_89W9MJvt0StwxsEvyohlJ&env=TEST'
+          '&returnUrl=com.example.app%3A%2F%2Fauth%2Fcallback');
     });
 
     test('escapes the provider', () {
@@ -167,12 +167,11 @@ void main() {
     });
 
     test(
-        'startLinkIdentity sends POST .../{UserId}/link-identity/start {provider, mode, returnUrl}',
+        'startLinkIdentity sends POST .../{UserId}/link-identity/start {provider, returnUrl}',
         () async {
       final driver = FakeHttpDriver();
       final body = {
         'provider': 'google',
-        'mode': 'app',
         'returnUrl': 'https://app.example.com/settings',
       };
       await _client(driver)

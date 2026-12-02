@@ -1,9 +1,50 @@
-/// Social sign-in for native apps (iOS, Android, Flutter, desktop): the pure
-/// Dart half of the browser flow. No platform package is needed here; the
-/// app opens [SocialSignInStart.url] in the system browser auth session
-/// (`flutter_web_auth_2`, ASWebAuthenticationSession, Custom Tabs) and hands
-/// the callback URL back to `api.users.completeSocialSignIn`.
+/// Social sign-in for apps (iOS, Android, Flutter, desktop): the pure Dart
+/// half. No platform package is needed here. Two ways: the native way (the
+/// provider's own sign-in gives an ID token → `api.users.signInWithIdToken`,
+/// with a [NorbixNonce]) and the browser way (the app opens
+/// [SocialSignInStart.url] in the system browser auth session —
+/// `flutter_web_auth_2`, ASWebAuthenticationSession, Custom Tabs — and hands
+/// the callback URL back to `api.users.completeSocialSignIn`).
 library;
+
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart' as crypto;
+
+/// A nonce for the native sign-in: [raw] is a fresh random string (32 bytes
+/// from `Random.secure()`, base64url, 43 characters) and [sha256] its SHA-256
+/// as lower-case hex.
+///
+/// Give the provider what it asks for — `sign_in_with_apple` and Facebook
+/// Limited Login take [sha256], Google takes [raw] — and always send [raw] as
+/// `rawNonce` to `api.users.signInWithIdToken`. A token with a nonce works
+/// once.
+class NorbixNonce {
+  const NorbixNonce(this.raw, this.sha256);
+
+  /// A fresh nonce.
+  factory NorbixNonce.make() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    final raw = base64Url.encode(bytes).replaceAll('=', '');
+    return NorbixNonce(raw, sha256Hex(raw));
+  }
+
+  /// The random string the app keeps and sends as `rawNonce`.
+  final String raw;
+
+  /// SHA-256 of [raw] as lower-case hex (64 characters).
+  final String sha256;
+
+  /// SHA-256 of [text] (UTF-8) as lower-case hex — what Apple's `nonce`
+  /// expects.
+  static String sha256Hex(String text) =>
+      crypto.sha256.convert(utf8.encode(text)).toString();
+
+  @override
+  String toString() => 'NorbixNonce(raw: ***, sha256: $sha256)';
+}
 
 /// What `api.users.beginSocialSignIn` gives: the start [url] and the PKCE
 /// [codeVerifier] that belongs to it.
@@ -20,7 +61,7 @@ class SocialSignInStart {
   });
 
   /// The start link on the project's own API host. It carries the project
-  /// id, a non-PROD env, the `mode` and the PKCE `codeChallenge`.
+  /// id, a non-PROD env, the `returnUrl` and the PKCE `codeChallenge`.
   final Uri url;
 
   /// The PKCE verifier (43 characters). The exchange needs it.

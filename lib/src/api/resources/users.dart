@@ -131,7 +131,9 @@ class UsersResource extends Resource {
   /// `POST /{version}/membership/auth/{UserId}/link-identity/start`
   ///
   /// Starts linking a social provider to the signed-in user (yourself only).
-  /// Body: `{'provider': …, 'mode'?: …, 'returnUrl'?: …}`. Answers
+  /// Body: `{'provider': …, 'returnUrl'?: …, 'codeChallenge'?: …}` —
+  /// `returnUrl` is a page on an allowed origin or one of the project's app
+  /// return addresses. Answers
   /// `{'authorizeUrl': …}`; send the browser there.
   Future<Object?> startLinkIdentity(
       {required Object userId,
@@ -172,7 +174,7 @@ class UsersResource extends Resource {
   }
 
   /// The URL that starts a project social sign-in:
-  /// `GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&env=…][&mode=…][&returnUrl=…][&codeChallenge=…]`.
+  /// `GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&env=…][&returnUrl=…][&codeChallenge=…]`.
   ///
   /// Not a call: open it in the system browser (ASWebAuthenticationSession /
   /// Custom Tabs / `flutter_web_auth_2`, not an embedded web view) and the
@@ -180,55 +182,119 @@ class UsersResource extends Resource {
   /// the same host as the API calls (the public config's `startUrl`). A
   /// navigation carries no headers, so the project id and a non-PROD env
   /// travel in the query; [env] wins over the client's env.
-  /// [provider]: google, apple, microsoft,
-  /// github, facebook, x or okta. [mode]: the integration's OAuth mode
-  /// (default: the only one, else the first by name). [returnUrl]: the page
-  /// to come back to — absolute https (http only on localhost), origin in the
-  /// project's allowed origins. It gets `?code=…&provider=…` (or `?error=…`);
-  /// trade the code with [exchangeSocialSignInCode] within 2 minutes.
-  /// [codeChallenge]: PKCE S256 from `createPkcePair()`; the exchange then needs
-  /// `codeVerifier` in its body.
+  /// [provider]: google, apple, microsoft, github, facebook, x or okta.
+  /// [returnUrl]: where the user lands — an https page whose origin is in
+  /// the project's allowed origins (http only on localhost), or exactly one
+  /// of the project's **app return addresses** (Membership → App return
+  /// addresses, e.g. `com.example.app://auth/callback`). Not sent: the
+  /// environment's Admin Portal `/oauth/callback`. It gets
+  /// `?code=…&provider=…` (or `?error=…`); trade the code with
+  /// [exchangeSocialSignInCode] within 2 minutes. [codeChallenge]: PKCE S256
+  /// from `createPkcePair()`; the exchange then needs `codeVerifier` in its
+  /// body.
   ///
   /// Hand-written: the start route answers a 302, so it has no call method.
   Uri socialSignInUrl(String provider,
-      {String? mode, String? returnUrl, String? codeChallenge, String? env}) {
+      {String? returnUrl, String? codeChallenge, String? env}) {
     return transport.navigationUrl(
       route: '/{version}/membership/auth/social/{provider}',
       env: env,
       pathParams: <String, Object?>{'provider': provider},
       query: <String, Object?>{
-        'mode': mode,
         'returnUrl': returnUrl,
         'codeChallenge': codeChallenge,
       },
     );
   }
 
-  /// Native apps (iOS, Android, Flutter, desktop), step 1 of 2: the start
-  /// link for the system browser auth session, with PKCE.
+  /// The browser way for apps (iOS, Android, Flutter, desktop), step 1 of 2:
+  /// the start link for the system browser auth session, with PKCE.
   ///
-  /// Makes a fresh PKCE pair and builds [socialSignInUrl] with [mode] and the
-  /// challenge. [mode] is the integration's OAuth mode whose Callback URL is
-  /// the app's own (`com.example.app://auth/callback`, or a universal / App
-  /// Link) — an app scheme cannot be a `returnUrl`. [env] wins over the
-  /// client's env; give the same one to [completeSocialSignIn].
+  /// Makes a fresh PKCE pair and builds [socialSignInUrl] with [returnUrl]
+  /// and the challenge. [returnUrl] is your app link
+  /// (`com.example.app://auth/callback`, or a universal / App Link), saved
+  /// in Norbix Cloud under Membership → App return addresses. [env] wins
+  /// over the client's env; give the same one to [completeSocialSignIn].
   ///
   /// Open [SocialSignInStart.url] with `flutter_web_auth_2`
   /// (`FlutterWebAuth2.authenticate(url:, callbackUrlScheme:)`),
   /// ASWebAuthenticationSession or Custom Tabs — never an embedded web view —
-  /// and keep [SocialSignInStart.codeVerifier] in memory. Sends nothing.
+  /// and keep [SocialSignInStart.codeVerifier] in memory. Sends nothing. On
+  /// a phone, the native way ([signInWithIdToken]) needs no browser.
   ///
   /// Hand-written.
   SocialSignInStart beginSocialSignIn(String provider,
-      {required String mode, String? env}) {
+      {required String returnUrl, String? env}) {
+    if (returnUrl.trim().isEmpty) {
+      throw ArgumentError.value(returnUrl, 'returnUrl',
+          'your app link, saved in Norbix Cloud under Membership → App return addresses (e.g. com.example.app://auth/callback)');
+    }
     final pkce = createPkcePair();
     return SocialSignInStart(
       url: socialSignInUrl(provider,
-          mode: mode, codeChallenge: pkce.codeChallenge, env: env),
+          returnUrl: returnUrl, codeChallenge: pkce.codeChallenge, env: env),
       codeVerifier: pkce.codeVerifier,
       provider: provider,
       env: env,
     );
+  }
+
+  /// `POST /{version}/membership/auth/social/{Provider}/id-token` — the native
+  /// way on a phone: sign in with the token the provider's own sign-in gave
+  /// the app (`sign_in_with_apple`, `google_sign_in`, `flutter_facebook_auth`),
+  /// no browser. Same answer as the code exchange, as [SocialSignedIn].
+  ///
+  /// - [provider]: google, apple, microsoft, facebook or okta (GitHub and X
+  ///   have no ID token: use the browser way).
+  /// - [idToken]: the provider's ID token (a JWT). Its audience must be the
+  ///   integration's client id or a native client id (Google
+  ///   `nativeClientIds`), the app bundle id / Services ID (Apple), or the app
+  ///   id (Facebook Limited Login).
+  /// - [accessToken]: Facebook on Android only — the Facebook access token,
+  ///   sent instead of an ID token.
+  /// - [rawNonce]: the random string the app made ([NorbixNonce.make]) before
+  ///   it asked the provider. Required when the token carries a nonce.
+  /// - [givenName] / [familyName]: Apple only, from the first sign-in (Apple
+  ///   never puts the name in the token).
+  /// - [env]: the environment to sign in to (default: the client's).
+  ///
+  /// Sends no credentials. The SDK does not store the token: call
+  /// `api.setBearerToken(result.bearerToken)`. A refusal throws, as every
+  /// call does: CM-ERRORS-MEMBERSHIP-063 (token not valid, `meta.Reason`),
+  /// -049 (provider not offered), -054 (refused: `email_in_use`,
+  /// `invite_only`, …).
+  ///
+  /// Hand-written.
+  Future<SocialSignedIn> signInWithIdToken(String provider,
+      {String? idToken,
+      String? accessToken,
+      String? rawNonce,
+      String? givenName,
+      String? familyName,
+      String? env,
+      Map<String, String>? headers}) async {
+    String? given(String? v) => (v == null || v.trim().isEmpty) ? null : v;
+    final body = <String, Object?>{
+      if (given(idToken) != null) 'idToken': idToken,
+      if (given(accessToken) != null) 'accessToken': accessToken,
+    };
+    if (body.isEmpty) {
+      throw ArgumentError(
+          'idToken is required (or accessToken for Facebook on Android)');
+    }
+    if (given(rawNonce) != null) body['rawNonce'] = rawNonce;
+    if (given(givenName) != null) body['givenName'] = givenName!.trim();
+    if (given(familyName) != null) body['familyName'] = familyName!.trim();
+    final response = await transport.send(
+      route: '/{version}/membership/auth/social/{Provider}/id-token',
+      method: 'POST',
+      body: body,
+      headers: headers,
+      pathParams: <String, Object?>{'Provider': provider},
+      env: env,
+      authenticated: false,
+    );
+    return _signedIn(provider, response, 'the id-token sign-in');
   }
 
   /// Native apps, step 2 of 2 (works for a web return page too): read the
@@ -281,17 +347,21 @@ class UsersResource extends Resource {
       env: env,
       authenticated: false,
     );
+    return _signedIn(signIn.provider, response, 'the social sign-in exchange');
+  }
+
+  static SocialSignedIn _signedIn(
+      String provider, Object? response, String what) {
     final map = response is Map
         ? response.map((k, v) => MapEntry('$k', v as Object?))
         : const <String, Object?>{};
     final token = map['bearerToken'];
     if (token is! String || token.isEmpty) {
-      throw const FormatException(
-          'the social sign-in exchange answered without a bearerToken');
+      throw FormatException('$what answered without a bearerToken');
     }
     final meta = map['meta'];
     return SocialSignedIn(
-      provider: signIn.provider,
+      provider: provider,
       bearerToken: token,
       response: map,
       userId: map['userId']?.toString(),
