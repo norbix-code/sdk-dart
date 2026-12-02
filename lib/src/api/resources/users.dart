@@ -1,7 +1,9 @@
 // GENERATED FILE. Do not edit by hand.
 // Regenerate with: dart run tool/generate_resources.dart
 
+import '../../core/pkce.dart';
 import '../../core/resource.dart';
+import '../../core/social.dart';
 
 /// Project membership users (create, list, block, invite, register variants).
 class UsersResource extends Resource {
@@ -199,6 +201,104 @@ class UsersResource extends Resource {
         'returnUrl': returnUrl,
         'codeChallenge': codeChallenge,
       },
+    );
+  }
+
+  /// Native apps (iOS, Android, Flutter, desktop), step 1 of 2: the start
+  /// link for the system browser auth session, with PKCE.
+  ///
+  /// Makes a fresh PKCE pair and builds [socialSignInUrl] with [mode] and the
+  /// challenge. [mode] is the integration's OAuth mode whose Callback URL is
+  /// the app's own (`com.example.app://auth/callback`, or a universal / App
+  /// Link) — an app scheme cannot be a `returnUrl`. [env] wins over the
+  /// client's env; give the same one to [completeSocialSignIn].
+  ///
+  /// Open [SocialSignInStart.url] with `flutter_web_auth_2`
+  /// (`FlutterWebAuth2.authenticate(url:, callbackUrlScheme:)`),
+  /// ASWebAuthenticationSession or Custom Tabs — never an embedded web view —
+  /// and keep [SocialSignInStart.codeVerifier] in memory. Sends nothing.
+  ///
+  /// Hand-written.
+  SocialSignInStart beginSocialSignIn(String provider,
+      {required String mode, String? env}) {
+    final pkce = createPkcePair();
+    return SocialSignInStart(
+      url: socialSignInUrl(provider,
+          mode: mode, codeChallenge: pkce.codeChallenge, env: env),
+      codeVerifier: pkce.codeVerifier,
+      provider: provider,
+      env: env,
+    );
+  }
+
+  /// Native apps, step 2 of 2 (works for a web return page too): read the
+  /// callback URL the browser came back with and, for a sign-in code,
+  /// exchange it.
+  ///
+  /// [callbackUrl] is the [Uri] or [String] the auth session answered (or
+  /// only its query). In this order:
+  ///
+  /// 1. `error=…` → [SocialSignInError], no call;
+  /// 2. `intent=link` → [SocialLinkCode], no call (an exchange would use the
+  ///    link code up) — finish it with [linkIdentity];
+  /// 3. no `code` or no `provider` → [SocialNoReturn], no call;
+  /// 4. otherwise `POST …/social/{provider}/exchange` with `{code,
+  ///    codeVerifier}` (the provider from the callback; `codeVerifier` left
+  ///    out when null), no credentials, [env] as `norbix-env` →
+  ///    [SocialSignedIn].
+  ///
+  /// [codeVerifier]: [SocialSignInStart.codeVerifier] — required when the
+  /// start sent a challenge, refused when it did not
+  /// (CM-ERRORS-MEMBERSHIP-058). [env]: the same as at the start. A refused
+  /// exchange throws, as every call does (CM-ERRORS-MEMBERSHIP-051: the code
+  /// is used, expired or unknown). The SDK does not store the token: call
+  /// `api.setBearerToken(result.bearerToken)`.
+  ///
+  /// Hand-written.
+  Future<SocialSignInCompletion> completeSocialSignIn(Object? callbackUrl,
+      {String? codeVerifier, String? env, Map<String, String>? headers}) async {
+    final answer = parseSocialReturn(callbackUrl);
+    final SocialSignInCode signIn;
+    switch (answer) {
+      case SocialSignInCode():
+        signIn = answer;
+      case SocialLinkCode():
+        return answer;
+      case SocialSignInError():
+        return answer;
+      case SocialNoReturn():
+        return answer;
+    }
+    final response = await transport.send(
+      route: '/{version}/membership/auth/social/{Provider}/exchange',
+      method: 'POST',
+      body: <String, Object?>{
+        'code': signIn.code,
+        if (codeVerifier != null) 'codeVerifier': codeVerifier,
+      },
+      headers: headers,
+      pathParams: <String, Object?>{'Provider': signIn.provider},
+      env: env,
+      authenticated: false,
+    );
+    final map = response is Map
+        ? response.map((k, v) => MapEntry('$k', v as Object?))
+        : const <String, Object?>{};
+    final token = map['bearerToken'];
+    if (token is! String || token.isEmpty) {
+      throw const FormatException(
+          'the social sign-in exchange answered without a bearerToken');
+    }
+    final meta = map['meta'];
+    return SocialSignedIn(
+      provider: signIn.provider,
+      bearerToken: token,
+      response: map,
+      userId: map['userId']?.toString(),
+      displayName: map['displayName']?.toString(),
+      expiresAt: map['expiresAt']?.toString(),
+      credentialVersion:
+          meta is Map ? meta['credentialVersion']?.toString() : null,
     );
   }
 
