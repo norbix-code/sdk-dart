@@ -7778,18 +7778,21 @@ class PaymentOrderEventDto implements IConvertible
 class MembershipIntegrationDto extends IntegrationDto implements IConvertible
 {
     MembershipProvider? provider;
+    String? callbackUrl;
 
-    MembershipIntegrationDto({this.provider});
+    MembershipIntegrationDto({this.provider,this.callbackUrl});
     MembershipIntegrationDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         provider = JsonConverters.fromJson(json['provider'],'MembershipProvider',context!);
+        callbackUrl = json['callbackUrl'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'provider': JsonConverters.toJson(provider,'MembershipProvider',context!)
+        'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
+        'callbackUrl': callbackUrl
     });
 
     getTypeName() => "MembershipIntegrationDto";
@@ -15760,21 +15763,27 @@ class PublicSocialSignInDto implements IConvertible
     String provider = "";
     String displayName = "";
     String startPath = "";
+    String? startUrl;
+    String? callbackUrl;
 
-    PublicSocialSignInDto({this.provider="",this.displayName="",this.startPath=""});
+    PublicSocialSignInDto({this.provider="",this.displayName="",this.startPath="",this.startUrl,this.callbackUrl});
     PublicSocialSignInDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         provider = json['provider'] ?? "";
         displayName = json['displayName'] ?? "";
         startPath = json['startPath'] ?? "";
+        startUrl = json['startUrl'];
+        callbackUrl = json['callbackUrl'];
         return this;
     }
 
     Map<String, dynamic> toJson() => {
         'provider': provider,
         'displayName': displayName,
-        'startPath': startPath
+        'startPath': startPath,
+        'startUrl': startUrl,
+        'callbackUrl': callbackUrl
     };
 
     getTypeName() => "PublicSocialSignInDto";
