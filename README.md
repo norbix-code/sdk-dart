@@ -1670,6 +1670,19 @@ To read another member, use `hub.accounts.getTeamMember(memberId: 'usr_…')`
 (`GET /{version}/account/team/member/{MemberId}`): names, e-mail, phone,
 account roles and push devices.
 
+### Your own e-mail preferences
+
+The signed-in person chooses which optional e-mails Norbix sends them:
+
+| Method | Call |
+|--------|------|
+| `getMyEmailPreferences()` | `GET /{version}/account/me/email-preferences` — `item`: `gettingStartedTips`, `newsAndOffers` and `alwaysSent` (e-mails that are always sent) |
+| `updateMyEmailPreferences(body:)` | `PUT /{version}/account/me/email-preferences` — `gettingStartedTips?`, `newsAndOffers?`; a field left out keeps its value. Answers the saved choices. |
+
+```dart
+await hub.accounts.updateMyEmailPreferences(body: {'newsAndOffers': false});
+```
+
 ### One user's AI plan
 
 AI plans are given by role in the project's AI plans. To see which plan one
@@ -1694,6 +1707,11 @@ upgraded on `hub.accounts` too:
 
 `getAccountStatus()` now also answers `bundle`, `billingPeriod`, `isTrial`,
 `renewsOn` and `enabledProjects`.
+
+`getAccountCurrentMonthCosts()` (`GET /{version}/account/costs/current-month`)
+answers what the account pays this month in `item`: `period`, `plan`,
+`extraUsage?` (`totalCents`, `waived?`, `lines`), `clusters` (each with its
+`databases`), `addOns` and `otherRegions`.
 
 ```dart
 final bundles = await hub.accounts.getManagedServiceBundles();
