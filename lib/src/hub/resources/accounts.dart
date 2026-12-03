@@ -326,6 +326,23 @@ class AccountsResource extends Resource {
     );
   }
 
+  /// `GET /{version}/account/costs/current-month`
+  ///
+  /// What the account pays this month, in `item` (`CurrentMonthCostsDto`):
+  /// `period`, `plan` (bundle, billing period, trial, renewal, projects and
+  /// regions), `extraUsage?` (`totalCents`, `waived?`, `lines`), `clusters`
+  /// (each with its `databases`), `addOns` and `otherRegions`.
+  Future<Object?> getAccountCurrentMonthCosts(
+      {Map<String, Object?>? query, Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/account/costs/current-month',
+      method: 'GET',
+      query: query,
+      headers: headers,
+      pathParams: null,
+    );
+  }
+
   /// `GET /{version}/account/me`
   ///
   /// The signed-in team member's (or owner's) own record — not the
@@ -338,6 +355,42 @@ class AccountsResource extends Resource {
       route: '/{version}/account/me',
       method: 'GET',
       query: query,
+      headers: headers,
+      pathParams: null,
+    );
+  }
+
+  /// `GET /{version}/account/me/email-preferences`
+  ///
+  /// The signed-in person's own e-mail choices, in `item`:
+  /// `gettingStartedTips`, `newsAndOffers` and `alwaysSent` (the kinds of
+  /// e-mail that are always sent and cannot be turned off).
+  Future<Object?> getMyEmailPreferences(
+      {Map<String, Object?>? query, Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/account/me/email-preferences',
+      method: 'GET',
+      query: query,
+      headers: headers,
+      pathParams: null,
+    );
+  }
+
+  /// `PUT /{version}/account/me/email-preferences`
+  ///
+  /// Saves the signed-in person's own e-mail choices. Body:
+  /// `{'gettingStartedTips': false, 'newsAndOffers': true}` — both optional;
+  /// a field left out keeps its value. Answers the saved choices in `item`,
+  /// like [getMyEmailPreferences].
+  Future<Object?> updateMyEmailPreferences(
+      {Map<String, Object?>? query,
+      Object? body,
+      Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/account/me/email-preferences',
+      method: 'PUT',
+      query: query,
+      body: body,
       headers: headers,
       pathParams: null,
     );
