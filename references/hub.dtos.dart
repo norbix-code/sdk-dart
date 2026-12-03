@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-11-30 13:02:28
+Date: 2026-12-03 10:16:11
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -1974,126 +1974,14 @@ abstract class MembershipIntegrationRequest
     TypeContext? context = _ctx;
 }
 
-class DisplayName implements IConvertible
-{
-    String value = "";
-
-    DisplayName({this.value=""});
-    DisplayName.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        value = json['value'] ?? "";
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'value': value
-    };
-
-    getTypeName() => "DisplayName";
-    TypeContext? context = _ctx;
-}
-
-class RoleName implements IConvertible
-{
-    String name = "";
-    String displayName = "";
-    // @ignore()
-    bool? isAdministrator;
-
-    // @ignore()
-    bool? isAuthenticated;
-
-    // @ignore()
-    bool? isGuest;
-
-    // @ignore()
-    bool? isRootRole;
-
-    // @ignore()
-    bool? isCollaboratorRole;
-
-    // @ignore()
-    bool? isProjectSystemRole;
-
-    // @ignore()
-    bool? isAccountSystemRole;
-
-    // @ignore()
-    bool? isSystemRole;
-
-    RoleName({this.name="",this.displayName="",this.isAdministrator,this.isAuthenticated,this.isGuest,this.isRootRole,this.isCollaboratorRole,this.isProjectSystemRole,this.isAccountSystemRole,this.isSystemRole});
-    RoleName.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        name = json['name'] ?? "";
-        displayName = json['displayName'] ?? "";
-        isAdministrator = json['isAdministrator'];
-        isAuthenticated = json['isAuthenticated'];
-        isGuest = json['isGuest'];
-        isRootRole = json['isRootRole'];
-        isCollaboratorRole = json['isCollaboratorRole'];
-        isProjectSystemRole = json['isProjectSystemRole'];
-        isAccountSystemRole = json['isAccountSystemRole'];
-        isSystemRole = json['isSystemRole'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'name': name,
-        'displayName': displayName,
-        'isAdministrator': isAdministrator,
-        'isAuthenticated': isAuthenticated,
-        'isGuest': isGuest,
-        'isRootRole': isRootRole,
-        'isCollaboratorRole': isCollaboratorRole,
-        'isProjectSystemRole': isProjectSystemRole,
-        'isAccountSystemRole': isAccountSystemRole,
-        'isSystemRole': isSystemRole
-    };
-
-    getTypeName() => "RoleName";
-    TypeContext? context = _ctx;
-}
-
-class OAuthModeConfig implements IConvertible
-{
-    DisplayName? name;
-    Uri? callbackUrl;
-    Uri? failureRedirectUrl;
-    RoleName? roleName;
-
-    OAuthModeConfig({this.name,this.callbackUrl,this.failureRedirectUrl,this.roleName});
-    OAuthModeConfig.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        name = JsonConverters.fromJson(json['name'],'DisplayName',context!);
-        callbackUrl = JsonConverters.fromJson(json['callbackUrl'],'Uri',context!);
-        failureRedirectUrl = JsonConverters.fromJson(json['failureRedirectUrl'],'Uri',context!);
-        roleName = JsonConverters.fromJson(json['roleName'],'RoleName',context!);
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'name': JsonConverters.toJson(name,'DisplayName',context!),
-        'callbackUrl': JsonConverters.toJson(callbackUrl,'Uri',context!),
-        'failureRedirectUrl': JsonConverters.toJson(failureRedirectUrl,'Uri',context!),
-        'roleName': JsonConverters.toJson(roleName,'RoleName',context!)
-    };
-
-    getTypeName() => "OAuthModeConfig";
-    TypeContext? context = _ctx;
-}
-
 class OktaMembershipIntegrationRequest extends MembershipIntegrationRequest implements IConvertible
 {
     MembershipProvider? provider;
     String domain = "";
     String clientId = "";
     String clientSecret = "";
-    List<OAuthModeConfig>? oAuthModes;
 
-    OktaMembershipIntegrationRequest({this.provider,this.domain="",this.clientId="",this.clientSecret="",this.oAuthModes});
+    OktaMembershipIntegrationRequest({this.provider,this.domain="",this.clientId="",this.clientSecret=""});
     OktaMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2102,7 +1990,6 @@ class OktaMembershipIntegrationRequest extends MembershipIntegrationRequest impl
         domain = json['domain'] ?? "";
         clientId = json['clientId'] ?? "";
         clientSecret = json['clientSecret'] ?? "";
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
         return this;
     }
 
@@ -2110,8 +1997,7 @@ class OktaMembershipIntegrationRequest extends MembershipIntegrationRequest impl
         'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
         'domain': domain,
         'clientId': clientId,
-        'clientSecret': clientSecret,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'clientSecret': clientSecret
     });
 
     getTypeName() => "OktaMembershipIntegrationRequest";
@@ -2123,9 +2009,8 @@ class XMembershipIntegrationRequest extends MembershipIntegrationRequest impleme
     MembershipProvider? provider;
     String apiKey = "";
     String apiSecretKey = "";
-    List<OAuthModeConfig>? oAuthModes;
 
-    XMembershipIntegrationRequest({this.provider,this.apiKey="",this.apiSecretKey="",this.oAuthModes});
+    XMembershipIntegrationRequest({this.provider,this.apiKey="",this.apiSecretKey=""});
     XMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2133,15 +2018,13 @@ class XMembershipIntegrationRequest extends MembershipIntegrationRequest impleme
         provider = JsonConverters.fromJson(json['provider'],'MembershipProvider',context!);
         apiKey = json['apiKey'] ?? "";
         apiSecretKey = json['apiSecretKey'] ?? "";
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
         'apiKey': apiKey,
-        'apiSecretKey': apiSecretKey,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'apiSecretKey': apiSecretKey
     });
 
     getTypeName() => "XMembershipIntegrationRequest";
@@ -2153,9 +2036,9 @@ class GoogleMembershipIntegrationRequest extends MembershipIntegrationRequest im
     MembershipProvider? provider;
     String clientId = "";
     String clientSecret = "";
-    List<OAuthModeConfig>? oAuthModes;
+    List<String>? nativeClientIds;
 
-    GoogleMembershipIntegrationRequest({this.provider,this.clientId="",this.clientSecret="",this.oAuthModes});
+    GoogleMembershipIntegrationRequest({this.provider,this.clientId="",this.clientSecret="",this.nativeClientIds});
     GoogleMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2163,7 +2046,7 @@ class GoogleMembershipIntegrationRequest extends MembershipIntegrationRequest im
         provider = JsonConverters.fromJson(json['provider'],'MembershipProvider',context!);
         clientId = json['clientId'] ?? "";
         clientSecret = json['clientSecret'] ?? "";
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
+        nativeClientIds = JsonConverters.fromJson(json['nativeClientIds'],'List<String>',context!);
         return this;
     }
 
@@ -2171,7 +2054,7 @@ class GoogleMembershipIntegrationRequest extends MembershipIntegrationRequest im
         'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
         'clientId': clientId,
         'clientSecret': clientSecret,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'nativeClientIds': JsonConverters.toJson(nativeClientIds,'List<String>',context!)
     });
 
     getTypeName() => "GoogleMembershipIntegrationRequest";
@@ -2184,9 +2067,8 @@ class MicrosoftMembershipIntegrationRequest extends MembershipIntegrationRequest
     String tenantId = "";
     String clientId = "";
     String clientSecret = "";
-    List<OAuthModeConfig>? oAuthModes;
 
-    MicrosoftMembershipIntegrationRequest({this.provider,this.tenantId="",this.clientId="",this.clientSecret="",this.oAuthModes});
+    MicrosoftMembershipIntegrationRequest({this.provider,this.tenantId="",this.clientId="",this.clientSecret=""});
     MicrosoftMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2195,7 +2077,6 @@ class MicrosoftMembershipIntegrationRequest extends MembershipIntegrationRequest
         tenantId = json['tenantId'] ?? "";
         clientId = json['clientId'] ?? "";
         clientSecret = json['clientSecret'] ?? "";
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
         return this;
     }
 
@@ -2203,8 +2084,7 @@ class MicrosoftMembershipIntegrationRequest extends MembershipIntegrationRequest
         'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
         'tenantId': tenantId,
         'clientId': clientId,
-        'clientSecret': clientSecret,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'clientSecret': clientSecret
     });
 
     getTypeName() => "MicrosoftMembershipIntegrationRequest";
@@ -2216,9 +2096,8 @@ class GitHubMembershipIntegrationRequest extends MembershipIntegrationRequest im
     MembershipProvider? provider;
     String clientId = "";
     String clientSecret = "";
-    List<OAuthModeConfig>? oAuthModes;
 
-    GitHubMembershipIntegrationRequest({this.provider,this.clientId="",this.clientSecret="",this.oAuthModes});
+    GitHubMembershipIntegrationRequest({this.provider,this.clientId="",this.clientSecret=""});
     GitHubMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2226,15 +2105,13 @@ class GitHubMembershipIntegrationRequest extends MembershipIntegrationRequest im
         provider = JsonConverters.fromJson(json['provider'],'MembershipProvider',context!);
         clientId = json['clientId'] ?? "";
         clientSecret = json['clientSecret'] ?? "";
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
         'clientId': clientId,
-        'clientSecret': clientSecret,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'clientSecret': clientSecret
     });
 
     getTypeName() => "GitHubMembershipIntegrationRequest";
@@ -2246,9 +2123,8 @@ class MetaMembershipIntegrationRequest extends MembershipIntegrationRequest impl
     MembershipProvider? provider;
     String appId = "";
     String appSecret = "";
-    List<OAuthModeConfig>? oAuthModes;
 
-    MetaMembershipIntegrationRequest({this.provider,this.appId="",this.appSecret="",this.oAuthModes});
+    MetaMembershipIntegrationRequest({this.provider,this.appId="",this.appSecret=""});
     MetaMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2256,15 +2132,13 @@ class MetaMembershipIntegrationRequest extends MembershipIntegrationRequest impl
         provider = JsonConverters.fromJson(json['provider'],'MembershipProvider',context!);
         appId = json['appId'] ?? "";
         appSecret = json['appSecret'] ?? "";
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'provider': JsonConverters.toJson(provider,'MembershipProvider',context!),
         'appId': appId,
-        'appSecret': appSecret,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'appSecret': appSecret
     });
 
     getTypeName() => "MetaMembershipIntegrationRequest";
@@ -2280,9 +2154,8 @@ class AppleMembershipIntegrationRequest extends MembershipIntegrationRequest imp
     String keyId = "";
     String privateKey = "";
     bool? isProduction;
-    List<OAuthModeConfig>? oAuthModes;
 
-    AppleMembershipIntegrationRequest({this.provider,this.teamId="",this.appBundleId="",this.serviceId="",this.keyId="",this.privateKey="",this.isProduction,this.oAuthModes});
+    AppleMembershipIntegrationRequest({this.provider,this.teamId="",this.appBundleId="",this.serviceId="",this.keyId="",this.privateKey="",this.isProduction});
     AppleMembershipIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2294,7 +2167,6 @@ class AppleMembershipIntegrationRequest extends MembershipIntegrationRequest imp
         keyId = json['keyId'] ?? "";
         privateKey = json['privateKey'] ?? "";
         isProduction = json['isProduction'];
-        oAuthModes = JsonConverters.fromJson(json['oAuthModes'],'List<OAuthModeConfig>',context!);
         return this;
     }
 
@@ -2305,8 +2177,7 @@ class AppleMembershipIntegrationRequest extends MembershipIntegrationRequest imp
         'serviceId': serviceId,
         'keyId': keyId,
         'privateKey': privateKey,
-        'isProduction': isProduction,
-        'oAuthModes': JsonConverters.toJson(oAuthModes,'List<OAuthModeConfig>',context!)
+        'isProduction': isProduction
     });
 
     getTypeName() => "AppleMembershipIntegrationRequest";
@@ -6423,6 +6294,43 @@ class SmsToTriggerSubjectDeliverySettingsDto extends SmsCampaignDeliverySettings
     TypeContext? context = _ctx;
 }
 
+// @DataContract
+class IntegrationTestResultItemDto implements IConvertible
+{
+    // @DataMember
+    String operation = "";
+
+    // @DataMember
+    String result = "";
+
+    // @DataMember
+    IReadOnlyList<String>? errors;
+
+    // @DataMember
+    String? detail;
+
+    IntegrationTestResultItemDto({this.operation="",this.result="",this.errors,this.detail});
+    IntegrationTestResultItemDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        operation = json['operation'] ?? "";
+        result = json['result'] ?? "";
+        errors = JsonConverters.fromJson(json['errors'],'IReadOnlyList<String>',context!);
+        detail = json['detail'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'operation': operation,
+        'result': result,
+        'errors': JsonConverters.toJson(errors,'IReadOnlyList<String>',context!),
+        'detail': detail
+    };
+
+    getTypeName() => "IntegrationTestResultItemDto";
+    TypeContext? context = _ctx;
+}
+
 class IntegrationDto implements IHasViewId, IConvertible
 {
     String viewId = "";
@@ -6432,10 +6340,11 @@ class IntegrationDto implements IHasViewId, IConvertible
     DateTime? lastIntegrationTestAtUtc;
     bool? lastIntegrationTestSucceeded;
     IReadOnlyList<String>? lastIntegrationTestErrors;
+    List<IntegrationTestResultItemDto>? lastIntegrationTestSteps;
     DateTime? humanDeliveryConfirmedAtUtc;
     bool? requiresHumanDeliveryConfirmation;
 
-    IntegrationDto({this.viewId="",this.integrationName="",this.isEnabled,this.env,this.lastIntegrationTestAtUtc,this.lastIntegrationTestSucceeded,this.lastIntegrationTestErrors,this.humanDeliveryConfirmedAtUtc,this.requiresHumanDeliveryConfirmation});
+    IntegrationDto({this.viewId="",this.integrationName="",this.isEnabled,this.env,this.lastIntegrationTestAtUtc,this.lastIntegrationTestSucceeded,this.lastIntegrationTestErrors,this.lastIntegrationTestSteps,this.humanDeliveryConfirmedAtUtc,this.requiresHumanDeliveryConfirmation});
     IntegrationDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -6446,6 +6355,7 @@ class IntegrationDto implements IHasViewId, IConvertible
         lastIntegrationTestAtUtc = JsonConverters.fromJson(json['lastIntegrationTestAtUtc'],'DateTime',context!);
         lastIntegrationTestSucceeded = json['lastIntegrationTestSucceeded'];
         lastIntegrationTestErrors = JsonConverters.fromJson(json['lastIntegrationTestErrors'],'IReadOnlyList<String>',context!);
+        lastIntegrationTestSteps = JsonConverters.fromJson(json['lastIntegrationTestSteps'],'List<IntegrationTestResultItemDto>',context!);
         humanDeliveryConfirmedAtUtc = JsonConverters.fromJson(json['humanDeliveryConfirmedAtUtc'],'DateTime',context!);
         requiresHumanDeliveryConfirmation = json['requiresHumanDeliveryConfirmation'];
         return this;
@@ -6459,6 +6369,7 @@ class IntegrationDto implements IHasViewId, IConvertible
         'lastIntegrationTestAtUtc': JsonConverters.toJson(lastIntegrationTestAtUtc,'DateTime',context!),
         'lastIntegrationTestSucceeded': lastIntegrationTestSucceeded,
         'lastIntegrationTestErrors': JsonConverters.toJson(lastIntegrationTestErrors,'IReadOnlyList<String>',context!),
+        'lastIntegrationTestSteps': JsonConverters.toJson(lastIntegrationTestSteps,'List<IntegrationTestResultItemDto>',context!),
         'humanDeliveryConfirmedAtUtc': JsonConverters.toJson(humanDeliveryConfirmedAtUtc,'DateTime',context!),
         'requiresHumanDeliveryConfirmation': requiresHumanDeliveryConfirmation
     };
@@ -7850,18 +7761,21 @@ class GitHubMembershipIntegrationDto extends MembershipIntegrationDto implements
 class GoogleMembershipIntegrationDto extends MembershipIntegrationDto implements IConvertible
 {
     String clientId = "";
+    List<String> nativeClientIds = [];
 
-    GoogleMembershipIntegrationDto({this.clientId=""});
+    GoogleMembershipIntegrationDto({this.clientId="",this.nativeClientIds=const []});
     GoogleMembershipIntegrationDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         clientId = json['clientId'] ?? "";
+        nativeClientIds = JsonConverters.fromJson(json['nativeClientIds'],'List<String>',context!) ?? [];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'clientId': clientId
+        'clientId': clientId,
+        'nativeClientIds': JsonConverters.toJson(nativeClientIds,'List<String>',context!)
     });
 
     getTypeName() => "GoogleMembershipIntegrationDto";
@@ -16987,6 +16901,354 @@ class UsageBillingDto implements IConvertible
 }
 
 // @DataContract
+class CostsRegionRefDto implements IConvertible
+{
+    // @DataMember
+    String code = "";
+
+    // @DataMember
+    String name = "";
+
+    CostsRegionRefDto({this.code="",this.name=""});
+    CostsRegionRefDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        code = json['code'] ?? "";
+        name = json['name'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'code': code,
+        'name': name
+    };
+
+    getTypeName() => "CostsRegionRefDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsPlanDto implements IConvertible
+{
+    // @DataMember
+    ManagedServiceBundle? bundle;
+
+    // @DataMember
+    SubscriptionBillingPeriod? billingPeriod;
+
+    // @DataMember
+    bool? isTrial;
+
+    // @DataMember
+    DateTime? renewsOn;
+
+    // @DataMember
+    int enabledProjects = 0;
+
+    // @DataMember
+    int projectCap = 0;
+
+    // @DataMember
+    int? includedRegions;
+
+    // @DataMember
+    List<CostsRegionRefDto> regions = [];
+
+    CostsPlanDto({this.bundle,this.billingPeriod,this.isTrial,this.renewsOn,this.enabledProjects=0,this.projectCap=0,this.includedRegions,this.regions=const []});
+    CostsPlanDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        bundle = JsonConverters.fromJson(json['bundle'],'ManagedServiceBundle',context!);
+        billingPeriod = JsonConverters.fromJson(json['billingPeriod'],'SubscriptionBillingPeriod',context!);
+        isTrial = json['isTrial'];
+        renewsOn = JsonConverters.fromJson(json['renewsOn'],'DateTime',context!);
+        enabledProjects = json['enabledProjects'] ?? 0;
+        projectCap = json['projectCap'] ?? 0;
+        includedRegions = json['includedRegions'];
+        regions = JsonConverters.fromJson(json['regions'],'List<CostsRegionRefDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'bundle': JsonConverters.toJson(bundle,'ManagedServiceBundle',context!),
+        'billingPeriod': JsonConverters.toJson(billingPeriod,'SubscriptionBillingPeriod',context!),
+        'isTrial': isTrial,
+        'renewsOn': JsonConverters.toJson(renewsOn,'DateTime',context!),
+        'enabledProjects': enabledProjects,
+        'projectCap': projectCap,
+        'includedRegions': includedRegions,
+        'regions': JsonConverters.toJson(regions,'List<CostsRegionRefDto>',context!)
+    };
+
+    getTypeName() => "CostsPlanDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsChargeDto implements IConvertible
+{
+    // @DataMember
+    String name = "";
+
+    // @DataMember
+    String? clusterId;
+
+    // @DataMember
+    int cents = 0;
+
+    CostsChargeDto({this.name="",this.clusterId,this.cents=0});
+    CostsChargeDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        name = json['name'] ?? "";
+        clusterId = json['clusterId'];
+        cents = json['cents'] ?? 0;
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'name': name,
+        'clusterId': clusterId,
+        'cents': cents
+    };
+
+    getTypeName() => "CostsChargeDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsExtraUsageDto implements IConvertible
+{
+    // @DataMember
+    int totalCents = 0;
+
+    // @DataMember
+    String? waived;
+
+    // @DataMember
+    List<CostsChargeDto> lines = [];
+
+    CostsExtraUsageDto({this.totalCents=0,this.waived,this.lines=const []});
+    CostsExtraUsageDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        totalCents = json['totalCents'] ?? 0;
+        waived = json['waived'];
+        lines = JsonConverters.fromJson(json['lines'],'List<CostsChargeDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'totalCents': totalCents,
+        'waived': waived,
+        'lines': JsonConverters.toJson(lines,'List<CostsChargeDto>',context!)
+    };
+
+    getTypeName() => "CostsExtraUsageDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsDatabaseDto implements IConvertible
+{
+    // @DataMember
+    String projectId = "";
+
+    // @DataMember
+    String projectName = "";
+
+    // @DataMember
+    String env = "";
+
+    // @DataMember
+    String integrationName = "";
+
+    CostsDatabaseDto({this.projectId="",this.projectName="",this.env="",this.integrationName=""});
+    CostsDatabaseDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        projectId = json['projectId'] ?? "";
+        projectName = json['projectName'] ?? "";
+        env = json['env'] ?? "";
+        integrationName = json['integrationName'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'projectId': projectId,
+        'projectName': projectName,
+        'env': env,
+        'integrationName': integrationName
+    };
+
+    getTypeName() => "CostsDatabaseDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsClusterDto implements IConvertible
+{
+    // @DataMember
+    String id = "";
+
+    // @DataMember
+    String displayName = "";
+
+    // @DataMember
+    CostsRegionRefDto? region;
+
+    // @DataMember
+    String tierCode = "";
+
+    // @DataMember
+    int databaseCount = 0;
+
+    // @DataMember
+    int? thisMonthCents;
+
+    // @DataMember
+    List<CostsDatabaseDto> databases = [];
+
+    CostsClusterDto({this.id="",this.displayName="",this.region,this.tierCode="",this.databaseCount=0,this.thisMonthCents,this.databases=const []});
+    CostsClusterDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        id = json['id'] ?? "";
+        displayName = json['displayName'] ?? "";
+        region = JsonConverters.fromJson(json['region'],'CostsRegionRefDto',context!);
+        tierCode = json['tierCode'] ?? "";
+        databaseCount = json['databaseCount'] ?? 0;
+        thisMonthCents = json['thisMonthCents'];
+        databases = JsonConverters.fromJson(json['databases'],'List<CostsDatabaseDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'id': id,
+        'displayName': displayName,
+        'region': JsonConverters.toJson(region,'CostsRegionRefDto',context!),
+        'tierCode': tierCode,
+        'databaseCount': databaseCount,
+        'thisMonthCents': thisMonthCents,
+        'databases': JsonConverters.toJson(databases,'List<CostsDatabaseDto>',context!)
+    };
+
+    getTypeName() => "CostsClusterDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsAddOnDto implements IConvertible
+{
+    // @DataMember
+    String code = "";
+
+    // @DataMember
+    String name = "";
+
+    // @DataMember
+    int quantity = 0;
+
+    CostsAddOnDto({this.code="",this.name="",this.quantity=0});
+    CostsAddOnDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        code = json['code'] ?? "";
+        name = json['name'] ?? "";
+        quantity = json['quantity'] ?? 0;
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'code': code,
+        'name': name,
+        'quantity': quantity
+    };
+
+    getTypeName() => "CostsAddOnDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CostsRegionDto implements IConvertible
+{
+    // @DataMember
+    CostsRegionRefDto? region;
+
+    // @DataMember
+    int projectCount = 0;
+
+    // @DataMember
+    List<CostsClusterDto> clusters = [];
+
+    CostsRegionDto({this.region,this.projectCount=0,this.clusters=const []});
+    CostsRegionDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        region = JsonConverters.fromJson(json['region'],'CostsRegionRefDto',context!);
+        projectCount = json['projectCount'] ?? 0;
+        clusters = JsonConverters.fromJson(json['clusters'],'List<CostsClusterDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'region': JsonConverters.toJson(region,'CostsRegionRefDto',context!),
+        'projectCount': projectCount,
+        'clusters': JsonConverters.toJson(clusters,'List<CostsClusterDto>',context!)
+    };
+
+    getTypeName() => "CostsRegionDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class CurrentMonthCostsDto implements IConvertible
+{
+    // @DataMember
+    String period = "";
+
+    // @DataMember
+    CostsPlanDto? plan;
+
+    // @DataMember
+    CostsExtraUsageDto? extraUsage;
+
+    // @DataMember
+    List<CostsClusterDto> clusters = [];
+
+    // @DataMember
+    List<CostsAddOnDto> addOns = [];
+
+    // @DataMember
+    List<CostsRegionDto> otherRegions = [];
+
+    CurrentMonthCostsDto({this.period="",this.plan,this.extraUsage,this.clusters=const [],this.addOns=const [],this.otherRegions=const []});
+    CurrentMonthCostsDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        period = json['period'] ?? "";
+        plan = JsonConverters.fromJson(json['plan'],'CostsPlanDto',context!);
+        extraUsage = JsonConverters.fromJson(json['extraUsage'],'CostsExtraUsageDto',context!);
+        clusters = JsonConverters.fromJson(json['clusters'],'List<CostsClusterDto>',context!) ?? [];
+        addOns = JsonConverters.fromJson(json['addOns'],'List<CostsAddOnDto>',context!) ?? [];
+        otherRegions = JsonConverters.fromJson(json['otherRegions'],'List<CostsRegionDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'period': period,
+        'plan': JsonConverters.toJson(plan,'CostsPlanDto',context!),
+        'extraUsage': JsonConverters.toJson(extraUsage,'CostsExtraUsageDto',context!),
+        'clusters': JsonConverters.toJson(clusters,'List<CostsClusterDto>',context!),
+        'addOns': JsonConverters.toJson(addOns,'List<CostsAddOnDto>',context!),
+        'otherRegions': JsonConverters.toJson(otherRegions,'List<CostsRegionDto>',context!)
+    };
+
+    getTypeName() => "CurrentMonthCostsDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
 class PromotionSummaryDto implements IConvertible
 {
     // @DataMember
@@ -18424,12 +18686,15 @@ class MembershipDto implements IConvertible
     List<RoleItemDto>? systemRoleAttachments;
 
     // @DataMember
+    Map<String,int?>? systemRoleAttachmentsRevisions;
+
+    // @DataMember
     AuthorizationDto? authorization;
 
     // @DataMember
     bool? requireEmailValidation;
 
-    MembershipDto({this.isEnabled,this.triggers,this.customRoles,this.customPolicies,this.systemRoleAttachments,this.authorization,this.requireEmailValidation});
+    MembershipDto({this.isEnabled,this.triggers,this.customRoles,this.customPolicies,this.systemRoleAttachments,this.systemRoleAttachmentsRevisions,this.authorization,this.requireEmailValidation});
     MembershipDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -18438,6 +18703,7 @@ class MembershipDto implements IConvertible
         customRoles = JsonConverters.fromJson(json['customRoles'],'List<RoleItemDto>',context!);
         customPolicies = JsonConverters.fromJson(json['customPolicies'],'List<PolicyItemDto>',context!);
         systemRoleAttachments = JsonConverters.fromJson(json['systemRoleAttachments'],'List<RoleItemDto>',context!);
+        systemRoleAttachmentsRevisions = JsonConverters.fromJson(json['systemRoleAttachmentsRevisions'],'Map<String,int?>',context!);
         authorization = JsonConverters.fromJson(json['authorization'],'AuthorizationDto',context!);
         requireEmailValidation = json['requireEmailValidation'];
         return this;
@@ -18449,6 +18715,7 @@ class MembershipDto implements IConvertible
         'customRoles': JsonConverters.toJson(customRoles,'List<RoleItemDto>',context!),
         'customPolicies': JsonConverters.toJson(customPolicies,'List<PolicyItemDto>',context!),
         'systemRoleAttachments': JsonConverters.toJson(systemRoleAttachments,'List<RoleItemDto>',context!),
+        'systemRoleAttachmentsRevisions': JsonConverters.toJson(systemRoleAttachmentsRevisions,'Map<String,int?>',context!),
         'authorization': JsonConverters.toJson(authorization,'AuthorizationDto',context!),
         'requireEmailValidation': requireEmailValidation
     };
@@ -20225,6 +20492,38 @@ class AccountPasskeyListItemDto implements IConvertible
 }
 
 // @DataContract
+class AccountEmailPreferencesDto implements IConvertible
+{
+    // @DataMember
+    bool? gettingStartedTips;
+
+    // @DataMember
+    bool? newsAndOffers;
+
+    // @DataMember
+    List<String> alwaysSent = [];
+
+    AccountEmailPreferencesDto({this.gettingStartedTips,this.newsAndOffers,this.alwaysSent=const []});
+    AccountEmailPreferencesDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        gettingStartedTips = json['gettingStartedTips'];
+        newsAndOffers = json['newsAndOffers'];
+        alwaysSent = JsonConverters.fromJson(json['alwaysSent'],'List<String>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'gettingStartedTips': gettingStartedTips,
+        'newsAndOffers': newsAndOffers,
+        'alwaysSent': JsonConverters.toJson(alwaysSent,'List<String>',context!)
+    };
+
+    getTypeName() => "AccountEmailPreferencesDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
 class AiRoleDto implements IConvertible
 {
     // @DataMember
@@ -21479,18 +21778,23 @@ class MembershipAuthenticationViewDto implements IConvertible
     // @DataMember
     List<String> flows = [];
 
-    MembershipAuthenticationViewDto({this.credentialsSettings,this.flows=const []});
+    // @DataMember
+    List<String> appReturnUrls = [];
+
+    MembershipAuthenticationViewDto({this.credentialsSettings,this.flows=const [],this.appReturnUrls=const []});
     MembershipAuthenticationViewDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         credentialsSettings = JsonConverters.fromJson(json['credentialsSettings'],'MembershipCredentialsSettingsDto',context!);
         flows = JsonConverters.fromJson(json['flows'],'List<String>',context!) ?? [];
+        appReturnUrls = JsonConverters.fromJson(json['appReturnUrls'],'List<String>',context!) ?? [];
         return this;
     }
 
     Map<String, dynamic> toJson() => {
         'credentialsSettings': JsonConverters.toJson(credentialsSettings,'MembershipCredentialsSettingsDto',context!),
-        'flows': JsonConverters.toJson(flows,'List<String>',context!)
+        'flows': JsonConverters.toJson(flows,'List<String>',context!),
+        'appReturnUrls': JsonConverters.toJson(appReturnUrls,'List<String>',context!)
     };
 
     getTypeName() => "MembershipAuthenticationViewDto";
@@ -22061,6 +22365,11 @@ class AppliedCollectionDto implements IConvertible
 
     getTypeName() => "AppliedCollectionDto";
     TypeContext? context = _ctx;
+}
+
+abstract class IAiPartialResult
+{
+    bool? hasPartialResult;
 }
 
 // @DataContract
@@ -22724,43 +23033,6 @@ class NetworkAddressesDto implements IConvertible
     };
 
     getTypeName() => "NetworkAddressesDto";
-    TypeContext? context = _ctx;
-}
-
-// @DataContract
-class IntegrationTestResultItemDto implements IConvertible
-{
-    // @DataMember
-    String operation = "";
-
-    // @DataMember
-    String result = "";
-
-    // @DataMember
-    IReadOnlyList<String>? errors;
-
-    // @DataMember
-    String? detail;
-
-    IntegrationTestResultItemDto({this.operation="",this.result="",this.errors,this.detail});
-    IntegrationTestResultItemDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        operation = json['operation'] ?? "";
-        result = json['result'] ?? "";
-        errors = JsonConverters.fromJson(json['errors'],'IReadOnlyList<String>',context!);
-        detail = json['detail'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'operation': operation,
-        'result': result,
-        'errors': JsonConverters.toJson(errors,'IReadOnlyList<String>',context!),
-        'detail': detail
-    };
-
-    getTypeName() => "IntegrationTestResultItemDto";
     TypeContext? context = _ctx;
 }
 
@@ -31637,6 +31909,27 @@ class GetAccountUsageBillingResponse extends ResponseBase implements IConvertibl
     TypeContext? context = _ctx;
 }
 
+class GetAccountCurrentMonthCostsResponse extends ResponseBase implements IConvertible
+{
+    CurrentMonthCostsDto? item;
+
+    GetAccountCurrentMonthCostsResponse({this.item});
+    GetAccountCurrentMonthCostsResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        item = JsonConverters.fromJson(json['item'],'CurrentMonthCostsDto',context!);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'item': JsonConverters.toJson(item,'CurrentMonthCostsDto',context!)
+    });
+
+    getTypeName() => "GetAccountCurrentMonthCostsResponse";
+    TypeContext? context = _ctx;
+}
+
 class PromoteEnvironmentResponse extends ResponseBase implements IConvertible
 {
     PromotionResultDto? item;
@@ -32021,19 +32314,24 @@ class CreateAccountResponse extends IdResponse implements IConvertible
     // @DataMember
     AuthenticateResponse? auth;
 
-    CreateAccountResponse({this.token,this.auth});
+    // @DataMember
+    Map<String,String?>? meta;
+
+    CreateAccountResponse({this.token,this.auth,this.meta});
     CreateAccountResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         token = json['token'];
         auth = JsonConverters.fromJson(json['auth'],'AuthenticateResponse',context!);
+        meta = JsonConverters.toStringMap(json['meta']);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'token': token,
-        'auth': JsonConverters.toJson(auth,'AuthenticateResponse',context!)
+        'auth': JsonConverters.toJson(auth,'AuthenticateResponse',context!),
+        'meta': meta
     });
 
     getTypeName() => "CreateAccountResponse";
@@ -32450,6 +32748,27 @@ class OnboardingEmailsResponse extends ResponseBase implements IConvertible
     });
 
     getTypeName() => "OnboardingEmailsResponse";
+    TypeContext? context = _ctx;
+}
+
+class MyEmailPreferencesResponse extends ResponseBase implements IConvertible
+{
+    AccountEmailPreferencesDto? item;
+
+    MyEmailPreferencesResponse({this.item});
+    MyEmailPreferencesResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        item = JsonConverters.fromJson(json['item'],'AccountEmailPreferencesDto',context!);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'item': JsonConverters.toJson(item,'AccountEmailPreferencesDto',context!)
+    });
+
+    getTypeName() => "MyEmailPreferencesResponse";
     TypeContext? context = _ctx;
 }
 
@@ -33141,7 +33460,7 @@ class GetDatabaseTaxonomyTermTreeResponse extends ResponseBase implements IConve
 }
 
 // @DataContract
-class ApplyDatabaseSchemaBundleResponse extends ResponseBase implements IConvertible
+class ApplyDatabaseSchemaBundleResponse extends ResponseBase implements IAiPartialResult, IConvertible
 {
     // @DataMember
     String? tier;
@@ -41621,6 +41940,27 @@ class GetAccountUsageBilling extends RequestBase implements IReturn<GetAccountUs
     TypeContext? context = _ctx;
 }
 
+/**
+* Get the account's current month costs: plan, extra usage, database clusters with their databases, add-ons, other regions.
+*/
+// @Route("/{version}/account/costs/current-month", "GET")
+// @Api(Description="Get the account's current month costs: plan, extra usage, database clusters with their databases, add-ons, other regions.")
+class GetAccountCurrentMonthCosts extends RequestBase implements IReturn<GetAccountCurrentMonthCostsResponse>, IConvertible, IGet
+{
+    GetAccountCurrentMonthCosts();
+    GetAccountCurrentMonthCosts.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson();
+    createResponse() => GetAccountCurrentMonthCostsResponse();
+    getResponseTypeName() => "GetAccountCurrentMonthCostsResponse";
+    getTypeName() => "GetAccountCurrentMonthCosts";
+    TypeContext? context = _ctx;
+}
+
 // @Route("/{version}/account/verify", "POST")
 class VerifyAccount extends RequestBase implements IReturn<EmptyResponse>, IHasAccountId, IConvertible, IPost
 {
@@ -44817,6 +45157,7 @@ class AccountVerifyPasskeyEnrollmentRequest extends RequestBase implements IRetu
 }
 
 // @Route("/{version}/account/emails/onboarding/{Token}", "GET")
+// @Route("/v3/v3/account/emails/onboarding/{Token}", "GET")
 // @DataContract
 class OpenOnboardingEmailsLink extends RequestBase implements IReturn<OnboardingEmailsResponse>, IConvertible, IGet
 {
@@ -44843,6 +45184,7 @@ class OpenOnboardingEmailsLink extends RequestBase implements IReturn<Onboarding
 }
 
 // @Route("/{version}/account/emails/onboarding/{Token}", "POST")
+// @Route("/v3/v3/account/emails/onboarding/{Token}", "POST")
 // @DataContract
 class UseOnboardingEmailsLink extends RequestBase implements IReturn<OnboardingEmailsResponse>, IConvertible, IPost
 {
@@ -44870,6 +45212,62 @@ class UseOnboardingEmailsLink extends RequestBase implements IReturn<OnboardingE
     createResponse() => OnboardingEmailsResponse();
     getResponseTypeName() => "OnboardingEmailsResponse";
     getTypeName() => "UseOnboardingEmailsLink";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/account/me/email-preferences", "GET")
+class GetMyEmailPreferences extends RequestBase implements IReturn<MyEmailPreferencesResponse>, IConvertible, IGet
+{
+    GetMyEmailPreferences();
+    GetMyEmailPreferences.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson();
+    createResponse() => MyEmailPreferencesResponse();
+    getResponseTypeName() => "MyEmailPreferencesResponse";
+    getTypeName() => "GetMyEmailPreferences";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/account/me/email-preferences", "PUT")
+// @DataContract
+class UpdateMyEmailPreferencesRequest extends RequestBase implements IReturn<MyEmailPreferencesResponse>, IConvertible, IPut
+{
+    /**
+    * "Getting started tips": the onboarding e-mails. Leave out to keep it as it is.
+    */
+    // @DataMember
+    // @ApiMember(Description="\"Getting started tips\": the onboarding e-mails. Leave out to keep it as it is.")
+    bool? gettingStartedTips;
+
+    /**
+    * "News and offers": product news and offers. Leave out to keep it as it is.
+    */
+    // @DataMember
+    // @ApiMember(Description="\"News and offers\": product news and offers. Leave out to keep it as it is.")
+    bool? newsAndOffers;
+
+    UpdateMyEmailPreferencesRequest({this.gettingStartedTips,this.newsAndOffers});
+    UpdateMyEmailPreferencesRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        gettingStartedTips = json['gettingStartedTips'];
+        newsAndOffers = json['newsAndOffers'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'gettingStartedTips': gettingStartedTips,
+        'newsAndOffers': newsAndOffers
+    });
+
+    createResponse() => MyEmailPreferencesResponse();
+    getResponseTypeName() => "MyEmailPreferencesResponse";
+    getTypeName() => "UpdateMyEmailPreferencesRequest";
     TypeContext? context = _ctx;
 }
 
@@ -46592,6 +46990,38 @@ class UpdatePasswordComplexity extends CodeMashRequestBase implements IReturn<Up
     createResponse() => UpdatePasswordComplexityResponse();
     getResponseTypeName() => "UpdatePasswordComplexityResponse";
     getTypeName() => "UpdatePasswordComplexity";
+    TypeContext? context = _ctx;
+}
+
+/**
+* Replaces the app return addresses a social sign-in may come back to.
+*/
+// @Route("/{version}/membership/authentication/app-return-urls", "PUT")
+// @Api(Description="Replaces the app return addresses a social sign-in may come back to.")
+class UpdateAppReturnUrls extends CodeMashRequestBase implements IReturn<EmptyResponse>, IConvertible, IPut
+{
+    /**
+    * The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed.
+    */
+    // @ApiMember(Description="The complete new list, e.g. [\"myapp://auth/callback\"]. Exact match; whatever is not in the list stops being allowed.")
+    List<String> urls = [];
+
+    UpdateAppReturnUrls({this.urls=const []});
+    UpdateAppReturnUrls.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        urls = JsonConverters.fromJson(json['urls'],'List<String>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'urls': JsonConverters.toJson(urls,'List<String>',context!)
+    });
+
+    createResponse() => EmptyResponse();
+    getResponseTypeName() => "EmptyResponse";
+    getTypeName() => "UpdateAppReturnUrls";
     TypeContext? context = _ctx;
 }
 
@@ -48688,9 +49118,9 @@ class InsertManyRecords extends CodeMashRequestBase implements IReturn<EmptyResp
 
     String? databaseIntegrationId;
     /**
-    * The records to insert as a MongoDB extended-JSON array of documents.
+    * The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.
     */
-    // @ApiMember(Description="The records to insert as a MongoDB extended-JSON array of documents.", IsRequired=true)
+    // @ApiMember(Description="The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.", IsRequired=true)
     String documents = "";
 
     InsertManyRecords({this.collectionName="",this.databaseIntegrationId,this.documents=""});
@@ -48731,9 +49161,9 @@ class InsertRecord extends CodeMashRequestBase implements IReturn<IdResponse>, I
 
     String? databaseIntegrationId;
     /**
-    * The record to insert, as a MongoDB extended-JSON document string.
+    * The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.
     */
-    // @ApiMember(Description="The record to insert, as a MongoDB extended-JSON document string.", IsRequired=true)
+    // @ApiMember(Description="The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.", IsRequired=true)
     String document = "";
 
     InsertRecord({this.collectionName="",this.databaseIntegrationId,this.document=""});
@@ -54948,7 +55378,13 @@ class GetPushDevices extends CodeMashListPaginationRequestBase implements IRetur
     // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
     String? databaseIntegrationId;
 
-    GetPushDevices({this.userId,this.deviceKey,this.platform,this.databaseIntegrationId});
+    /**
+    * Optional push integration id: only the devices this integration can send to — its platform (Apple APNs → iOS, Firebase → Android …) and its kind of token. The Fake integration takes every device.
+    */
+    // @ApiMember(Description="Optional push integration id: only the devices this integration can send to — its platform (Apple APNs → iOS, Firebase → Android …) and its kind of token. The Fake integration takes every device.")
+    String? integrationId;
+
+    GetPushDevices({this.userId,this.deviceKey,this.platform,this.databaseIntegrationId,this.integrationId});
     GetPushDevices.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -54957,6 +55393,7 @@ class GetPushDevices extends CodeMashListPaginationRequestBase implements IRetur
         deviceKey = json['deviceKey'];
         platform = json['platform'];
         databaseIntegrationId = json['databaseIntegrationId'];
+        integrationId = json['integrationId'];
         return this;
     }
 
@@ -54964,7 +55401,8 @@ class GetPushDevices extends CodeMashListPaginationRequestBase implements IRetur
         'userId': userId,
         'deviceKey': deviceKey,
         'platform': platform,
-        'databaseIntegrationId': databaseIntegrationId
+        'databaseIntegrationId': databaseIntegrationId,
+        'integrationId': integrationId
     });
 
     createResponse() => GetPushDevicesResponse();
@@ -62572,12 +63010,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'LocalFileLoggingIntegrationRequest': TypeInfo(TypeOf.Class, create:() => LocalFileLoggingIntegrationRequest()),
     'MembershipProvider': TypeInfo(TypeOf.Enum, enumValues:MembershipProvider.values),
     'MembershipIntegrationRequest': TypeInfo(TypeOf.AbstractClass),
-    'DisplayName': TypeInfo(TypeOf.Class, create:() => DisplayName()),
-    'RoleName': TypeInfo(TypeOf.Class, create:() => RoleName()),
-    'OAuthModeConfig': TypeInfo(TypeOf.Class, create:() => OAuthModeConfig()),
-    'Uri': TypeInfo(TypeOf.Class, create:() => Uri()),
     'OktaMembershipIntegrationRequest': TypeInfo(TypeOf.Class, create:() => OktaMembershipIntegrationRequest()),
-    'List<OAuthModeConfig>': TypeInfo(TypeOf.Class, create:() => <OAuthModeConfig>[]),
     'XMembershipIntegrationRequest': TypeInfo(TypeOf.Class, create:() => XMembershipIntegrationRequest()),
     'GoogleMembershipIntegrationRequest': TypeInfo(TypeOf.Class, create:() => GoogleMembershipIntegrationRequest()),
     'MicrosoftMembershipIntegrationRequest': TypeInfo(TypeOf.Class, create:() => MicrosoftMembershipIntegrationRequest()),
@@ -62721,8 +63154,10 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'EmailToTriggerSubjectDeliverySettingsDto': TypeInfo(TypeOf.Class, create:() => EmailToTriggerSubjectDeliverySettingsDto()),
     'PushToTriggerSubjectDeliverySettingsDto': TypeInfo(TypeOf.Class, create:() => PushToTriggerSubjectDeliverySettingsDto()),
     'SmsToTriggerSubjectDeliverySettingsDto': TypeInfo(TypeOf.Class, create:() => SmsToTriggerSubjectDeliverySettingsDto()),
-    'IntegrationDto': TypeInfo(TypeOf.Class, create:() => IntegrationDto()),
+    'IntegrationTestResultItemDto': TypeInfo(TypeOf.Class, create:() => IntegrationTestResultItemDto()),
     'IReadOnlyList<String>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<String>()),
+    'IntegrationDto': TypeInfo(TypeOf.Class, create:() => IntegrationDto()),
+    'List<IntegrationTestResultItemDto>': TypeInfo(TypeOf.Class, create:() => <IntegrationTestResultItemDto>[]),
     'LlmModelOptionDto': TypeInfo(TypeOf.Class, create:() => LlmModelOptionDto()),
     'LlmIntegrationDto': TypeInfo(TypeOf.AbstractClass),
     'List<LlmModelOptionDto>': TypeInfo(TypeOf.Class, create:() => <LlmModelOptionDto>[]),
@@ -63090,6 +63525,21 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'Map<String,UsageBillingPeriodDto?>': TypeInfo(TypeOf.Class, create:() => Map<String,UsageBillingPeriodDto?>()),
     'List<UsageBillingIngestionFailureDto>': TypeInfo(TypeOf.Class, create:() => <UsageBillingIngestionFailureDto>[]),
     'Map<String,UsageWorkflowPeriodDto?>': TypeInfo(TypeOf.Class, create:() => Map<String,UsageWorkflowPeriodDto?>()),
+    'CostsRegionRefDto': TypeInfo(TypeOf.Class, create:() => CostsRegionRefDto()),
+    'CostsPlanDto': TypeInfo(TypeOf.Class, create:() => CostsPlanDto()),
+    'List<CostsRegionRefDto>': TypeInfo(TypeOf.Class, create:() => <CostsRegionRefDto>[]),
+    'CostsChargeDto': TypeInfo(TypeOf.Class, create:() => CostsChargeDto()),
+    'CostsExtraUsageDto': TypeInfo(TypeOf.Class, create:() => CostsExtraUsageDto()),
+    'List<CostsChargeDto>': TypeInfo(TypeOf.Class, create:() => <CostsChargeDto>[]),
+    'CostsDatabaseDto': TypeInfo(TypeOf.Class, create:() => CostsDatabaseDto()),
+    'CostsClusterDto': TypeInfo(TypeOf.Class, create:() => CostsClusterDto()),
+    'List<CostsDatabaseDto>': TypeInfo(TypeOf.Class, create:() => <CostsDatabaseDto>[]),
+    'CostsAddOnDto': TypeInfo(TypeOf.Class, create:() => CostsAddOnDto()),
+    'CostsRegionDto': TypeInfo(TypeOf.Class, create:() => CostsRegionDto()),
+    'List<CostsClusterDto>': TypeInfo(TypeOf.Class, create:() => <CostsClusterDto>[]),
+    'CurrentMonthCostsDto': TypeInfo(TypeOf.Class, create:() => CurrentMonthCostsDto()),
+    'List<CostsAddOnDto>': TypeInfo(TypeOf.Class, create:() => <CostsAddOnDto>[]),
+    'List<CostsRegionDto>': TypeInfo(TypeOf.Class, create:() => <CostsRegionDto>[]),
     'PromotionSummaryDto': TypeInfo(TypeOf.Class, create:() => PromotionSummaryDto()),
     'PromotionItemChangeDto': TypeInfo(TypeOf.Class, create:() => PromotionItemChangeDto()),
     'PromotionIntegrationTargetDto': TypeInfo(TypeOf.Class, create:() => PromotionIntegrationTargetDto()),
@@ -63147,6 +63597,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'List<MembershipTriggerDto>': TypeInfo(TypeOf.Class, create:() => <MembershipTriggerDto>[]),
     'List<RoleItemDto>': TypeInfo(TypeOf.Class, create:() => <RoleItemDto>[]),
     'List<PolicyItemDto>': TypeInfo(TypeOf.Class, create:() => <PolicyItemDto>[]),
+    'Map<String,int?>': TypeInfo(TypeOf.Class, create:() => Map<String,int?>()),
     'LogSettingsDto': TypeInfo(TypeOf.Class, create:() => LogSettingsDto()),
     'LoggingDto': TypeInfo(TypeOf.Class, create:() => LoggingDto()),
     'ServerEventsDto': TypeInfo(TypeOf.Class, create:() => ServerEventsDto()),
@@ -63165,7 +63616,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'List<ProjectEnvironmentAdminUrlDto>': TypeInfo(TypeOf.Class, create:() => <ProjectEnvironmentAdminUrlDto>[]),
     'List<ProjectEnvironmentExecutionIdentityDto>': TypeInfo(TypeOf.Class, create:() => <ProjectEnvironmentExecutionIdentityDto>[]),
     'List<AuthenticationFlowSummaryDto>': TypeInfo(TypeOf.Class, create:() => <AuthenticationFlowSummaryDto>[]),
-    'Map<String,int?>': TypeInfo(TypeOf.Class, create:() => Map<String,int?>()),
     'ProjectListItemDto': TypeInfo(TypeOf.Class, create:() => ProjectListItemDto()),
     'ProjectHealthWarningDto': TypeInfo(TypeOf.Class, create:() => ProjectHealthWarningDto()),
     'ProjectHealthStatsDto': TypeInfo(TypeOf.Class, create:() => ProjectHealthStatsDto()),
@@ -63201,6 +63651,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'TeamInvitationDto': TypeInfo(TypeOf.Class, create:() => TeamInvitationDto()),
     'Map<String,List<String>?>': TypeInfo(TypeOf.Class, create:() => Map<String,List<String>?>()),
     'AccountPasskeyListItemDto': TypeInfo(TypeOf.Class, create:() => AccountPasskeyListItemDto()),
+    'AccountEmailPreferencesDto': TypeInfo(TypeOf.Class, create:() => AccountEmailPreferencesDto()),
     'AiRoleDto': TypeInfo(TypeOf.Class, create:() => AiRoleDto()),
     'AiProjectRolesDto': TypeInfo(TypeOf.Class, create:() => AiProjectRolesDto()),
     'List<AiRoleDto>': TypeInfo(TypeOf.Class, create:() => <AiRoleDto>[]),
@@ -63258,6 +63709,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'TermDto': TypeInfo(TypeOf.Class, create:() => TermDto()),
     'AppliedTaxonomyDto': TypeInfo(TypeOf.Class, create:() => AppliedTaxonomyDto()),
     'AppliedCollectionDto': TypeInfo(TypeOf.Class, create:() => AppliedCollectionDto()),
+    'IAiPartialResult': TypeInfo(TypeOf.Interface),
     'EndUserOwnRecordsRowDto': TypeInfo(TypeOf.Class, create:() => EndUserOwnRecordsRowDto()),
     'EndUserOwnRecordsReportDto': TypeInfo(TypeOf.Class, create:() => EndUserOwnRecordsReportDto()),
     'List<EndUserOwnRecordsRowDto>': TypeInfo(TypeOf.Class, create:() => <EndUserOwnRecordsRowDto>[]),
@@ -63281,7 +63733,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'DatabaseIntegrationListProjection': TypeInfo(TypeOf.Class, create:() => DatabaseIntegrationListProjection()),
     'FlexTierDto': TypeInfo(TypeOf.Class, create:() => FlexTierDto()),
     'NetworkAddressesDto': TypeInfo(TypeOf.Class, create:() => NetworkAddressesDto()),
-    'IntegrationTestResultItemDto': TypeInfo(TypeOf.Class, create:() => IntegrationTestResultItemDto()),
     'MongoDbAggregateListProjection': TypeInfo(TypeOf.Class, create:() => MongoDbAggregateListProjection()),
     'FilesTriggerProjectionList': TypeInfo(TypeOf.Class, create:() => FilesTriggerProjectionList()),
     'FilesIntegrationListProjection': TypeInfo(TypeOf.Class, create:() => FilesIntegrationListProjection()),
@@ -63588,6 +64039,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'TrialWaitlistResponse': TypeInfo(TypeOf.Class, create:() => TrialWaitlistResponse()),
     'TrialAvailabilityResponse': TypeInfo(TypeOf.Class, create:() => TrialAvailabilityResponse()),
     'GetAccountUsageBillingResponse': TypeInfo(TypeOf.Class, create:() => GetAccountUsageBillingResponse()),
+    'GetAccountCurrentMonthCostsResponse': TypeInfo(TypeOf.Class, create:() => GetAccountCurrentMonthCostsResponse()),
     'PromoteEnvironmentResponse': TypeInfo(TypeOf.Class, create:() => PromoteEnvironmentResponse()),
     'RepairEnvironmentBuiltInsResponse': TypeInfo(TypeOf.Class, create:() => RepairEnvironmentBuiltInsResponse()),
     'List<BuiltInRepairDto>': TypeInfo(TypeOf.Class, create:() => <BuiltInRepairDto>[]),
@@ -63634,6 +64086,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'List<AccountPasskeyListItemDto>': TypeInfo(TypeOf.Class, create:() => <AccountPasskeyListItemDto>[]),
     'AccountPasskeyEnrollmentResponse': TypeInfo(TypeOf.Class, create:() => AccountPasskeyEnrollmentResponse()),
     'OnboardingEmailsResponse': TypeInfo(TypeOf.Class, create:() => OnboardingEmailsResponse()),
+    'MyEmailPreferencesResponse': TypeInfo(TypeOf.Class, create:() => MyEmailPreferencesResponse()),
     'GetMyAccountUserProfileResponse': TypeInfo(TypeOf.Class, create:() => GetMyAccountUserProfileResponse()),
     'CreateAiServiceUserResponse': TypeInfo(TypeOf.Class, create:() => CreateAiServiceUserResponse()),
     'ListAiServiceUsersResponse': TypeInfo(TypeOf.Class, create:() => ListAiServiceUsersResponse()),
@@ -64061,6 +64514,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'TrialWaitlistIntakeRequest': TypeInfo(TypeOf.Class, create:() => TrialWaitlistIntakeRequest()),
     'GetTrialAvailabilityRequest': TypeInfo(TypeOf.Class, create:() => GetTrialAvailabilityRequest()),
     'GetAccountUsageBilling': TypeInfo(TypeOf.Class, create:() => GetAccountUsageBilling()),
+    'GetAccountCurrentMonthCosts': TypeInfo(TypeOf.Class, create:() => GetAccountCurrentMonthCosts()),
     'VerifyAccount': TypeInfo(TypeOf.Class, create:() => VerifyAccount()),
     'DeleteNotificationsGroup': TypeInfo(TypeOf.Class, create:() => DeleteNotificationsGroup()),
     'DeleteNotificationsTag': TypeInfo(TypeOf.Class, create:() => DeleteNotificationsTag()),
@@ -64162,6 +64616,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'AccountVerifyPasskeyEnrollmentRequest': TypeInfo(TypeOf.Class, create:() => AccountVerifyPasskeyEnrollmentRequest()),
     'OpenOnboardingEmailsLink': TypeInfo(TypeOf.Class, create:() => OpenOnboardingEmailsLink()),
     'UseOnboardingEmailsLink': TypeInfo(TypeOf.Class, create:() => UseOnboardingEmailsLink()),
+    'GetMyEmailPreferences': TypeInfo(TypeOf.Class, create:() => GetMyEmailPreferences()),
+    'UpdateMyEmailPreferencesRequest': TypeInfo(TypeOf.Class, create:() => UpdateMyEmailPreferencesRequest()),
     'GetMyAccountUserProfile': TypeInfo(TypeOf.Class, create:() => GetMyAccountUserProfile()),
     'UpdateMyAccountUserPhone': TypeInfo(TypeOf.Class, create:() => UpdateMyAccountUserPhone()),
     'CreateAiServiceUserRequest': TypeInfo(TypeOf.Class, create:() => CreateAiServiceUserRequest()),
@@ -64210,6 +64666,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'UpdateAuthorizationSettings': TypeInfo(TypeOf.Class, create:() => UpdateAuthorizationSettings()),
     'List<MembershipTokenBindingDto>': TypeInfo(TypeOf.Class, create:() => <MembershipTokenBindingDto>[]),
     'UpdatePasswordComplexity': TypeInfo(TypeOf.Class, create:() => UpdatePasswordComplexity()),
+    'UpdateAppReturnUrls': TypeInfo(TypeOf.Class, create:() => UpdateAppReturnUrls()),
     'GetAuthenticationSettings': TypeInfo(TypeOf.Class, create:() => GetAuthenticationSettings()),
     'UpdateAuthenticationSettings': TypeInfo(TypeOf.Class, create:() => UpdateAuthenticationSettings()),
     'DeleteSchemaTrigger': TypeInfo(TypeOf.Class, create:() => DeleteSchemaTrigger()),

@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-11-30 13:02:28
+Date: 2026-12-03 10:16:13
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -11256,22 +11256,18 @@ class StartLinkIdentityRequest extends CodeMashRequestBase implements IReturn<St
     String provider = "";
 
     // @DataMember
-    String? mode;
-
-    // @DataMember
     String? returnUrl;
 
     // @DataMember
     String? codeChallenge;
 
-    StartLinkIdentityRequest({this.userId="",this.provider="",this.mode,this.returnUrl,this.codeChallenge});
+    StartLinkIdentityRequest({this.userId="",this.provider="",this.returnUrl,this.codeChallenge});
     StartLinkIdentityRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         userId = json['userId'] ?? "";
         provider = json['provider'] ?? "";
-        mode = json['mode'];
         returnUrl = json['returnUrl'];
         codeChallenge = json['codeChallenge'];
         return this;
@@ -11280,7 +11276,6 @@ class StartLinkIdentityRequest extends CodeMashRequestBase implements IReturn<St
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'userId': userId,
         'provider': provider,
-        'mode': mode,
         'returnUrl': returnUrl,
         'codeChallenge': codeChallenge
     });
@@ -11545,17 +11540,10 @@ class StartSocialSignInRequest extends CodeMashRequestBase implements IReturn<So
     String provider = "";
 
     /**
-    * Name of the integration's OAuth mode (which app page to come back to). Default: the only mode, else the first by name.
+    * The app page the user comes back to, with ?code=…&provider=… or ?error=…. Absolute https (http only on localhost) with its origin in the project's allowed origins, or exactly one of the project's app return addresses (e.g. myapp://auth/callback). Not sent: the environment's Admin Portal /oauth/callback (JSON 052 when there is no portal). Refused: the browser goes to the portal's /oauth/callback with error=return_url_not_allowed (JSON 052 without a portal).
     */
     // @DataMember
-    // @ApiMember(Description="Name of the integration's OAuth mode (which app page to come back to). Default: the only mode, else the first by name.")
-    String? mode;
-
-    /**
-    * Optional app page to come back to (success and failure). Absolute https (http only on localhost), origin in the project's allowed origins or the project's own hosted Admin Portal. Wins over the mode's pages. Refused: the browser goes to the mode's failure page with error=return_url_not_allowed (JSON 052 when the mode has none).
-    */
-    // @DataMember
-    // @ApiMember(Description="Optional app page to come back to (success and failure). Absolute https (http only on localhost), origin in the project's allowed origins or the project's own hosted Admin Portal. Wins over the mode's pages. Refused: the browser goes to the mode's failure page with error=return_url_not_allowed (JSON 052 when the mode has none).")
+    // @ApiMember(Description="The app page the user comes back to, with ?code=…&provider=… or ?error=…. Absolute https (http only on localhost) with its origin in the project's allowed origins, or exactly one of the project's app return addresses (e.g. myapp://auth/callback). Not sent: the environment's Admin Portal /oauth/callback (JSON 052 when there is no portal). Refused: the browser goes to the portal's /oauth/callback with error=return_url_not_allowed (JSON 052 without a portal).")
     String? returnUrl;
 
     /**
@@ -11565,13 +11553,12 @@ class StartSocialSignInRequest extends CodeMashRequestBase implements IReturn<So
     // @ApiMember(Description="Optional PKCE S256 challenge of the app: base64url (no padding) SHA-256 of a random code verifier the app keeps (43 characters). When set, the exchange needs the matching codeVerifier, so only the browser / app that started can use the one-time code. Strongly recommended for web apps.")
     String? codeChallenge;
 
-    StartSocialSignInRequest({this.provider="",this.mode,this.returnUrl,this.codeChallenge});
+    StartSocialSignInRequest({this.provider="",this.returnUrl,this.codeChallenge});
     StartSocialSignInRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         provider = json['provider'] ?? "";
-        mode = json['mode'];
         returnUrl = json['returnUrl'];
         codeChallenge = json['codeChallenge'];
         return this;
@@ -11579,7 +11566,6 @@ class StartSocialSignInRequest extends CodeMashRequestBase implements IReturn<So
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'provider': provider,
-        'mode': mode,
         'returnUrl': returnUrl,
         'codeChallenge': codeChallenge
     });
@@ -11593,7 +11579,7 @@ class StartSocialSignInRequest extends CodeMashRequestBase implements IReturn<So
 /**
 * Membership
 */
-// @Route("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}", "GET POST")
+// @Route("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}", "GET POST")
 // @Api(Description="Membership")
 // @DataContract
 class SocialSignInCallbackRequest extends CodeMashRequestBase implements IReturn<SocialSignInStartResponse>, IConvertible, IGet
@@ -11684,6 +11670,85 @@ class ExchangeSocialSignInCodeRequest extends CodeMashRequestBase implements IRe
     createResponse() => SocialSignInTokenResponse();
     getResponseTypeName() => "SocialSignInTokenResponse";
     getTypeName() => "ExchangeSocialSignInCodeRequest";
+    TypeContext? context = _ctx;
+}
+
+/**
+* Membership
+*/
+// @Route("/{version}/membership/auth/social/{Provider}/id-token", "POST")
+// @Api(Description="Membership")
+// @DataContract
+class SignInWithSocialIdTokenRequest extends CodeMashRequestBase implements IReturn<SocialSignInTokenResponse>, IConvertible, IPost
+{
+    /**
+    * google, apple, microsoft, facebook or okta (GitHub and X have no ID token: use the browser sign-in).
+    */
+    // @DataMember
+    // @ApiMember(Description="google, apple, microsoft, facebook or okta (GitHub and X have no ID token: use the browser sign-in).", IsRequired=true)
+    String provider = "";
+
+    /**
+    * The provider's ID token (a JWT) the app got from the provider's own sign-in on the phone. Its audience must be the integration's client id, a native client id (Google), the app bundle id or Services ID (Apple), or the app id (Facebook Limited Login).
+    */
+    // @DataMember
+    // @ApiMember(Description="The provider's ID token (a JWT) the app got from the provider's own sign-in on the phone. Its audience must be the integration's client id, a native client id (Google), the app bundle id or Services ID (Apple), or the app id (Facebook Limited Login).")
+    String? idToken;
+
+    /**
+    * Facebook on Android only: the Facebook access token, checked with Facebook (debug_token) instead of an ID token.
+    */
+    // @DataMember
+    // @ApiMember(Description="Facebook on Android only: the Facebook access token, checked with Facebook (debug_token) instead of an ID token.")
+    String? accessToken;
+
+    /**
+    * The random nonce the app made before asking the provider. Required when the token carries a nonce (as is, or its SHA-256 hex — Apple).
+    */
+    // @DataMember
+    // @ApiMember(Description="The random nonce the app made before asking the provider. Required when the token carries a nonce (as is, or its SHA-256 hex — Apple).")
+    String? rawNonce;
+
+    /**
+    * Apple only: the given name the app received on the user's first sign-in (Apple never puts it in the token).
+    */
+    // @DataMember
+    // @ApiMember(Description="Apple only: the given name the app received on the user's first sign-in (Apple never puts it in the token).")
+    String? givenName;
+
+    /**
+    * Apple only: the family name the app received on the user's first sign-in.
+    */
+    // @DataMember
+    // @ApiMember(Description="Apple only: the family name the app received on the user's first sign-in.")
+    String? familyName;
+
+    SignInWithSocialIdTokenRequest({this.provider="",this.idToken,this.accessToken,this.rawNonce,this.givenName,this.familyName});
+    SignInWithSocialIdTokenRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        provider = json['provider'] ?? "";
+        idToken = json['idToken'];
+        accessToken = json['accessToken'];
+        rawNonce = json['rawNonce'];
+        givenName = json['givenName'];
+        familyName = json['familyName'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'provider': provider,
+        'idToken': idToken,
+        'accessToken': accessToken,
+        'rawNonce': rawNonce,
+        'givenName': givenName,
+        'familyName': familyName
+    });
+
+    createResponse() => SocialSignInTokenResponse();
+    getResponseTypeName() => "SocialSignInTokenResponse";
+    getTypeName() => "SignInWithSocialIdTokenRequest";
     TypeContext? context = _ctx;
 }
 
@@ -19203,6 +19268,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'StartSocialSignInRequest': TypeInfo(TypeOf.Class, create:() => StartSocialSignInRequest()),
     'SocialSignInCallbackRequest': TypeInfo(TypeOf.Class, create:() => SocialSignInCallbackRequest()),
     'ExchangeSocialSignInCodeRequest': TypeInfo(TypeOf.Class, create:() => ExchangeSocialSignInCodeRequest()),
+    'SignInWithSocialIdTokenRequest': TypeInfo(TypeOf.Class, create:() => SignInWithSocialIdTokenRequest()),
     'UnblockUserRequest': TypeInfo(TypeOf.Class, create:() => UnblockUserRequest()),
     'UnsubscribeContactRequest': TypeInfo(TypeOf.Class, create:() => UnsubscribeContactRequest()),
     'UpdateUserRequest': TypeInfo(TypeOf.Class, create:() => UpdateUserRequest()),
