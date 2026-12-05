@@ -373,15 +373,20 @@ class UsersResource extends Resource {
   }
 
   /// `POST /{version}/membership/auth/register/email`
+  ///
+  /// [marketingOptIn]: the person agreed to news and offers. Leave it out and
+  /// the person starts with marketing off. Sent as `marketingOptIn` only when
+  /// given; [body] must then be a map (or null).
   Future<Object?> saveEmailUser(
       {Map<String, Object?>? query,
       Object? body,
+      bool? marketingOptIn,
       Map<String, String>? headers}) {
     return transport.send(
       route: '/{version}/membership/auth/register/email',
       method: 'POST',
       query: query,
-      body: body,
+      body: _withMarketingOptIn(body, marketingOptIn),
       headers: headers,
       pathParams: null,
     );
@@ -418,15 +423,20 @@ class UsersResource extends Resource {
   }
 
   /// `POST /{version}/membership/auth/register/phone`
+  ///
+  /// [marketingOptIn]: the person agreed to news and offers. Leave it out and
+  /// the person starts with marketing off. Sent as `marketingOptIn` only when
+  /// given; [body] must then be a map (or null).
   Future<Object?> savePhoneUser(
       {Map<String, Object?>? query,
       Object? body,
+      bool? marketingOptIn,
       Map<String, String>? headers}) {
     return transport.send(
       route: '/{version}/membership/auth/register/phone',
       method: 'POST',
       query: query,
-      body: body,
+      body: _withMarketingOptIn(body, marketingOptIn),
       headers: headers,
       pathParams: null,
     );
@@ -463,15 +473,20 @@ class UsersResource extends Resource {
   }
 
   /// `POST /{version}/membership/auth/register/user-name`
+  ///
+  /// [marketingOptIn]: the person agreed to news and offers. Leave it out and
+  /// the person starts with marketing off. Sent as `marketingOptIn` only when
+  /// given; [body] must then be a map (or null).
   Future<Object?> saveUserNameUser(
       {Map<String, Object?>? query,
       Object? body,
+      bool? marketingOptIn,
       Map<String, String>? headers}) {
     return transport.send(
       route: '/{version}/membership/auth/register/user-name',
       method: 'POST',
       query: query,
-      body: body,
+      body: _withMarketingOptIn(body, marketingOptIn),
       headers: headers,
       pathParams: null,
     );
@@ -649,4 +664,26 @@ class UsersResource extends Resource {
       pathParams: <String, Object?>{'userId': userId},
     );
   }
+}
+
+/// Adds `marketingOptIn` to a sign-up body when the caller gave it. A `null`
+/// choice leaves the body untouched, so nothing new is sent.
+///
+/// Throws an [ArgumentError] when there is a choice to add but the body is
+/// not a map: the SDK cannot put a member into a body it does not know.
+Object? _withMarketingOptIn(Object? body, bool? marketingOptIn) {
+  if (marketingOptIn == null) return body;
+  if (body == null) return <String, Object?>{'marketingOptIn': marketingOptIn};
+  if (body is Map) {
+    return <String, Object?>{
+      ...Map<String, Object?>.from(body),
+      'marketingOptIn': marketingOptIn,
+    };
+  }
+  throw ArgumentError.value(
+    body,
+    'body',
+    'marketingOptIn can only be added to a map body '
+        '(the sign-up request as a map); got ${body.runtimeType}',
+  );
 }
