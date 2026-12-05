@@ -701,6 +701,26 @@ try {
 - These are not the passkey sign-up code routes (`startEmailVerification` /
   `confirmEmailVerification`).
 
+## News and offers at sign-up
+
+`users.saveEmailUser`, `users.saveUserNameUser` and `users.savePhoneUser` take
+`marketingOptIn`: `true` when the person agreed to news and offers (for
+example a ticked box on your sign-up form). Leave it out and the person starts
+with marketing off. E-mails a person needs, like password reset or
+verification, always go.
+
+```dart
+await api.users.saveEmailUser(
+  body: {'email': 'ada@example.com', 'password': password},
+  marketingOptIn: true,
+);
+```
+
+The SDK sends `marketingOptIn` only when you pass it, and the body must then
+be a map. A person who is already a contact keeps the choice they made before.
+The typed requests in `references/` (`SaveNewUser`, `FinishInvitationRequest`,
+Hub `ImportUserRowDto`) carry the same `marketingOptIn`.
+
 ## Errors
 
 ```dart
