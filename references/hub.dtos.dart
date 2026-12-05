@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-03 10:16:11
+Date: 2026-12-05 07:20:39
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -13962,6 +13962,9 @@ class ImportUserRowDto implements IConvertible
     // @DataMember(Name="userGeneralInfo")
     UserGeneralInfoDto? userGeneralInfo;
 
+    // @DataMember(Name="marketingOptIn")
+    bool? marketingOptIn;
+
     // @DataMember(Name="roles")
     List<String>? roles;
 
@@ -13977,13 +13980,14 @@ class ImportUserRowDto implements IConvertible
     // @DataMember(Name="passwordSalt")
     String? passwordSalt;
 
-    ImportUserRowDto({this.email,this.userName,this.userGeneralInfo,this.roles,this.createdOn,this.hashFormat,this.passwordHash,this.passwordSalt});
+    ImportUserRowDto({this.email,this.userName,this.userGeneralInfo,this.marketingOptIn,this.roles,this.createdOn,this.hashFormat,this.passwordHash,this.passwordSalt});
     ImportUserRowDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         email = json['email'];
         userName = json['userName'];
         userGeneralInfo = JsonConverters.fromJson(json['userGeneralInfo'],'UserGeneralInfoDto',context!);
+        marketingOptIn = json['marketingOptIn'];
         roles = JsonConverters.fromJson(json['roles'],'List<String>',context!);
         createdOn = json['createdOn'];
         hashFormat = json['hashFormat'];
@@ -13996,6 +14000,7 @@ class ImportUserRowDto implements IConvertible
         'email': email,
         'userName': userName,
         'userGeneralInfo': JsonConverters.toJson(userGeneralInfo,'UserGeneralInfoDto',context!),
+        'marketingOptIn': marketingOptIn,
         'roles': JsonConverters.toJson(roles,'List<String>',context!),
         'createdOn': createdOn,
         'hashFormat': hashFormat,
@@ -30752,6 +30757,9 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
     String? projectId;
 
     // @DataMember
+    String? reporterId;
+
+    // @DataMember
     SupportCaseKind? kind;
 
     // @DataMember
@@ -30784,12 +30792,13 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
     // @DataMember
     int attachmentCount = 0;
 
-    SupportCaseListProjection({this.viewId="",this.projectId,this.kind,this.severity,this.status,this.customerStatus,this.subject="",this.openedOn=0,this.messageCount=0,this.lastMessageOn,this.source,this.automatic,this.attachmentCount=0});
+    SupportCaseListProjection({this.viewId="",this.projectId,this.reporterId,this.kind,this.severity,this.status,this.customerStatus,this.subject="",this.openedOn=0,this.messageCount=0,this.lastMessageOn,this.source,this.automatic,this.attachmentCount=0});
     SupportCaseListProjection.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         viewId = json['viewId'] ?? "";
         projectId = json['projectId'];
+        reporterId = json['reporterId'];
         kind = JsonConverters.fromJson(json['kind'],'SupportCaseKind',context!);
         severity = JsonConverters.fromJson(json['severity'],'SupportCaseSeverity',context!);
         status = JsonConverters.fromJson(json['status'],'SupportCaseStatus',context!);
@@ -30807,6 +30816,7 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
     Map<String, dynamic> toJson() => {
         'viewId': viewId,
         'projectId': projectId,
+        'reporterId': reporterId,
         'kind': JsonConverters.toJson(kind,'SupportCaseKind',context!),
         'severity': JsonConverters.toJson(severity,'SupportCaseSeverity',context!),
         'status': JsonConverters.toJson(status,'SupportCaseStatus',context!),

@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-03 10:16:13
+Date: 2026-12-05 07:20:39
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -878,7 +878,34 @@ abstract class SaveUser extends CodeMashRequestBase
 }
 
 // @DataContract
-abstract class SaveUserWithRolesBase extends SaveUser
+abstract class SaveNewUser extends SaveUser
+{
+    /**
+    * The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.
+    */
+    // @DataMember
+    // @ApiMember(DataType="boolean", Description="The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.", Name="MarketingOptIn", ParameterType="body")
+    bool? marketingOptIn;
+
+    SaveNewUser({this.marketingOptIn});
+    SaveNewUser.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        marketingOptIn = json['marketingOptIn'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'marketingOptIn': marketingOptIn
+    });
+
+    getTypeName() => "SaveNewUser";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+abstract class SaveUserWithRolesBase extends SaveNewUser
 {
     // @DataMember
     List<String> roles = [];
@@ -7562,6 +7589,9 @@ class SocialSignInTokenResponse extends ResponseBase implements IConvertible
     String? bearerToken;
 
     // @DataMember
+    String? sessionId;
+
+    // @DataMember
     String? userId;
 
     // @DataMember
@@ -7573,12 +7603,13 @@ class SocialSignInTokenResponse extends ResponseBase implements IConvertible
     // @DataMember
     Map<String,String?>? meta;
 
-    SocialSignInTokenResponse({this.bearerToken,this.userId,this.displayName,this.expiresAt,this.meta});
+    SocialSignInTokenResponse({this.bearerToken,this.sessionId,this.userId,this.displayName,this.expiresAt,this.meta});
     SocialSignInTokenResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         bearerToken = json['bearerToken'];
+        sessionId = json['sessionId'];
         userId = json['userId'];
         displayName = json['displayName'];
         expiresAt = JsonConverters.fromJson(json['expiresAt'],'DateTime',context!);
@@ -7588,6 +7619,7 @@ class SocialSignInTokenResponse extends ResponseBase implements IConvertible
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'bearerToken': bearerToken,
+        'sessionId': sessionId,
         'userId': userId,
         'displayName': displayName,
         'expiresAt': JsonConverters.toJson(expiresAt,'DateTime',context!),
@@ -10519,7 +10551,7 @@ class SaveSystemUserWithPermissions extends SaveUserWithRolesBase implements IRe
 // @Route("/{version}/membership/auth/register/guest", "POST")
 // @Api(Description="Membership")
 // @DataContract
-class SaveGuestUser extends SaveUser implements IReturn<SaveGuestUserResponse>, IConvertible, IPost
+class SaveGuestUser extends SaveNewUser implements IReturn<SaveGuestUserResponse>, IConvertible, IPost
 {
     SaveGuestUser();
     SaveGuestUser.fromJson(Map<String, dynamic> json) : super.fromJson(json);
@@ -10541,7 +10573,7 @@ class SaveGuestUser extends SaveUser implements IReturn<SaveGuestUserResponse>, 
 // @Route("/{version}/membership/auth/register/phone", "POST")
 // @Api(Description="Membership")
 // @DataContract
-class SavePhoneUser extends SaveUser implements IReturn<IdResponse>, IConvertible, IPost
+class SavePhoneUser extends SaveNewUser implements IReturn<IdResponse>, IConvertible, IPost
 {
     /**
     * Phone number for the new user, in E.164 format.
@@ -10575,7 +10607,7 @@ class SavePhoneUser extends SaveUser implements IReturn<IdResponse>, IConvertibl
 // @Route("/{version}/membership/auth/register/user-name", "POST")
 // @Api(Description="Membership")
 // @DataContract
-class SaveUserNameUser extends SaveUser implements IReturn<IdResponse>, IPublicRegistrationRequest, IConvertible, IPost
+class SaveUserNameUser extends SaveNewUser implements IReturn<IdResponse>, IPublicRegistrationRequest, IConvertible, IPost
 {
     // @DataMember
     String password = "";
@@ -10619,7 +10651,7 @@ class SaveUserNameUser extends SaveUser implements IReturn<IdResponse>, IPublicR
 // @Route("/{version}/membership/auth/register/email", "POST")
 // @Api(Description="Membership")
 // @DataContract
-class SaveEmailUser extends SaveUser implements IReturn<IdResponse>, IPublicRegistrationRequest, IConvertible, IPost
+class SaveEmailUser extends SaveNewUser implements IReturn<IdResponse>, IPublicRegistrationRequest, IConvertible, IPost
 {
     // @DataMember
     String password = "";
@@ -11206,7 +11238,14 @@ class FinishInvitationRequest extends CodeMashRequestBase implements IReturn<Emp
     // @ApiMember(Description="Optional last name; wins over the one taken from FullName.")
     String? lastName;
 
-    FinishInvitationRequest({this.token="",this.password="",this.fullName,this.salutation,this.displayName,this.firstName,this.lastName});
+    /**
+    * Optional. The person's own choice: true = send them news and offers. Leave it out and the person starts with marketing off. Transactional e-mails are always sent.
+    */
+    // @DataMember
+    // @ApiMember(DataType="boolean", Description="Optional. The person's own choice: true = send them news and offers. Leave it out and the person starts with marketing off. Transactional e-mails are always sent.", Name="MarketingOptIn")
+    bool? marketingOptIn;
+
+    FinishInvitationRequest({this.token="",this.password="",this.fullName,this.salutation,this.displayName,this.firstName,this.lastName,this.marketingOptIn});
     FinishInvitationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -11218,6 +11257,7 @@ class FinishInvitationRequest extends CodeMashRequestBase implements IReturn<Emp
         displayName = json['displayName'];
         firstName = json['firstName'];
         lastName = json['lastName'];
+        marketingOptIn = json['marketingOptIn'];
         return this;
     }
 
@@ -11228,7 +11268,8 @@ class FinishInvitationRequest extends CodeMashRequestBase implements IReturn<Emp
         'salutation': salutation,
         'displayName': displayName,
         'firstName': firstName,
-        'lastName': lastName
+        'lastName': lastName,
+        'marketingOptIn': marketingOptIn
     });
 
     createResponse() => EmptyResponse();
@@ -11579,6 +11620,7 @@ class StartSocialSignInRequest extends CodeMashRequestBase implements IReturn<So
 /**
 * Membership
 */
+// @Route("/{version}/membership/auth/social/{Provider}/callback/{Env}", "GET POST")
 // @Route("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}", "GET POST")
 // @Api(Description="Membership")
 // @DataContract
@@ -11650,7 +11692,14 @@ class ExchangeSocialSignInCodeRequest extends CodeMashRequestBase implements IRe
     // @ApiMember(Description="The PKCE code verifier whose S256 was sent as codeChallenge at the start. Required when the start had a codeChallenge; must be left out when it had none (CM-ERRORS-MEMBERSHIP-058, the code is used up).")
     String? codeVerifier;
 
-    ExchangeSocialSignInCodeRequest({this.provider="",this.code="",this.codeVerifier});
+    /**
+    * How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the code.
+    */
+    // @DataMember
+    // @ApiMember(Description="How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the code.")
+    String? mode;
+
+    ExchangeSocialSignInCodeRequest({this.provider="",this.code="",this.codeVerifier,this.mode});
     ExchangeSocialSignInCodeRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -11658,13 +11707,15 @@ class ExchangeSocialSignInCodeRequest extends CodeMashRequestBase implements IRe
         provider = json['provider'] ?? "";
         code = json['code'] ?? "";
         codeVerifier = json['codeVerifier'];
+        mode = json['mode'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'provider': provider,
         'code': code,
-        'codeVerifier': codeVerifier
+        'codeVerifier': codeVerifier,
+        'mode': mode
     });
 
     createResponse() => SocialSignInTokenResponse();
@@ -11723,7 +11774,14 @@ class SignInWithSocialIdTokenRequest extends CodeMashRequestBase implements IRet
     // @ApiMember(Description="Apple only: the family name the app received on the user's first sign-in.")
     String? familyName;
 
-    SignInWithSocialIdTokenRequest({this.provider="",this.idToken,this.accessToken,this.rawNonce,this.givenName,this.familyName});
+    /**
+    * How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the token.
+    */
+    // @DataMember
+    // @ApiMember(Description="How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the token.")
+    String? mode;
+
+    SignInWithSocialIdTokenRequest({this.provider="",this.idToken,this.accessToken,this.rawNonce,this.givenName,this.familyName,this.mode});
     SignInWithSocialIdTokenRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -11734,6 +11792,7 @@ class SignInWithSocialIdTokenRequest extends CodeMashRequestBase implements IRet
         rawNonce = json['rawNonce'];
         givenName = json['givenName'];
         familyName = json['familyName'];
+        mode = json['mode'];
         return this;
     }
 
@@ -11743,7 +11802,8 @@ class SignInWithSocialIdTokenRequest extends CodeMashRequestBase implements IRet
         'accessToken': accessToken,
         'rawNonce': rawNonce,
         'givenName': givenName,
-        'familyName': familyName
+        'familyName': familyName,
+        'mode': mode
     });
 
     createResponse() => SocialSignInTokenResponse();
@@ -11896,10 +11956,10 @@ class UpdateUserPreferencesRequest extends CodeMashRequestBase implements IRetur
     bool? blockAllMarketingMessages;
 
     /**
-    * Per communication channel, the set of tags blocked for this user. Full replacement.
+    * Tags blocked for this user, keyed by delivery channel (Email, Sms, Push) or by communication channel (Marketing, Transactional) — a communication-channel key blocks the tag on every delivery channel. Full replacement.
     */
     // @DataMember
-    // @ApiMember(Description="Per communication channel, the set of tags blocked for this user. Full replacement.")
+    // @ApiMember(Description="Tags blocked for this user, keyed by delivery channel (Email, Sms, Push) or by communication channel (Marketing, Transactional) — a communication-channel key blocks the tag on every delivery channel. Full replacement.")
     Map<String,Set<String>?>? blockedTags;
 
     /**
@@ -18869,6 +18929,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'Set<String>': TypeInfo(TypeOf.Class, create:() => Set<String>()),
     'List<MarketingBlockReason>': TypeInfo(TypeOf.Class, create:() => <MarketingBlockReason>[]),
     'SaveUser': TypeInfo(TypeOf.AbstractClass),
+    'SaveNewUser': TypeInfo(TypeOf.AbstractClass),
     'SaveUserWithRolesBase': TypeInfo(TypeOf.AbstractClass),
     'IPublicRegistrationRequest': TypeInfo(TypeOf.Interface),
     'CodeMashListPaginationRequestBase': TypeInfo(TypeOf.Class, create:() => CodeMashListPaginationRequestBase()),
