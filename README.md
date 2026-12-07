@@ -319,6 +319,62 @@ await api.auth.signIn(userName: email, password: password, rememberMe: true);
   per-call `headers`, or a call with no credentials. An empty value is
   ignored.
 
+## Sign-in code
+
+A project can ask every password sign-in for a 6-digit code sent to the
+login's e-mail address (project setting `RequireSignInEmailCode`). There are no
+extra routes: it is the same `api.auth.signIn`, called twice.
+
+1. The first call (right password, no code) throws `NorbixSignInCodeError`
+   with `kind` `SignInCodeKind.codeNeeded`. Nobody is signed in, a code is in
+   the mailbox, and `sentTo` is the masked address to show.
+2. Call again with the same user name and password plus `signInCode`.
+
+```dart
+try {
+  await api.auth.signIn(userName: 'tom.baker@bookclub.example', password: password);
+} on NorbixSignInCodeError catch (e) {
+  // e.kind: codeNeeded, wrongCode, locked, tooManyCodes or cannotSend
+  if (e.kind == SignInCodeKind.codeNeeded) {
+    showCodeScreen(e.sentTo); // "to•••@bookclub.example"
+  }
+}
+
+// later, with the code the user typed:
+await api.auth.signIn(
+  userName: 'tom.baker@bookclub.example',
+  password: password,
+  signInCode: '123456',
+);
+```
+
+| `kind` | gateway code (HTTP 401) | what to do |
+|--------|-------------------------|------------|
+| `codeNeeded` | `CM-ERRORS-MEMBERSHIP-USERS-055` (`kSignInCodeNeededErrorCode`) | ask for the code; `method` is `EmailCode`, `sentTo` the masked address |
+| `wrongCode` | `…-056` (`kSignInCodeWrongErrorCode`) | wrong, used or older than 10 minutes: let the user type again or ask for a new code |
+| `locked` | `…-057` (`kSignInCodeLockedErrorCode`) | five wrong codes: code sign-in is locked for 30 minutes |
+| `tooManyCodes` | `…-058` (`kSignInCodeTooManyErrorCode`) | five codes sent within 30 minutes: wait before asking for another |
+| `cannotSend` | `…-059` (`kSignInCodeCannotSendErrorCode`) | the project cannot send the e-mail right now |
+
+- The same call without a code sends a new code. Nothing new is sent within
+  30 seconds of the last one.
+- `NorbixSignInCodeError` is still a `NorbixAuthError`, so older
+  `on NorbixAuthError` / `on NorbixError` blocks keep working.
+  `isSignInCodeError(e)` checks any caught object.
+- `signInCode` is sent as `meta.signInCode`. With no code the request is the
+  same as before.
+- The SDK never keeps the password. Keep it in memory only while the code
+  screen is open.
+- A failed sign-in is sent once: the SDK does not send it again, so no second
+  code goes out.
+- The setting is saved on the Hub with `PUT /{version}/membership/authorization`
+  (`setting: 'RequireSignInEmailCode'`, `requireSignInEmailCode: true`) and read
+  back as `requireSignInEmailCode`; the typed shapes are
+  `UpdateAuthorizationSettings` and `MembershipAuthorizationViewDto` in
+  `references/hub.dtos.dart`. Saving is refused with
+  `CM-ERRORS-MEMBERSHIP-USERS-060` when an environment has no default e-mail
+  integration or e-mail + password sign-in is off.
+
 ## Social sign-in and link identity
 
 Project users can sign in with Google, Apple, Microsoft, GitHub, Facebook, X or

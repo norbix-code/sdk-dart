@@ -214,6 +214,36 @@ class NorbixError implements Exception {
       ...extraDetails,
     };
 
+    if (status == 401) {
+      // The second sign-in step (an e-mailed code after the password). The
+      // code is the error's own or one of its entries; `method` / `sentTo`
+      // travel in `responseStatus.meta` (an entry's `context` is read too).
+      SignInCodeKind? kind = _signInCodeKinds[code];
+      Map<String, dynamic> context = const {};
+      for (final item in items) {
+        kind ??= _signInCodeKinds[item.errorCode];
+        if (context.isEmpty) context = item.context;
+      }
+      if (kind != null) {
+        final top = source['meta'];
+        final meta = <String, dynamic>{
+          ...context,
+          if (top is Map<String, dynamic>) ...top,
+        };
+        return NorbixSignInCodeError(
+          kind: kind,
+          method: _text(meta['method']),
+          sentTo: _text(meta['sentTo']),
+          message: message,
+          code: code,
+          status: status,
+          details: details,
+          errors: items,
+          body: body,
+        );
+      }
+    }
+
     return NorbixError.fromHttp(
       status: status,
       message: message,
@@ -321,3 +351,90 @@ bool isEmailNotVerifiedError(Object? error) {
   if (error.code == kEmailNotVerifiedErrorCode) return true;
   return error.errors.any((e) => e.errorCode == kEmailNotVerifiedErrorCode);
 }
+
+/// The gateway's codes for the second sign-in step of a project that asks for
+/// an e-mailed code after the password (project setting
+/// `RequireSignInEmailCode`). All are HTTP 401 on the password sign-in.
+///
+/// A code was e-mailed; nobody is signed in yet.
+const String kSignInCodeNeededErrorCode = 'CM-ERRORS-MEMBERSHIP-USERS-055';
+
+/// The code is wrong, used or older than 10 minutes.
+const String kSignInCodeWrongErrorCode = 'CM-ERRORS-MEMBERSHIP-USERS-056';
+
+/// Five wrong codes: code sign-in is locked for 30 minutes.
+const String kSignInCodeLockedErrorCode = 'CM-ERRORS-MEMBERSHIP-USERS-057';
+
+/// Five codes were sent within 30 minutes.
+const String kSignInCodeTooManyErrorCode = 'CM-ERRORS-MEMBERSHIP-USERS-058';
+
+/// The project cannot send the e-mail right now.
+const String kSignInCodeCannotSendErrorCode = 'CM-ERRORS-MEMBERSHIP-USERS-059';
+
+/// What the second sign-in step said.
+enum SignInCodeKind {
+  /// The password was right, a 6-digit code was e-mailed, nobody is signed in
+  /// yet. Ask for the code and send the same user name and password again
+  /// with `signInCode`. The same request without a code sends a new one (not
+  /// within 30 seconds of the last).
+  codeNeeded,
+
+  /// The code is wrong, used or older than 10 minutes. Let the user type
+  /// again.
+  wrongCode,
+
+  /// Five wrong codes: code sign-in is locked for 30 minutes.
+  locked,
+
+  /// Five codes were sent within 30 minutes; wait before asking for another.
+  tooManyCodes,
+
+  /// The project cannot send the e-mail right now; nobody can sign in with a
+  /// password.
+  cannotSend,
+}
+
+const Map<String?, SignInCodeKind> _signInCodeKinds = {
+  kSignInCodeNeededErrorCode: SignInCodeKind.codeNeeded,
+  kSignInCodeWrongErrorCode: SignInCodeKind.wrongCode,
+  kSignInCodeLockedErrorCode: SignInCodeKind.locked,
+  kSignInCodeTooManyErrorCode: SignInCodeKind.tooManyCodes,
+  kSignInCodeCannotSendErrorCode: SignInCodeKind.cannotSend,
+};
+
+/// A password sign-in (`api.auth.signIn`) stopped at the second step. It is
+/// still a [NorbixAuthError] (HTTP 401), so older `on NorbixAuthError` /
+/// `on NorbixError` blocks keep working; [kind] says which answer it is. For
+/// [SignInCodeKind.codeNeeded], [method] is how the code travels (`EmailCode`)
+/// and [sentTo] is the masked address (`to•••@example.com`) to show the user.
+///
+/// The SDK never keeps the password: the app holds it in memory until the
+/// code is typed.
+class NorbixSignInCodeError extends NorbixAuthError {
+  /// Which answer of the second sign-in step this is.
+  final SignInCodeKind kind;
+
+  /// How the code travels. `EmailCode` today. Set for
+  /// [SignInCodeKind.codeNeeded].
+  final String? method;
+
+  /// The masked address the code went to. Set for
+  /// [SignInCodeKind.codeNeeded].
+  final String? sentTo;
+
+  const NorbixSignInCodeError({
+    required this.kind,
+    required super.message,
+    this.method,
+    this.sentTo,
+    super.errors,
+    super.body,
+    super.code = kSignInCodeNeededErrorCode,
+    super.status = 401,
+    super.details,
+  });
+}
+
+/// `true` when [error] is an answer of the second sign-in step
+/// ([NorbixSignInCodeError]).
+bool isSignInCodeError(Object? error) => error is NorbixSignInCodeError;

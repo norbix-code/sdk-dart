@@ -57,10 +57,17 @@ class AuthResource extends Resource {
   /// `bearerToken`, the client stores it and uses it for every later call.
   /// Answers the gateway's `AuthenticateResponse` (`bearerToken`, `userId`,
   /// …). Set the project first (`projectId` / `setProjectId`).
+  ///
+  /// A project that asks for an e-mailed code after the password answers the
+  /// first call with `NorbixSignInCodeError` (`kind` `codeNeeded`, `sentTo`):
+  /// nobody is signed in yet. Call again with the same [userName] and
+  /// [password] plus [signInCode] (sent as `meta.signInCode`). The same call
+  /// without a code sends a new one. The SDK never keeps the password.
   Future<Object?> signIn({
     required String userName,
     required String password,
     bool rememberMe = false,
+    String? signInCode,
     Map<String, String>? headers,
   }) async {
     final answer = await transport.send(
@@ -71,6 +78,9 @@ class AuthResource extends Resource {
         'userName': userName,
         'password': password,
         'rememberMe': rememberMe,
+        // The code of the second sign-in step travels in `meta`.
+        if (signInCode != null && signInCode.isNotEmpty)
+          'meta': <String, String>{'signInCode': signInCode},
       },
       headers: headers,
       authenticated: false,

@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-05 07:20:39
+Date: 2026-12-07 19:20:21
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -881,10 +881,10 @@ abstract class SaveUser extends CodeMashRequestBase
 abstract class SaveNewUser extends SaveUser
 {
     /**
-    * The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.
+    * Optional. The person's own choice (the sign-up form's "Send me news and offers" box): true = send them news and offers. Leave it out and the person starts with marketing off. A person who is already a contact keeps their choice. Transactional e-mails are always sent.
     */
     // @DataMember
-    // @ApiMember(DataType="boolean", Description="The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.", Name="MarketingOptIn", ParameterType="body")
+    // @ApiMember(DataType="boolean", Description="Optional. The person's own choice (the sign-up form's \"Send me news and offers\" box): true = send them news and offers. Leave it out and the person starts with marketing off. A person who is already a contact keeps their choice. Transactional e-mails are always sent.", Name="MarketingOptIn", ParameterType="body")
     bool? marketingOptIn;
 
     SaveNewUser({this.marketingOptIn});

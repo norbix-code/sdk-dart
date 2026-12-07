@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-05 07:20:39
+Date: 2026-12-07 19:20:20
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -18155,7 +18155,10 @@ class AuthenticationFlowSummaryDto implements IConvertible
     // @DataMember
     bool? requireEmailVerification;
 
-    AuthenticationFlowSummaryDto({this.type="",this.provider,this.passwordComplexity,this.requireEmailVerification});
+    // @DataMember
+    bool? requireSignInEmailCode;
+
+    AuthenticationFlowSummaryDto({this.type="",this.provider,this.passwordComplexity,this.requireEmailVerification,this.requireSignInEmailCode});
     AuthenticationFlowSummaryDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -18163,6 +18166,7 @@ class AuthenticationFlowSummaryDto implements IConvertible
         provider = json['provider'];
         passwordComplexity = JsonConverters.fromJson(json['passwordComplexity'],'AuthenticationFlowPasswordPolicyDto',context!);
         requireEmailVerification = json['requireEmailVerification'];
+        requireSignInEmailCode = json['requireSignInEmailCode'];
         return this;
     }
 
@@ -18170,7 +18174,8 @@ class AuthenticationFlowSummaryDto implements IConvertible
         'type': type,
         'provider': provider,
         'passwordComplexity': JsonConverters.toJson(passwordComplexity,'AuthenticationFlowPasswordPolicyDto',context!),
-        'requireEmailVerification': requireEmailVerification
+        'requireEmailVerification': requireEmailVerification,
+        'requireSignInEmailCode': requireSignInEmailCode
     };
 
     getTypeName() => "AuthenticationFlowSummaryDto";
@@ -21560,7 +21565,10 @@ class MembershipAuthorizationViewDto implements IConvertible
     // @DataMember
     bool? requireEmailVerification;
 
-    MembershipAuthorizationViewDto({this.emailPreferences,this.userRegistersAsRole,this.guestRegistersAsRole,this.allowedRegisterRoles,this.allowedProviderRegisterRoles,this.resetPasswordTokenExpiration,this.invitationExpiration,this.emailVerificationExpiration,this.deactivationExpiration,this.defaultSubscribeToNews,this.passwordComplexity,this.defaultRoles,this.allowedRegistrationRoles,this.allowGuestUsers,this.guestCleanupPeriodDays,this.allowEmailRegistration,this.allowUsernameRegistration,this.inviteOnly,this.allowAnyoneToSignUp,this.welcomeEmailTriggers=const [],this.requireEmailVerification});
+    // @DataMember
+    bool? requireSignInEmailCode;
+
+    MembershipAuthorizationViewDto({this.emailPreferences,this.userRegistersAsRole,this.guestRegistersAsRole,this.allowedRegisterRoles,this.allowedProviderRegisterRoles,this.resetPasswordTokenExpiration,this.invitationExpiration,this.emailVerificationExpiration,this.deactivationExpiration,this.defaultSubscribeToNews,this.passwordComplexity,this.defaultRoles,this.allowedRegistrationRoles,this.allowGuestUsers,this.guestCleanupPeriodDays,this.allowEmailRegistration,this.allowUsernameRegistration,this.inviteOnly,this.allowAnyoneToSignUp,this.welcomeEmailTriggers=const [],this.requireEmailVerification,this.requireSignInEmailCode});
     MembershipAuthorizationViewDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -21585,6 +21593,7 @@ class MembershipAuthorizationViewDto implements IConvertible
         allowAnyoneToSignUp = json['allowAnyoneToSignUp'];
         welcomeEmailTriggers = JsonConverters.fromJson(json['welcomeEmailTriggers'],'List<String>',context!) ?? [];
         requireEmailVerification = json['requireEmailVerification'];
+        requireSignInEmailCode = json['requireSignInEmailCode'];
         return this;
     }
 
@@ -21609,7 +21618,8 @@ class MembershipAuthorizationViewDto implements IConvertible
         'inviteOnly': inviteOnly,
         'allowAnyoneToSignUp': allowAnyoneToSignUp,
         'welcomeEmailTriggers': JsonConverters.toJson(welcomeEmailTriggers,'List<String>',context!),
-        'requireEmailVerification': requireEmailVerification
+        'requireEmailVerification': requireEmailVerification,
+        'requireSignInEmailCode': requireSignInEmailCode
     };
 
     getTypeName() => "MembershipAuthorizationViewDto";
@@ -37632,20 +37642,23 @@ class GetSchedulerTasksResponse extends ResponseBase implements IConvertible
 class GetSchedulerTaskRunsResponse extends ResponseBase implements IConvertible
 {
     bool? logsEnabled;
+    String? storageWarning;
     List<SchedulerTaskRunDto> runs = [];
 
-    GetSchedulerTaskRunsResponse({this.logsEnabled,this.runs=const []});
+    GetSchedulerTaskRunsResponse({this.logsEnabled,this.storageWarning,this.runs=const []});
     GetSchedulerTaskRunsResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         logsEnabled = json['logsEnabled'];
+        storageWarning = json['storageWarning'];
         runs = JsonConverters.fromJson(json['runs'],'List<SchedulerTaskRunDto>',context!) ?? [];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'logsEnabled': logsEnabled,
+        'storageWarning': storageWarning,
         'runs': JsonConverters.toJson(runs,'List<SchedulerTaskRunDto>',context!)
     });
 
@@ -41696,6 +41709,24 @@ class CreateStripeCheckoutSession extends RequestBase implements IReturn<CreateS
     createResponse() => CreateStripeCheckoutSessionResponse();
     getResponseTypeName() => "CreateStripeCheckoutSessionResponse";
     getTypeName() => "CreateStripeCheckoutSession";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/account/stripe/end-trial", "POST")
+// @DataContract
+class EndManagedServiceTrial extends RequestBase implements IReturn<EmptyResponse>, IConvertible, IPost
+{
+    EndManagedServiceTrial();
+    EndManagedServiceTrial.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson();
+    createResponse() => EmptyResponse();
+    getResponseTypeName() => "EmptyResponse";
+    getTypeName() => "EndManagedServiceTrial";
     TypeContext? context = _ctx;
 }
 
@@ -46741,6 +46772,12 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
     bool? requireEmailVerification;
 
     /**
+    * Setting = 'RequireSignInEmailCode': true = every password sign-in of this project's users also needs a 6-digit code sent to the login's e-mail address. The first sign-in call answers 401 CM-ERRORS-MEMBERSHIP-USERS-055 (meta.method = EmailCode, meta.sentTo); the second sends the same password plus meta.signInCode. Needs an e-mail integration. A login with no e-mail address is not asked. Default false.
+    */
+    // @ApiMember(Description="Setting = 'RequireSignInEmailCode': true = every password sign-in of this project's users also needs a 6-digit code sent to the login's e-mail address. The first sign-in call answers 401 CM-ERRORS-MEMBERSHIP-USERS-055 (meta.method = EmailCode, meta.sentTo); the second sends the same password plus meta.signInCode. Needs an e-mail integration. A login with no e-mail address is not asked. Default false.")
+    bool? requireSignInEmailCode;
+
+    /**
     * Setting = 'UserVerificationCallback': your app's "confirm your e-mail" page (https://…, http only for localhost); the link is it + #token=…, and the page confirms the token. Empty = the admin portal page.
     */
     // @ApiMember(Description="Setting = 'UserVerificationCallback': your app's \"confirm your e-mail\" page (https://…, http only for localhost); the link is it + #token=…, and the page confirms the token. Empty = the admin portal page.")
@@ -46788,7 +46825,7 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
     int? maxSpecial;
     String? allowedSpecial;
 
-    UpdateAuthorizationSettings({this.setting,this.defaultRoles,this.allowedRegistrationRoles,this.allowGuestUsers,this.guestCleanupPeriodDays,this.userRegistersAsRole,this.guestRegistersAsRole,this.allowedRegisterRoles,this.needVerification,this.verificationEmailTemplate,this.deactivationEmailTemplate,this.allowInviteUsers,this.allowDeactivateUsers,this.inviteUserEmailTemplate,this.invitationExpiration,this.emailVerificationExpiration,this.deactivationExpiration,this.defaultSubscribeToNews,this.allowEmailRegistration,this.inviteOnly,this.allowAnyoneToSignUp,this.allowResetPassword,this.resetPasswordEmailTemplate,this.resetPasswordTokenExpiration,this.resetPasswordCallback,this.requireEmailVerification,this.verificationCallback,this.welcomeEmailTemplate,this.allowPasswordChangedEmail,this.passwordChangedEmailTemplate,this.bindings,this.bindingsEvent,this.minLength=0,this.maxLength,this.minNumbers,this.maxNumbers,this.minUpper,this.maxUpper,this.minLower,this.maxLower,this.minSpecial,this.maxSpecial,this.allowedSpecial});
+    UpdateAuthorizationSettings({this.setting,this.defaultRoles,this.allowedRegistrationRoles,this.allowGuestUsers,this.guestCleanupPeriodDays,this.userRegistersAsRole,this.guestRegistersAsRole,this.allowedRegisterRoles,this.needVerification,this.verificationEmailTemplate,this.deactivationEmailTemplate,this.allowInviteUsers,this.allowDeactivateUsers,this.inviteUserEmailTemplate,this.invitationExpiration,this.emailVerificationExpiration,this.deactivationExpiration,this.defaultSubscribeToNews,this.allowEmailRegistration,this.inviteOnly,this.allowAnyoneToSignUp,this.allowResetPassword,this.resetPasswordEmailTemplate,this.resetPasswordTokenExpiration,this.resetPasswordCallback,this.requireEmailVerification,this.requireSignInEmailCode,this.verificationCallback,this.welcomeEmailTemplate,this.allowPasswordChangedEmail,this.passwordChangedEmailTemplate,this.bindings,this.bindingsEvent,this.minLength=0,this.maxLength,this.minNumbers,this.maxNumbers,this.minUpper,this.maxUpper,this.minLower,this.maxLower,this.minSpecial,this.maxSpecial,this.allowedSpecial});
     UpdateAuthorizationSettings.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -46819,6 +46856,7 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
         resetPasswordTokenExpiration = json['resetPasswordTokenExpiration'];
         resetPasswordCallback = json['resetPasswordCallback'];
         requireEmailVerification = json['requireEmailVerification'];
+        requireSignInEmailCode = json['requireSignInEmailCode'];
         verificationCallback = json['verificationCallback'];
         welcomeEmailTemplate = json['welcomeEmailTemplate'];
         allowPasswordChangedEmail = json['allowPasswordChangedEmail'];
@@ -46866,6 +46904,7 @@ class UpdateAuthorizationSettings extends CodeMashRequestBase implements IReturn
         'resetPasswordTokenExpiration': resetPasswordTokenExpiration,
         'resetPasswordCallback': resetPasswordCallback,
         'requireEmailVerification': requireEmailVerification,
+        'requireSignInEmailCode': requireSignInEmailCode,
         'verificationCallback': verificationCallback,
         'welcomeEmailTemplate': welcomeEmailTemplate,
         'allowPasswordChangedEmail': allowPasswordChangedEmail,
@@ -53819,10 +53858,10 @@ class InvokeCodeFunction extends CodeMashRequestBase implements IReturn<InvokeCo
     CodeInvocationType? invocationType;
 
     /**
-    * The service user the function acts as (usr_…); omitted = you.
+    * The service user the function acts as (usr_…); omitted = you. An AI service user (aisu_…) cannot be run as: an AI caller passes a service user of the project.
     */
     // @DataMember
-    // @ApiMember(Description="The service user the function acts as (usr_…); omitted = you.")
+    // @ApiMember(Description="The service user the function acts as (usr_…); omitted = you. An AI service user (aisu_…) cannot be run as: an AI caller passes a service user of the project.")
     String? runAsUserId;
 
     /**
@@ -64516,6 +64555,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'ApplyBundleDiscount': TypeInfo(TypeOf.Class, create:() => ApplyBundleDiscount()),
     'ChangeManagedServiceBundle': TypeInfo(TypeOf.Class, create:() => ChangeManagedServiceBundle()),
     'CreateStripeCheckoutSession': TypeInfo(TypeOf.Class, create:() => CreateStripeCheckoutSession()),
+    'EndManagedServiceTrial': TypeInfo(TypeOf.Class, create:() => EndManagedServiceTrial()),
     'GetStripeBillingPortalUrl': TypeInfo(TypeOf.Class, create:() => GetStripeBillingPortalUrl()),
     'GetManagedServiceBundles': TypeInfo(TypeOf.Class, create:() => GetManagedServiceBundles()),
     'SetExtraRegions': TypeInfo(TypeOf.Class, create:() => SetExtraRegions()),
