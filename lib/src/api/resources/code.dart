@@ -3,8 +3,9 @@
 
 import '../../core/resource.dart';
 
-/// Code workflows on the Api host: a project user's waiting runs, resuming a
-/// run, and the signed resume links.
+/// Code on the Api host: a project user's waiting workflow runs, resuming a
+/// run, the signed resume links, and calling an installed Marketplace
+/// function.
 ///
 /// Beta: Workflows are in beta; bugs may occur.
 class CodeResource extends Resource {
@@ -84,6 +85,29 @@ class CodeResource extends Resource {
       body: body,
       headers: headers,
       pathParams: <String, Object?>{'Token': token},
+    );
+  }
+
+  /// `POST /{version}/code/marketplace/functions/{FunctionViewId}/invoke`
+  ///
+  /// Call an installed Marketplace function (`func_…`) as the signed-in
+  /// project user. Body: `payload`. Answers in the same request:
+  /// `InvokeMarketplaceFunctionResponse` — `isSuccess`, `output`,
+  /// `vendorRequestId`. Over a built-in's per-user limit it throws
+  /// [NorbixRateLimitError] (429, `CM-ERRORS-MARKETPLACE-055`,
+  /// `retryAfterSeconds`); the POST is never resent.
+  Future<Object?> invokeMarketplaceFunction(
+      {required Object functionViewId,
+      Map<String, Object?>? query,
+      Object? body,
+      Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/code/marketplace/functions/{FunctionViewId}/invoke',
+      method: 'POST',
+      query: query,
+      body: body,
+      headers: headers,
+      pathParams: <String, Object?>{'FunctionViewId': functionViewId},
     );
   }
 }
