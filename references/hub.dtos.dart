@@ -28935,9 +28935,12 @@ class EmailCampaignDto extends CampaignDto implements IConvertible
     List<String>? attachmentFileIds;
 
     // @DataMember
+    String? testOfIntegrationId;
+
+    // @DataMember
     bool? templateIsSystem;
 
-    EmailCampaignDto({this.deliverySettings,this.template,this.validationIntegrationId,this.attachmentFileIds,this.templateIsSystem});
+    EmailCampaignDto({this.deliverySettings,this.template,this.validationIntegrationId,this.attachmentFileIds,this.testOfIntegrationId,this.templateIsSystem});
     EmailCampaignDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -28946,6 +28949,7 @@ class EmailCampaignDto extends CampaignDto implements IConvertible
         template = JsonConverters.fromJson(json['template'],'EmailTemplateDto',context!);
         validationIntegrationId = json['validationIntegrationId'];
         attachmentFileIds = JsonConverters.fromJson(json['attachmentFileIds'],'List<String>',context!);
+        testOfIntegrationId = json['testOfIntegrationId'];
         templateIsSystem = json['templateIsSystem'];
         return this;
     }
@@ -28955,6 +28959,7 @@ class EmailCampaignDto extends CampaignDto implements IConvertible
         'template': JsonConverters.toJson(template,'EmailTemplateDto',context!),
         'validationIntegrationId': validationIntegrationId,
         'attachmentFileIds': JsonConverters.toJson(attachmentFileIds,'List<String>',context!),
+        'testOfIntegrationId': testOfIntegrationId,
         'templateIsSystem': templateIsSystem
     });
 
@@ -28992,7 +28997,10 @@ class EmailCampaignListProjection implements IConvertible
     // @DataMember
     CampaignOutcomeDto? outcome;
 
-    EmailCampaignListProjection({this.viewId="",this.templateName="",this.templateId="",this.integrationId,this.language="",this.strategy="",this.latestStatus,this.createdOn,this.outcome});
+    // @DataMember
+    String? testOfIntegrationId;
+
+    EmailCampaignListProjection({this.viewId="",this.templateName="",this.templateId="",this.integrationId,this.language="",this.strategy="",this.latestStatus,this.createdOn,this.outcome,this.testOfIntegrationId});
     EmailCampaignListProjection.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -29005,6 +29013,7 @@ class EmailCampaignListProjection implements IConvertible
         latestStatus = JsonConverters.fromJson(json['latestStatus'],'CampaignStatus',context!);
         createdOn = JsonConverters.fromJson(json['createdOn'],'DateTime',context!) ?? DateTime(0);
         outcome = JsonConverters.fromJson(json['outcome'],'CampaignOutcomeDto',context!);
+        testOfIntegrationId = json['testOfIntegrationId'];
         return this;
     }
 
@@ -29017,7 +29026,8 @@ class EmailCampaignListProjection implements IConvertible
         'strategy': strategy,
         'latestStatus': JsonConverters.toJson(latestStatus,'CampaignStatus',context!),
         'createdOn': JsonConverters.toJson(createdOn,'DateTime',context!),
-        'outcome': JsonConverters.toJson(outcome,'CampaignOutcomeDto',context!)
+        'outcome': JsonConverters.toJson(outcome,'CampaignOutcomeDto',context!),
+        'testOfIntegrationId': testOfIntegrationId
     };
 
     getTypeName() => "EmailCampaignListProjection";
@@ -34563,17 +34573,22 @@ class TestEmailIntegrationResponse extends ResponseBase implements IConvertible
     // @DataMember
     IReadOnlyList<IntegrationTestResultItemDto>? items;
 
-    TestEmailIntegrationResponse({this.items});
+    // @DataMember
+    String? campaignId;
+
+    TestEmailIntegrationResponse({this.items,this.campaignId});
     TestEmailIntegrationResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         items = JsonConverters.fromJson(json['items'],'IReadOnlyList<IntegrationTestResultItemDto>',context!);
+        campaignId = json['campaignId'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'items': JsonConverters.toJson(items,'IReadOnlyList<IntegrationTestResultItemDto>',context!)
+        'items': JsonConverters.toJson(items,'IReadOnlyList<IntegrationTestResultItemDto>',context!),
+        'campaignId': campaignId
     });
 
     getTypeName() => "TestEmailIntegrationResponse";
