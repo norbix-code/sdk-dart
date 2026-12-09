@@ -6,9 +6,12 @@ import 'package:test/test.dart';
 import '../_fake_driver.dart';
 
 /// `api.code` — the four workflow routes of the Api host (beta,
-/// `Code.Workflows.md` §7), against the fake driver: the verb, the full path
-/// with the id substituted, and where the parameters go (query / body). The
-/// two signed resume links also go out from a client with no credentials.
+/// `Code.Workflows.md` §7) and the Marketplace function invoke
+/// (`Code.Marketplace.md` §8, as in sdk-ts 4.90.0), against the fake driver:
+/// the verb, the full path with the id substituted, and where the parameters
+/// go (query / body). The two signed resume links also go out from a client
+/// with no credentials; a 429 over a user's limit is one request and a
+/// [NorbixRateLimitError] with the code and the seconds.
 NorbixApi _client(FakeHttpDriver driver, {String? apiKey, String? bearer}) =>
     NorbixApi(
       config: NorbixConfig(
@@ -77,13 +80,23 @@ final _routes = <_Route>[
       (c) => c.useCodeWorkflowResumeLink(
           token: 'tok_abc', body: {'decision': 'rejected'}),
       body: {'decision': 'rejected'}),
+  _Route(
+      'invokeMarketplaceFunction',
+      'POST',
+      '/v3/code/marketplace/functions/func_1/invoke',
+      (c) => c.invokeMarketplaceFunction(functionViewId: 'func_1', body: {
+            'payload': {'text': 'house', 'target': 'lt'},
+          }),
+      body: {
+        'payload': {'text': 'house', 'target': 'lt'},
+      }),
 ];
 
 void main() {
-  group('api.code — workflows (beta): verb, path, query and body', () {
-    test('4 routes, no duplicate names', () {
-      expect(_routes.length, equals(4));
-      expect(_routes.map((r) => r.name).toSet().length, equals(4));
+  group('api.code — verb, path, query and body', () {
+    test('5 routes, no duplicate names', () {
+      expect(_routes.length, equals(5));
+      expect(_routes.map((r) => r.name).toSet().length, equals(5));
     });
 
     for (final route in _routes) {
@@ -135,5 +148,54 @@ void main() {
             driver.lastRequest!.headers['authorization'], equals('Bearer tok'));
       });
     }
+  });
+
+  group("api.code — invokeMarketplaceFunction over a user's limit", () {
+    const limit = 'One user may call this function 30 times a minute, and that '
+        'is used up. Try again in 41 seconds.';
+
+    test(
+        'one request, a NorbixRateLimitError with 429, the code and when to '
+        'try again', () async {
+      final driver = FakeHttpDriver(
+        (_) => HttpDriverResponse(
+          statusCode: 429,
+          headers: const {
+            'content-type': 'application/json',
+            'retry-after': '41',
+          },
+          body: jsonEncode({
+            'isSuccess': false,
+            'output': {'reason': 'limit', 'message': limit},
+            'responseStatus': {
+              'errorCode': 'CM-ERRORS-MARKETPLACE-055',
+              'message': limit,
+              'errors': [
+                {
+                  'errorCode': 'CM-ERRORS-MARKETPLACE-055',
+                  'message': limit,
+                  'context': {'Limit': 'perMinute', 'Max': '30'},
+                },
+              ],
+            },
+          }),
+        ),
+      );
+
+      await expectLater(
+        _client(driver, bearer: 'tok')
+            .code
+            .invokeMarketplaceFunction(functionViewId: 'func_1', body: {
+          'payload': {'text': 'house', 'target': 'lt'},
+        }),
+        throwsA(isA<NorbixRateLimitError>()
+            .having((e) => e.status, 'status', 429)
+            .having((e) => e.code, 'code', 'CM-ERRORS-MARKETPLACE-055')
+            .having((e) => e.retryAfterSeconds, 'retryAfterSeconds', 41)
+            .having((e) => e.message, 'message', limit)),
+      );
+      // A POST is not resent: the call is not paid twice.
+      expect(driver.requests, hasLength(1));
+    });
   });
 }

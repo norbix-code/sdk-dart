@@ -2110,7 +2110,7 @@ data beside the prompt: `config.context` (for example `'@Model.Input'`, the reco
 the run — its file fields go as files), `config.contextExclude` (fields that are not sent) and
 `config.reask` (0–3: ask again on a wrong JSON answer).
 
-`api.code` (a project user) has four of them: `getCodeWorkflowWaitingRuns`,
+`api.code` (a project user) has four of the workflow routes: `getCodeWorkflowWaitingRuns`,
 `resumeCodeWorkflowRun`, `openCodeWorkflowResumeLink` and
 `useCodeWorkflowResumeLink`. The resume link's token is its own key: the call
 goes out with the client's credential when it has one, and with none (no
@@ -2127,6 +2127,39 @@ await api.code.resumeCodeWorkflowRun(
 
 Every workflow route is asserted in `test/hub/code_test.dart` and
 `test/api/code_test.dart`.
+
+### Calling a Marketplace function from your app
+
+`api.code.invokeMarketplaceFunction` calls an installed Marketplace function
+by its `func_…` id (the function's id in this environment) as the signed-in
+project user, on the project API host, and answers in the same request:
+`InvokeMarketplaceFunctionResponse` — `isSuccess`, `output`,
+`vendorRequestId`. The user may call it when one of their roles holds
+`marketplace:execute` on the function or on its connection — for example the
+connection's "Functions only" package. The team's twin is
+`hub.code.invokeMarketplaceFunction`.
+
+A built-in can limit how often one user calls it. Over the limit the call
+throws `NorbixRateLimitError`: `status` 429, `code`
+`CM-ERRORS-MARKETPLACE-055`, and `retryAfterSeconds` from the `Retry-After`
+header. The SDK never resends the POST, so the call is not paid twice.
+
+```dart
+try {
+  final res = await api.code.invokeMarketplaceFunction(
+      functionViewId: 'func_…',
+      body: {
+        'payload': {'text': 'house', 'target': 'lt'},
+      }) as Map<String, Object?>;
+  // res['output'] → {translatedText: namas, detectedSourceLanguage: en, sourceLanguage: en, targetLanguage: lt}
+} on NorbixRateLimitError catch (e) {
+  if (e.code == 'CM-ERRORS-MARKETPLACE-055') {
+    // this user's limit: try again in e.retryAfterSeconds seconds
+  }
+}
+```
+
+The route and the 429 are asserted in `test/api/code_test.dart`.
 
 ## Repo layout
 
