@@ -196,6 +196,10 @@ final _routes = <_Route>[
       'GET',
       '/v3/code/marketplace/functions/runs',
       (c) => c.getMarketplaceFunctionRuns()),
+  _Route('getMarketplaceCategories', 'GET', '/v3/code/marketplace/categories',
+      (c) => c.getMarketplaceCategories()),
+  _Route('discoverMarketplace', 'GET', '/v3/code/marketplace/discover',
+      (c) => c.discoverMarketplace()),
   _Route('getCodeFunctions', 'GET', '/v3/code/functions',
       (c) => c.getCodeFunctions()),
   _Route('getCodeFunctionQualifiers', 'GET', '/v3/code/functions/qualifiers',
@@ -443,14 +447,14 @@ final _workflowRoutes = <_WorkflowRoute>[
 
 void main() {
   group('hub.code — every route: verb and path', () {
-    test('70 routes (44 + 26 workflow routes), no duplicate names', () {
+    test('75 routes (46 + 29 workflow routes), no duplicate names', () {
       final names = [
         ..._routes.map((r) => r.name),
         ..._workflowRoutes.map((r) => r.name),
       ];
-      expect(_routes.length, equals(44));
+      expect(_routes.length, equals(46));
       expect(_workflowRoutes.length, equals(29));
-      expect(names.toSet().length, equals(73));
+      expect(names.toSet().length, equals(75));
     });
 
     for (final route in _routes) {
@@ -826,6 +830,100 @@ void main() {
       expect(req.url.path, equals('/v3/code/workflows/resume/tok_abc'));
       expect(req.headers.containsKey('authorization'), isFalse);
       expect(req.headers.containsKey('x-api-key'), isFalse);
+    });
+  });
+
+  // Composio campaign (gateway feat/composio, Code.Marketplace.md §10.10 /
+  // §10.11): routes 31 / 32, the browse source filter, catalog paging and the
+  // Composio key on Enable. The key here is a placeholder, never a real one.
+  group('hub.code — composio listings and discovery', () {
+    test('getMarketplaceCategories → GET /v3/code/marketplace/categories',
+        () async {
+      final driver = FakeHttpDriver();
+      await _client(driver).code.getMarketplaceCategories();
+
+      final req = driver.lastRequest!;
+      expect(req.method, equals('GET'));
+      expect(req.url.path, equals('/v3/code/marketplace/categories'));
+      expect(req.url.queryParameters, isEmpty);
+      expect(req.body, isNull);
+    });
+
+    test(
+        'discoverMarketplace → GET /v3/code/marketplace/discover, '
+        'category, pageSize and startingAfter in the query', () async {
+      final driver = FakeHttpDriver();
+      await _client(driver).code.discoverMarketplace(query: {
+        'category': 'email',
+        'pageSize': 20,
+        'startingAfter': 'cur_1',
+      });
+
+      final req = driver.lastRequest!;
+      expect(req.method, equals('GET'));
+      expect(req.url.path, equals('/v3/code/marketplace/discover'));
+      expect(
+        req.url.queryParameters,
+        equals(
+            {'category': 'email', 'pageSize': '20', 'startingAfter': 'cur_1'}),
+      );
+      expect(req.body, isNull);
+    });
+
+    test('getMarketplaceListings sends the sources filter', () async {
+      final driver = FakeHttpDriver();
+      await _client(driver)
+          .code
+          .getMarketplaceListings(query: {'sources': 'Composio'});
+
+      final req = driver.lastRequest!;
+      expect(req.url.path, equals('/v3/code/marketplace/listings'));
+      expect(req.url.queryParameters, equals({'sources': 'Composio'}));
+    });
+
+    test(
+        'getMarketplaceFunctionCatalog pages with pageSize / startingAfter / '
+        'prefix', () async {
+      final driver = FakeHttpDriver();
+      await _client(driver).code.getMarketplaceFunctionCatalog(
+          integrationViewId: 'mpi_1',
+          query: {
+            'pageSize': 25,
+            'startingAfter': 'GMAIL_A',
+            'prefix': 'GMAIL_'
+          });
+
+      final req = driver.lastRequest!;
+      expect(req.url.path,
+          equals('/v3/code/marketplace/integrations/mpi_1/catalog'));
+      expect(
+        req.url.queryParameters,
+        equals(
+            {'pageSize': '25', 'startingAfter': 'GMAIL_A', 'prefix': 'GMAIL_'}),
+      );
+    });
+
+    test(
+        'saveMarketplaceIntegration carries composioApiKey and '
+        'composioIntegrationName', () async {
+      final driver = FakeHttpDriver();
+      await _client(driver).code.saveMarketplaceIntegration(body: {
+        'listingViewId': 'ml_composio_gmail_v1',
+        'composioApiKey': 'placeholder-not-a-key',
+        'composioIntegrationName': 'Composio',
+      });
+
+      final req = driver.lastRequest!;
+      expect(req.method, equals('POST'));
+      expect(req.url.path, equals('/v3/code/marketplace/integrations'));
+      expect(
+        jsonDecode(req.body!),
+        equals({
+          'listingViewId': 'ml_composio_gmail_v1',
+          'composioApiKey': 'placeholder-not-a-key',
+          'composioIntegrationName': 'Composio',
+        }),
+      );
     });
   });
 }

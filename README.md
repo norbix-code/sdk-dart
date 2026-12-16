@@ -2057,6 +2057,36 @@ for (final run in (res['runs'] as List? ?? const []).cast<Map<String, Object?>>(
 }
 ```
 
+### Composio listings and discovery
+
+Composio toolkits (Gmail, HubSpot, Jira, …) are Code Marketplace listings with
+`source: Composio` and `sourceRef` (`toolkit`, `version`, `toolsCount`); each
+Composio tool is a function you can add. You use your own Composio key.
+
+| Method | Route |
+|--------|-------|
+| `getMarketplaceCategories()` | `GET /{version}/code/marketplace/categories` — `totalListings` and `categories` (key + count) |
+| `discoverMarketplace(query:)` | `GET /{version}/code/marketplace/discover` — exactly one of `category` / `vendor`, plus `pageSize`, `startingAfter`; answers `ready`, `onConnection`, `notConnected`, `hasMore`, `startingAfter` |
+| `getMarketplaceListings(query:)` | `sources` filter: `Norbix`, `Mcp`, `Composio` |
+| `getMarketplaceFunctionCatalog(integrationViewId:, query:)` | paging: `pageSize`, `startingAfter`, `prefix`; answer has `hasMore` |
+| `saveMarketplaceIntegration(body:)` | a Composio listing takes `composioApiKey` (write-only, never read back) and `composioIntegrationName`, or an existing Composio Code integration |
+
+```dart
+final cats = await hub.code.getMarketplaceCategories() as Map<String, Object?>;
+final found = await hub.code.discoverMarketplace(
+    query: {'category': 'email', 'pageSize': 20}) as Map<String, Object?>;
+// found['ready']: can be invoked now; found['onConnection']: add a function;
+// found['notConnected']: enable the listing first (pass the key once).
+await hub.code.saveMarketplaceIntegration(body: {
+  'listingViewId': 'ml_composio_gmail_v1',
+  'composioApiKey': Platform.environment['COMPOSIO_API_KEY'],
+});
+```
+
+The Code integration provider `Composio` (`ComposioCodeIntegrationDto`, secret
+`apiKey`) is saved with `code.saveCodeIntegration(body:)`. The shapes are in
+`references/hub.dtos.dart`.
+
 ### Workflows (beta)
 
 Workflows are in beta; bugs may occur. A workflow is a definition of steps
