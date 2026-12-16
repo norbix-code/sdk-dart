@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-07 19:20:21
+Date: 2026-12-16 00:10:19
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -827,10 +827,10 @@ class UserGeneralInfoDto implements IConvertible
 abstract class SaveUser extends CodeMashRequestBase
 {
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -3492,6 +3492,29 @@ class SchemaListProjection implements IHasViewId, IConvertible
     };
 
     getTypeName() => "SchemaListProjection";
+    TypeContext? context = _ctx;
+}
+
+class FileCopyDto implements IConvertible
+{
+    FileResourceRefDto? file;
+    String variant = "";
+
+    FileCopyDto({this.file,this.variant=""});
+    FileCopyDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        file = JsonConverters.fromJson(json['file'],'FileResourceRefDto',context!);
+        variant = json['variant'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'file': JsonConverters.toJson(file,'FileResourceRefDto',context!),
+        'variant': variant
+    };
+
+    getTypeName() => "FileCopyDto";
     TypeContext? context = _ctx;
 }
 
@@ -8239,6 +8262,27 @@ class GetFileByIdResponse extends ResponseBase implements IConvertible
     TypeContext? context = _ctx;
 }
 
+class GetFileCopiesResponse extends ResponseBase implements IConvertible
+{
+    List<FileCopyDto> copies = [];
+
+    GetFileCopiesResponse({this.copies=const []});
+    GetFileCopiesResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        copies = JsonConverters.fromJson(json['copies'],'List<FileCopyDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'copies': JsonConverters.toJson(copies,'List<FileCopyDto>',context!)
+    });
+
+    getTypeName() => "GetFileCopiesResponse";
+    TypeContext? context = _ctx;
+}
+
 class GetFileInfoResponse extends ResponseBase implements IConvertible
 {
     FileResourceRefDto? file;
@@ -10506,10 +10550,10 @@ class BlockUserRequest extends CodeMashRequestBase implements IReturn<EmptyRespo
     String id = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     BlockUserRequest({this.id="",this.databaseIntegrationId});
@@ -10815,10 +10859,10 @@ class DeleteUserRequest extends CodeMashRequestBase implements IReturn<EmptyResp
     String id = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteUserRequest({this.id="",this.databaseIntegrationId});
@@ -10858,10 +10902,10 @@ class GetUserRequest extends CodeMashRequestBase implements IReturn<GetUserRespo
     String id = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetUserRequest({this.id="",this.databaseIntegrationId});
@@ -10894,10 +10938,10 @@ class GetUserRequest extends CodeMashRequestBase implements IReturn<GetUserRespo
 class GetUsersRequest extends CodeMashListPaginationRequestBase implements IReturn<GetUsersResponse>, IConvertible, IGet
 {
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -11034,10 +11078,10 @@ class GetUserPreferencesRequest extends CodeMashRequestBase implements IReturn<G
     String id = "";
 
     /**
-    * Database integration id. Optional — defaults to the project's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the project's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetUserPreferencesRequest({this.id="",this.databaseIntegrationId});
@@ -11158,10 +11202,10 @@ class InviteUserRequest extends CodeMashRequestBase implements IReturn<EmptyResp
     List<String>? roles;
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     InviteUserRequest({this.email="",this.fullName,this.salutation,this.roles,this.databaseIntegrationId});
@@ -11386,6 +11430,10 @@ class MapAuthToUserRequest extends CodeMashRequestBase implements IReturn<EmptyR
 {
     String userId = "";
     String authId = "";
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     MapAuthToUserRequest({this.userId="",this.authId="",this.databaseIntegrationId});
@@ -11427,10 +11475,10 @@ class AssignRolePermissionsRequest extends CodeMashRequestBase implements IRetur
     String id = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -11486,10 +11534,10 @@ class SetContactRolesRequest extends CodeMashRequestBase implements IReturn<Empt
     List<String>? roles;
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     SetContactRolesRequest({this.userId="",this.roles,this.databaseIntegrationId});
@@ -11838,10 +11886,10 @@ class UnblockUserRequest extends CodeMashRequestBase implements IReturn<EmptyRes
     String id = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     UnblockUserRequest({this.id="",this.databaseIntegrationId});
@@ -11973,10 +12021,10 @@ class UpdateUserPreferencesRequest extends CodeMashRequestBase implements IRetur
     Map<String,Set<String>?>? blockedTags;
 
     /**
-    * Database integration id. Optional — defaults to the project's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the project's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     UpdateUserPreferencesRequest({this.id="",this.blockAllMarketingMessages,this.blockedTags,this.databaseIntegrationId});
@@ -12020,10 +12068,10 @@ class VerifyEmailAddressRequest extends CodeMashRequestBase implements IReturn<E
     String token = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     VerifyEmailAddressRequest({this.token="",this.databaseIntegrationId});
@@ -12063,10 +12111,10 @@ class ResendEmailAddressVerificationRequest extends CodeMashRequestBase implemen
     String email = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     ResendEmailAddressVerificationRequest({this.email="",this.databaseIntegrationId});
@@ -12113,10 +12161,10 @@ class ChangePasswordRequest extends CodeMashRequestBase implements IReturn<Crede
     String newPassword = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     ChangePasswordRequest({this.currentPassword="",this.newPassword="",this.databaseIntegrationId});
@@ -12199,10 +12247,10 @@ class ConfirmPasswordResetRequest extends CodeMashRequestBase implements IReturn
     String newPassword = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     ConfirmPasswordResetRequest({this.token="",this.newPassword="",this.databaseIntegrationId});
@@ -12773,7 +12821,11 @@ class FindMergedTermTreeRequest extends CodeMashRequestBase implements IReturn<F
     // @ApiMember(Description="The taxonomy: its name (slug or title; URL-encode spaces) or its id (txn_…).", IsRequired=true)
     String taxonomyName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     FindMergedTermTreeRequest({this.allLanguages,this.taxonomyName="",this.databaseIntegrationId});
@@ -12817,7 +12869,11 @@ class FindTaxonomyTreeRequest extends CodeMashRequestBase implements IReturn<Fin
     // @DataMember
     bool? includeTerms;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     FindTaxonomyTreeRequest({this.allLanguages,this.includeTerms,this.databaseIntegrationId});
@@ -12865,7 +12921,11 @@ class FindTermsRequest extends CodeMashListPaginationRequestBase implements IRet
     // @ApiMember(Description="The taxonomy: its name (slug or title; URL-encode spaces) or its id (txn_…).", IsRequired=true)
     String taxonomyName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -12931,7 +12991,11 @@ class FindTermsChildrenRequest extends CodeMashListPaginationRequestBase impleme
     // @DataMember
     String parentId = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -12997,7 +13061,11 @@ class FindTermTreeRequest extends CodeMashRequestBase implements IReturn<FindTer
     // @DataMember
     int? depth;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     FindTermTreeRequest({this.allLanguages,this.taxonomyName="",this.rootTermId,this.depth,this.databaseIntegrationId});
@@ -13098,7 +13166,11 @@ class AggregateRequest extends CodeMashRequestBase implements IReturn<AggregateR
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13141,7 +13213,11 @@ class ChangeResponsibilityRequest extends CodeMashRequestBase implements IReturn
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13183,7 +13259,11 @@ class CountRequest extends CodeMashRequestBase implements IReturn<CountResponse>
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13228,7 +13308,11 @@ class DeleteManyRequest extends CodeMashRequestBase implements IReturn<EmptyResp
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13276,7 +13360,11 @@ class DeleteOneRequest extends CodeMashRequestBase implements IReturn<EmptyRespo
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteOneRequest({this.collectionName="",this.id="",this.databaseIntegrationId});
@@ -13313,7 +13401,11 @@ class DistinctRequest extends CodeMashRequestBase implements IReturn<DistinctRes
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13366,7 +13458,11 @@ class ExecuteAggregateRequest extends CodeMashRequestBase implements IReturn<Exe
     // @DataMember
     String aggregateId = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13408,7 +13504,11 @@ class FindRequest extends CodeMashListPaginationRequestBase implements IReturn<F
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13481,7 +13581,11 @@ class FindOneRequest extends CodeMashRequestBase implements IReturn<FindOneRespo
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13528,7 +13632,11 @@ class FindOwnRequest extends CodeMashListPaginationRequestBase implements IRetur
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13592,7 +13700,11 @@ class InsertManyRequest extends CodeMashRequestBase implements IReturn<EmptyResp
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13632,7 +13744,11 @@ class InsertOneRequest extends CodeMashRequestBase implements IReturn<IdResponse
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13675,7 +13791,11 @@ class ReplaceOneRequest extends CodeMashRequestBase implements IReturn<EmptyResp
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13717,7 +13837,11 @@ class UpdateManyRequest extends CodeMashRequestBase implements IReturn<EmptyResp
     // @DataMember
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -13775,7 +13899,11 @@ class UpdateOneRequest extends CodeMashRequestBase implements IReturn<EmptyRespo
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -14093,6 +14221,41 @@ class GetFileByIdRequest extends CodeMashRequestBase implements IReturn<GetFileB
     createResponse() => GetFileByIdResponse();
     getResponseTypeName() => "GetFileByIdResponse";
     getTypeName() => "GetFileByIdRequest";
+    TypeContext? context = _ctx;
+}
+
+/**
+* Files
+*/
+// @Route("/{version}/files/{filesIntegrationId}/by-id/{id}/copies", "GET")
+// @Api(Description="Files")
+// @DataContract
+class GetFileCopiesRequest extends CodeMashRequestBase implements IReturn<GetFileCopiesResponse>, IConvertible, IGet
+{
+    // @DataMember
+    String filesIntegrationId = "";
+
+    // @DataMember
+    String id = "";
+
+    GetFileCopiesRequest({this.filesIntegrationId="",this.id=""});
+    GetFileCopiesRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        filesIntegrationId = json['filesIntegrationId'] ?? "";
+        id = json['id'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'filesIntegrationId': filesIntegrationId,
+        'id': id
+    });
+
+    createResponse() => GetFileCopiesResponse();
+    getResponseTypeName() => "GetFileCopiesResponse";
+    getTypeName() => "GetFileCopiesRequest";
     TypeContext? context = _ctx;
 }
 
@@ -15759,9 +15922,9 @@ class GetUserAiPlan extends CodeMashRequestBase implements IReturn<GetUserAiPlan
     String userId = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetUserAiPlan({this.userId="",this.databaseIntegrationId});
@@ -16762,7 +16925,12 @@ class CreateCollectionImport extends CodeMashRequestBase implements IReturn<IdRe
     // @ApiMember(Description="The target collection (schema) name.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The CSV delimiter used at upload time.
     */
@@ -16820,6 +16988,10 @@ class DeleteCollectionImportRequest extends CodeMashRequestBase implements IRetu
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteCollectionImportRequest({this.id="",this.databaseIntegrationId});
@@ -16856,6 +17028,10 @@ class GetCollectionImport extends CodeMashRequestBase implements IReturn<GetColl
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetCollectionImport({this.id="",this.databaseIntegrationId});
@@ -16886,6 +17062,10 @@ class GetCollectionImport extends CodeMashRequestBase implements IReturn<GetColl
 // @Api(Description="Database")
 class GetCollectionImports extends CodeMashListPaginationRequestBase implements IReturn<GetCollectionImportsResponse>, IConvertible, IGet
 {
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetCollectionImports({this.databaseIntegrationId});
@@ -17001,7 +17181,11 @@ class CreateEmailCampaignRequest extends CodeMashRequestBase implements IReturn<
     // @DataMember
     EmailCampaignRequest? campaign;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -17045,7 +17229,11 @@ class DeleteEmailCampaignRequest extends CodeMashRequestBase implements IReturn<
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteEmailCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -17083,9 +17271,9 @@ class GetEmailCampaign extends CodeMashRequestBase implements IReturn<GetEmailCa
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaign({this.id="",this.databaseIntegrationId});
@@ -17117,9 +17305,9 @@ class GetEmailCampaign extends CodeMashRequestBase implements IReturn<GetEmailCa
 class GetEmailCampaigns extends CodeMashListPaginationRequestBase implements IReturn<GetEmailCampaignsResponse>, IConvertible, IGet
 {
     /**
-    * Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -17195,9 +17383,9 @@ class GetEmailCampaignBatches extends CodeMashListPaginationRequestBase implemen
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -17263,9 +17451,9 @@ class GetEmailCampaignBatchNotification extends CodeMashListPaginationRequestBas
     String notificationId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignBatchNotification({this.id="",this.batchId="",this.notificationId="",this.databaseIntegrationId});
@@ -17313,9 +17501,9 @@ class GetEmailCampaignBatchNotifications extends CodeMashListPaginationRequestBa
     String batchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignBatchNotifications({this.id="",this.batchId="",this.databaseIntegrationId});
@@ -17355,9 +17543,9 @@ class GetEmailCampaignStatistics extends CodeMashRequestBase implements IReturn<
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignStatistics({this.id="",this.databaseIntegrationId});
@@ -17445,10 +17633,10 @@ class RetryFailedEmailNotificationsRequest extends CodeMashRequestBase implement
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -17524,10 +17712,10 @@ class StopEmailCampaignRequest extends CodeMashRequestBase implements IReturn<Em
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     StopEmailCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -17571,9 +17759,9 @@ class GetEmailCampaignMessagesRequest extends CodeMashListPaginationRequestBase 
     String campaignBatchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignMessagesRequest({this.campaignId="",this.campaignBatchId="",this.databaseIntegrationId});
@@ -17615,10 +17803,10 @@ class CreateSmsCampaignRequest extends CodeMashRequestBase implements IReturn<Id
     String templateId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -17738,9 +17926,9 @@ class DeleteSmsCampaign extends CodeMashRequestBase implements IReturn<EmptyResp
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteSmsCampaign({this.id="",this.databaseIntegrationId});
@@ -17778,9 +17966,9 @@ class GetSmsCampaign extends CodeMashRequestBase implements IReturn<GetSmsCampai
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaign({this.id="",this.databaseIntegrationId});
@@ -17812,9 +18000,9 @@ class GetSmsCampaign extends CodeMashRequestBase implements IReturn<GetSmsCampai
 class GetSmsCampaigns extends CodeMashListPaginationRequestBase implements IReturn<GetSmsCampaignsResponse>, IConvertible, IGet
 {
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -17882,9 +18070,9 @@ class GetSmsCampaignBatches extends CodeMashListPaginationRequestBase implements
     String? id;
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignBatches({this.id,this.databaseIntegrationId});
@@ -17934,9 +18122,9 @@ class GetSmsCampaignBatchNotification extends CodeMashListPaginationRequestBase 
     String notificationId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignBatchNotification({this.id="",this.batchId="",this.notificationId="",this.databaseIntegrationId});
@@ -17984,9 +18172,9 @@ class GetSmsCampaignBatchNotifications extends CodeMashListPaginationRequestBase
     String batchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignBatchNotifications({this.id="",this.batchId="",this.databaseIntegrationId});
@@ -18026,9 +18214,9 @@ class GetSmsCampaignStatistics extends CodeMashRequestBase implements IReturn<Ge
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignStatistics({this.id="",this.databaseIntegrationId});
@@ -18116,10 +18304,10 @@ class RetryFailedSmsNotificationsRequest extends CodeMashRequestBase implements 
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -18193,9 +18381,9 @@ class StopSmsCampaignRequest extends CodeMashRequestBase implements IReturn<Empt
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     StopSmsCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -18239,9 +18427,9 @@ class GetSmsCampaignMessagesRequest extends CodeMashListPaginationRequestBase im
     String campaignBatchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignMessagesRequest({this.campaignId="",this.campaignBatchId="",this.databaseIntegrationId});
@@ -18283,10 +18471,10 @@ class GetPushCampaignAudienceCountRequest extends CodeMashRequestBase implements
     PushCampaignRequest? campaign;
 
     /**
-    * Optional. When omitted, the default database integration for the request's environment is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. When omitted, the default database integration for the request's environment is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignAudienceCountRequest({this.campaign,this.databaseIntegrationId});
@@ -18321,7 +18509,11 @@ class CreatePushCampaignRequest extends CodeMashRequestBase implements IReturn<I
     // @DataMember
     PushCampaignRequest? campaign;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -18370,10 +18562,10 @@ class DeletePushCampaignRequest extends CodeMashRequestBase implements IReturn<E
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeletePushCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -18411,9 +18603,9 @@ class GetPushCampaign extends CodeMashRequestBase implements IReturn<GetPushCamp
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaign({this.id="",this.databaseIntegrationId});
@@ -18445,9 +18637,9 @@ class GetPushCampaign extends CodeMashRequestBase implements IReturn<GetPushCamp
 class GetPushCampaigns extends CodeMashListPaginationRequestBase implements IReturn<GetPushCampaignsResponse>, IConvertible, IGet
 {
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -18507,9 +18699,9 @@ class GetPushCampaignBatches extends CodeMashListPaginationRequestBase implement
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -18567,9 +18759,9 @@ class GetPushCampaignBatchNotification extends CodeMashListPaginationRequestBase
     String notificationId = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignBatchNotification({this.id="",this.batchId="",this.notificationId="",this.databaseIntegrationId});
@@ -18617,9 +18809,9 @@ class GetPushCampaignBatchNotifications extends CodeMashListPaginationRequestBas
     String batchId = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignBatchNotifications({this.id="",this.batchId="",this.databaseIntegrationId});
@@ -18659,9 +18851,9 @@ class GetPushCampaignStatistics extends CodeMashRequestBase implements IReturn<G
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignStatistics({this.id="",this.databaseIntegrationId});
@@ -18749,10 +18941,10 @@ class RetryFailedPushNotificationsRequest extends CodeMashRequestBase implements
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -18828,10 +19020,10 @@ class StopPushCampaignRequest extends CodeMashRequestBase implements IReturn<Emp
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     StopPushCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -18875,9 +19067,9 @@ class GetPushCampaignMessagesRequest extends CodeMashListPaginationRequestBase i
     String campaignBatchId = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignMessagesRequest({this.campaignId="",this.campaignBatchId="",this.databaseIntegrationId});
@@ -19034,6 +19226,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'SchemaDto': TypeInfo(TypeOf.Class, create:() => SchemaDto()),
     'List<TriggerDto>': TypeInfo(TypeOf.Class, create:() => <TriggerDto>[]),
     'SchemaListProjection': TypeInfo(TypeOf.Class, create:() => SchemaListProjection()),
+    'FileCopyDto': TypeInfo(TypeOf.Class, create:() => FileCopyDto()),
     'PublicFolderDto': TypeInfo(TypeOf.Class, create:() => PublicFolderDto()),
     'RegisterFileResult': TypeInfo(TypeOf.Class, create:() => RegisterFileResult()),
     'OwnPushDeviceDto': TypeInfo(TypeOf.Class, create:() => OwnPushDeviceDto()),
@@ -19208,6 +19401,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'PaginatedResponse<dynamic>': TypeInfo(TypeOf.Class, create:() => PaginatedResponse<dynamic>()),
     'FindOneResponse': TypeInfo(TypeOf.Class, create:() => FindOneResponse()),
     'GetFileByIdResponse': TypeInfo(TypeOf.Class, create:() => GetFileByIdResponse()),
+    'GetFileCopiesResponse': TypeInfo(TypeOf.Class, create:() => GetFileCopiesResponse()),
+    'List<FileCopyDto>': TypeInfo(TypeOf.Class, create:() => <FileCopyDto>[]),
     'GetFileInfoResponse': TypeInfo(TypeOf.Class, create:() => GetFileInfoResponse()),
     'GetSignedUrlResponse': TypeInfo(TypeOf.Class, create:() => GetSignedUrlResponse()),
     'ImportFileFromUrlResponse': TypeInfo(TypeOf.Class, create:() => ImportFileFromUrlResponse()),
@@ -19394,6 +19589,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'DeleteManyFilesApiRequest': TypeInfo(TypeOf.Class, create:() => DeleteManyFilesApiRequest()),
     'DownloadFileApiRequest': TypeInfo(TypeOf.Class, create:() => DownloadFileApiRequest()),
     'GetFileByIdRequest': TypeInfo(TypeOf.Class, create:() => GetFileByIdRequest()),
+    'GetFileCopiesRequest': TypeInfo(TypeOf.Class, create:() => GetFileCopiesRequest()),
     'GetFileInfoRequest': TypeInfo(TypeOf.Class, create:() => GetFileInfoRequest()),
     'GetSignedUrlRequest': TypeInfo(TypeOf.Class, create:() => GetSignedUrlRequest()),
     'ImportFileFromUrlRequest': TypeInfo(TypeOf.Class, create:() => ImportFileFromUrlRequest()),
