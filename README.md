@@ -2069,7 +2069,7 @@ Composio tool is a function you can add. You use your own Composio key.
 | `discoverMarketplace(query:)` | `GET /{version}/code/marketplace/discover` — exactly one of `category` / `vendor`, plus `pageSize`, `startingAfter`; answers `ready`, `onConnection`, `notConnected`, `hasMore`, `startingAfter` |
 | `getMarketplaceListings(query:)` | `sources` filter: `Norbix`, `Mcp`, `Composio` |
 | `getMarketplaceFunctionCatalog(integrationViewId:, query:)` | paging: `pageSize`, `startingAfter`, `prefix`; answer has `hasMore` |
-| `saveMarketplaceIntegration(body:)` | a Composio listing takes `composioApiKey` (write-only, never read back) and `composioIntegrationName`, or an existing Composio Code integration |
+| `saveMarketplaceIntegration(body:)` | the listing goes in `integration` (`listingViewId`, `config`); a Composio listing also takes top-level `composioApiKey` (write-only, never read back) and `composioIntegrationName`, or an existing Composio Code integration in `integration.config.composioIntegrationId` |
 
 ```dart
 final cats = await hub.code.getMarketplaceCategories() as Map<String, Object?>;
@@ -2078,7 +2078,7 @@ final found = await hub.code.discoverMarketplace(
 // found['ready']: can be invoked now; found['onConnection']: add a function;
 // found['notConnected']: enable the listing first (pass the key once).
 await hub.code.saveMarketplaceIntegration(body: {
-  'listingViewId': 'ml_composio_gmail_v1',
+  'integration': {'listingViewId': 'ml_composio_gmail_v1'},
   'composioApiKey': Platform.environment['COMPOSIO_API_KEY'],
 });
 ```

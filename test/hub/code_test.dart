@@ -908,7 +908,7 @@ void main() {
         'composioIntegrationName', () async {
       final driver = FakeHttpDriver();
       await _client(driver).code.saveMarketplaceIntegration(body: {
-        'listingViewId': 'ml_composio_gmail_v1',
+        'integration': {'listingViewId': 'ml_composio_gmail_v1'},
         'composioApiKey': 'placeholder-not-a-key',
         'composioIntegrationName': 'Composio',
       });
@@ -916,10 +916,12 @@ void main() {
       final req = driver.lastRequest!;
       expect(req.method, equals('POST'));
       expect(req.url.path, equals('/v3/code/marketplace/integrations'));
+      // The gateway reads the listing from SaveMarketplaceIntegration.Integration;
+      // the key fields sit next to it at the top level.
       expect(
         jsonDecode(req.body!),
         equals({
-          'listingViewId': 'ml_composio_gmail_v1',
+          'integration': {'listingViewId': 'ml_composio_gmail_v1'},
           'composioApiKey': 'placeholder-not-a-key',
           'composioIntegrationName': 'Composio',
         }),
