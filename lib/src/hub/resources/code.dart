@@ -536,6 +536,43 @@ class CodeResource extends Resource {
     );
   }
 
+  /// `GET /{version}/code/marketplace/categories`
+  ///
+  /// The capability categories of the marketplace with listing counts over
+  /// what this host shows (route 31): `totalListings` and `categories`.
+  Future<Object?> getMarketplaceCategories(
+      {Map<String, Object?>? query,
+      Object? body,
+      Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/code/marketplace/categories',
+      method: 'GET',
+      query: query,
+      body: body,
+      headers: headers,
+      pathParams: null,
+    );
+  }
+
+  /// `GET /{version}/code/marketplace/discover`
+  ///
+  /// What the project can use for one capability (route 32). Query: exactly one
+  /// of `category` / `vendor`, plus `pageSize` and `startingAfter`. Answer:
+  /// `ready`, `onConnection`, `notConnected`, `hasMore`, `startingAfter`.
+  Future<Object?> discoverMarketplace(
+      {Map<String, Object?>? query,
+      Object? body,
+      Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/code/marketplace/discover',
+      method: 'GET',
+      query: query,
+      body: body,
+      headers: headers,
+      pathParams: null,
+    );
+  }
+
   /// `GET /{version}/code/marketplace/integrations/{IntegrationViewId}/tools`
   ///
   /// The stored MCP tool catalog of a connection (route 24).
