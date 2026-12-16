@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-07 19:20:20
+Date: 2026-12-16 00:10:19
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -3580,6 +3580,7 @@ enum CodeProvider
     SupabaseEdge,
     Modal,
     Fake,
+    Composio,
 }
 
 abstract class CodeIntegrationRequest
@@ -5116,6 +5117,9 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
     FunctionRefDto? functionRef;
 
     // @DataMember
+    String? runAsUserId;
+
+    // @DataMember
     CodeInvocationType? invocationType;
 
     // @DataMember
@@ -5133,12 +5137,13 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
     // @DataMember
     Map<String,String?>? meta;
 
-    TriggerActionCodeDto({this.functionRef,this.invocationType,this.config,this.deliverySettings,this.functionId,this.activationCode,this.meta});
+    TriggerActionCodeDto({this.functionRef,this.runAsUserId,this.invocationType,this.config,this.deliverySettings,this.functionId,this.activationCode,this.meta});
     TriggerActionCodeDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functionRef = JsonConverters.fromJson(json['functionRef'],'FunctionRefDto',context!);
+        runAsUserId = json['runAsUserId'];
         invocationType = JsonConverters.fromJson(json['invocationType'],'CodeInvocationType',context!);
         config = json['config'];
         deliverySettings = JsonConverters.fromJson(json['deliverySettings'],'CodeDeliverySettingsDto',context!);
@@ -5150,6 +5155,7 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'functionRef': JsonConverters.toJson(functionRef,'FunctionRefDto',context!),
+        'runAsUserId': runAsUserId,
         'invocationType': JsonConverters.toJson(invocationType,'CodeInvocationType',context!),
         'config': config,
         'deliverySettings': JsonConverters.toJson(deliverySettings,'CodeDeliverySettingsDto',context!),
@@ -5396,19 +5402,24 @@ class TriggerActionMarketplaceDto extends TriggerActionDto implements IConvertib
     // @DataMember
     Map<String,String?>? payload;
 
-    TriggerActionMarketplaceDto({this.functionId="",this.payload});
+    // @DataMember
+    String? runAsUserId;
+
+    TriggerActionMarketplaceDto({this.functionId="",this.payload,this.runAsUserId});
     TriggerActionMarketplaceDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functionId = json['functionId'] ?? "";
         payload = JsonConverters.toStringMap(json['payload']);
+        runAsUserId = json['runAsUserId'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'functionId': functionId,
         'payload': payload,
+        'runAsUserId': runAsUserId
     });
 
     getTypeName() => "TriggerActionMarketplaceDto";
@@ -6855,6 +6866,20 @@ class GoogleCloudFunctionsCodeIntegrationDto extends CodeIntegrationDto implemen
     });
 
     getTypeName() => "GoogleCloudFunctionsCodeIntegrationDto";
+    TypeContext? context = _ctx;
+}
+
+class ComposioCodeIntegrationDto extends CodeIntegrationDto implements IConvertible
+{
+    ComposioCodeIntegrationDto();
+    ComposioCodeIntegrationDto.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson();
+    getTypeName() => "ComposioCodeIntegrationDto";
     TypeContext? context = _ctx;
 }
 
@@ -9712,10 +9737,10 @@ class CreateSmsCampaignRequest extends CodeMashRequestBase implements IReturn<Id
     String templateId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -9972,6 +9997,7 @@ enum MarketplaceTransport
     Code,
     Internal,
     Sdk,
+    Composio,
 }
 
 enum MarketplaceCategory
@@ -10081,7 +10107,10 @@ class MarketplaceIntegrationDto extends IntegrationDto implements IConvertible
     // @DataMember
     DateTime? tokenExpiresAt;
 
-    MarketplaceIntegrationDto({this.listingViewId="",this.transport,this.vendor="",this.category,this.description,this.config,this.lastValidationSteps,this.signedIn,this.signedInBy,this.signedInAt,this.tokenExpiresAt});
+    // @DataMember
+    String? composioToolkitVersion;
+
+    MarketplaceIntegrationDto({this.listingViewId="",this.transport,this.vendor="",this.category,this.description,this.config,this.lastValidationSteps,this.signedIn,this.signedInBy,this.signedInAt,this.tokenExpiresAt,this.composioToolkitVersion});
     MarketplaceIntegrationDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -10097,6 +10126,7 @@ class MarketplaceIntegrationDto extends IntegrationDto implements IConvertible
         signedInBy = json['signedInBy'];
         signedInAt = JsonConverters.fromJson(json['signedInAt'],'DateTime',context!);
         tokenExpiresAt = JsonConverters.fromJson(json['tokenExpiresAt'],'DateTime',context!);
+        composioToolkitVersion = json['composioToolkitVersion'];
         return this;
     }
 
@@ -10111,7 +10141,8 @@ class MarketplaceIntegrationDto extends IntegrationDto implements IConvertible
         'signedIn': signedIn,
         'signedInBy': signedInBy,
         'signedInAt': JsonConverters.toJson(signedInAt,'DateTime',context!),
-        'tokenExpiresAt': JsonConverters.toJson(tokenExpiresAt,'DateTime',context!)
+        'tokenExpiresAt': JsonConverters.toJson(tokenExpiresAt,'DateTime',context!),
+        'composioToolkitVersion': composioToolkitVersion
     });
 
     getTypeName() => "MarketplaceIntegrationDto";
@@ -10224,6 +10255,45 @@ class MarketplaceFunctionDto implements IHasViewId, IConvertible
     };
 
     getTypeName() => "MarketplaceFunctionDto";
+    TypeContext? context = _ctx;
+}
+
+enum MarketplaceListingSource
+{
+    Norbix,
+    Mcp,
+    Composio,
+}
+
+// @DataContract
+class MarketplaceListingSourceRefDto implements IConvertible
+{
+    // @DataMember
+    String toolkit = "";
+
+    // @DataMember
+    String? version;
+
+    // @DataMember
+    int? toolsCount;
+
+    MarketplaceListingSourceRefDto({this.toolkit="",this.version,this.toolsCount});
+    MarketplaceListingSourceRefDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        toolkit = json['toolkit'] ?? "";
+        version = json['version'];
+        toolsCount = json['toolsCount'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'toolkit': toolkit,
+        'version': version,
+        'toolsCount': toolsCount
+    };
+
+    getTypeName() => "MarketplaceListingSourceRefDto";
     TypeContext? context = _ctx;
 }
 
@@ -10432,6 +10502,12 @@ class MarketplaceParameterSpecDto implements IConvertible
     MarketplaceParameterLocation? location;
 
     // @DataMember
+    String? argument;
+
+    // @DataMember
+    String? bodyPath;
+
+    // @DataMember
     String? valueTemplate;
 
     // @DataMember
@@ -10449,12 +10525,14 @@ class MarketplaceParameterSpecDto implements IConvertible
     // @DataMember
     bool? isRequired;
 
-    MarketplaceParameterSpecDto({this.name="",this.location,this.valueTemplate,this.label,this.description,this.documentationUrl,this.type,this.isRequired});
+    MarketplaceParameterSpecDto({this.name="",this.location,this.argument,this.bodyPath,this.valueTemplate,this.label,this.description,this.documentationUrl,this.type,this.isRequired});
     MarketplaceParameterSpecDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         name = json['name'] ?? "";
         location = JsonConverters.fromJson(json['location'],'MarketplaceParameterLocation',context!);
+        argument = json['argument'];
+        bodyPath = json['bodyPath'];
         valueTemplate = json['valueTemplate'];
         label = json['label'];
         description = json['description'];
@@ -10467,6 +10545,8 @@ class MarketplaceParameterSpecDto implements IConvertible
     Map<String, dynamic> toJson() => {
         'name': name,
         'location': JsonConverters.toJson(location,'MarketplaceParameterLocation',context!),
+        'argument': argument,
+        'bodyPath': bodyPath,
         'valueTemplate': valueTemplate,
         'label': label,
         'description': description,
@@ -10594,6 +10674,9 @@ class MarketplaceFunctionDefinitionDto implements IConvertible
     String? group;
 
     // @DataMember
+    IReadOnlyList<String>? sources;
+
+    // @DataMember
     MarketplaceFormKind? formKind;
 
     // @DataMember
@@ -10614,7 +10697,7 @@ class MarketplaceFunctionDefinitionDto implements IConvertible
     // @DataMember
     List<TokenMappingDto> defaultTokenMappings = [];
 
-    MarketplaceFunctionDefinitionDto({this.definitionId,this.functionKey="",this.displayName="",this.description,this.group,this.formKind,this.inputs,this.parameters,this.requestSchema,this.requestTemplate,this.request,this.defaultTokenMappings=const []});
+    MarketplaceFunctionDefinitionDto({this.definitionId,this.functionKey="",this.displayName="",this.description,this.group,this.sources,this.formKind,this.inputs,this.parameters,this.requestSchema,this.requestTemplate,this.request,this.defaultTokenMappings=const []});
     MarketplaceFunctionDefinitionDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -10623,6 +10706,7 @@ class MarketplaceFunctionDefinitionDto implements IConvertible
         displayName = json['displayName'] ?? "";
         description = json['description'];
         group = json['group'];
+        sources = JsonConverters.fromJson(json['sources'],'IReadOnlyList<String>',context!);
         formKind = JsonConverters.fromJson(json['formKind'],'MarketplaceFormKind',context!);
         inputs = JsonConverters.fromJson(json['inputs'],'IReadOnlyList<MarketplaceFunctionParameterDto>',context!);
         parameters = JsonConverters.fromJson(json['parameters'],'IReadOnlyList<MarketplaceFunctionParameterDto>',context!);
@@ -10639,6 +10723,7 @@ class MarketplaceFunctionDefinitionDto implements IConvertible
         'displayName': displayName,
         'description': description,
         'group': group,
+        'sources': JsonConverters.toJson(sources,'IReadOnlyList<String>',context!),
         'formKind': JsonConverters.toJson(formKind,'MarketplaceFormKind',context!),
         'inputs': JsonConverters.toJson(inputs,'IReadOnlyList<MarketplaceFunctionParameterDto>',context!),
         'parameters': JsonConverters.toJson(parameters,'IReadOnlyList<MarketplaceFunctionParameterDto>',context!),
@@ -10672,6 +10757,12 @@ class MarketplaceListingDto implements IHasViewId, IConvertible
 
     // @DataMember
     MarketplaceTransport? transport;
+
+    // @DataMember
+    MarketplaceListingSource? source;
+
+    // @DataMember
+    MarketplaceListingSourceRefDto? sourceRef;
 
     // @DataMember
     String? description;
@@ -10730,7 +10821,7 @@ class MarketplaceListingDto implements IHasViewId, IConvertible
     // @DataMember
     IReadOnlyList<MarketplaceFunctionDefinitionDto>? functions;
 
-    MarketplaceListingDto({this.viewId="",this.slug="",this.displayName="",this.vendor="",this.category,this.transport,this.description,this.iconUrl,this.documentationUrl,this.videoUrl,this.availability,this.connectSteps,this.oAuthRedirectUrl,this.oAuthSignIn,this.oAuthInstallAppReady,this.kind,this.workflow,this.isOfficial,this.tags,this.specVersion=0,this.configFields,this.secretFields,this.installForm,this.validationSteps,this.functions});
+    MarketplaceListingDto({this.viewId="",this.slug="",this.displayName="",this.vendor="",this.category,this.transport,this.source,this.sourceRef,this.description,this.iconUrl,this.documentationUrl,this.videoUrl,this.availability,this.connectSteps,this.oAuthRedirectUrl,this.oAuthSignIn,this.oAuthInstallAppReady,this.kind,this.workflow,this.isOfficial,this.tags,this.specVersion=0,this.configFields,this.secretFields,this.installForm,this.validationSteps,this.functions});
     MarketplaceListingDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -10740,6 +10831,8 @@ class MarketplaceListingDto implements IHasViewId, IConvertible
         vendor = json['vendor'] ?? "";
         category = JsonConverters.fromJson(json['category'],'MarketplaceCategory',context!);
         transport = JsonConverters.fromJson(json['transport'],'MarketplaceTransport',context!);
+        source = JsonConverters.fromJson(json['source'],'MarketplaceListingSource',context!);
+        sourceRef = JsonConverters.fromJson(json['sourceRef'],'MarketplaceListingSourceRefDto',context!);
         description = json['description'];
         iconUrl = json['iconUrl'];
         documentationUrl = json['documentationUrl'];
@@ -10769,6 +10862,8 @@ class MarketplaceListingDto implements IHasViewId, IConvertible
         'vendor': vendor,
         'category': JsonConverters.toJson(category,'MarketplaceCategory',context!),
         'transport': JsonConverters.toJson(transport,'MarketplaceTransport',context!),
+        'source': JsonConverters.toJson(source,'MarketplaceListingSource',context!),
+        'sourceRef': JsonConverters.toJson(sourceRef,'MarketplaceListingSourceRefDto',context!),
         'description': description,
         'iconUrl': iconUrl,
         'documentationUrl': documentationUrl,
@@ -12266,6 +12361,30 @@ class FakeCodeIntegrationRequest extends CodeIntegrationRequest implements IConv
     TypeContext? context = _ctx;
 }
 
+class ComposioCodeIntegrationRequest extends CodeIntegrationRequest implements IConvertible
+{
+    CodeProvider? provider;
+    String apiKey = "";
+
+    ComposioCodeIntegrationRequest({this.provider,this.apiKey=""});
+    ComposioCodeIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        provider = JsonConverters.fromJson(json['provider'],'CodeProvider',context!);
+        apiKey = json['apiKey'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'provider': JsonConverters.toJson(provider,'CodeProvider',context!),
+        'apiKey': apiKey
+    });
+
+    getTypeName() => "ComposioCodeIntegrationRequest";
+    TypeContext? context = _ctx;
+}
+
 class CodeFunctionSchedulerTaskRequest extends SchedulerTaskRequest implements IConvertible
 {
     SchedulerTaskType? type;
@@ -12350,6 +12469,33 @@ class WorkflowSchedulerTaskRequest extends SchedulerTaskRequest implements IConv
     });
 
     getTypeName() => "WorkflowSchedulerTaskRequest";
+    TypeContext? context = _ctx;
+}
+
+class WebhookSchedulerTaskRequest extends SchedulerTaskRequest implements IConvertible
+{
+    SchedulerTaskType? type;
+    String? destinationId;
+    Map<String,String?>? payload;
+
+    WebhookSchedulerTaskRequest({this.type,this.destinationId,this.payload});
+    WebhookSchedulerTaskRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        type = JsonConverters.fromJson(json['type'],'SchedulerTaskType',context!);
+        destinationId = json['destinationId'];
+        payload = JsonConverters.toStringMap(json['payload']);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'type': JsonConverters.toJson(type,'SchedulerTaskType',context!),
+        'destinationId': destinationId,
+        'payload': payload
+    });
+
+    getTypeName() => "WebhookSchedulerTaskRequest";
     TypeContext? context = _ctx;
 }
 
@@ -14561,6 +14707,110 @@ class SaveEmailTemplate extends CodeMashRequestBase implements IConvertible
     });
 
     getTypeName() => "SaveEmailTemplate";
+    TypeContext? context = _ctx;
+}
+
+class TriggerPreviewEventDto implements IConvertible
+{
+    /**
+    * The trigger type: Schema (a database collection), Membership, Files or Payments.
+    */
+    // @ApiMember(Description="The trigger type: Schema (a database collection), Membership, Files or Payments.")
+    TriggerType? type;
+
+    /**
+    * The trigger's action as its 'when' is saved, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnWebhookCallReceived, OnOrderPaid, OnRegistered.
+    */
+    // @ApiMember(Description="The trigger's action as its 'when' is saved, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnWebhookCallReceived, OnOrderPaid, OnRegistered.")
+    String? when;
+
+    /**
+    * Membership: the project user (usr_…) the event is about — the User.* tokens.
+    */
+    // @ApiMember(Description="Membership: the project user (usr_…) the event is about — the User.* tokens.")
+    String? subjectUserId;
+
+    /**
+    * Membership: the same person before the change — the Old.User.* tokens of an update.
+    */
+    // @ApiMember(Description="Membership: the same person before the change — the Old.User.* tokens of an update.")
+    String? subjectBeforeUserId;
+
+    /**
+    * Schema: the collection (schema name) the record is in.
+    */
+    // @ApiMember(Description="Schema: the collection (schema name) the record is in.")
+    String? collection;
+
+    /**
+    * Schema: the id of the record the event is about. Insert: Record.New.*; update: Record.New.* (and Record.Old.* when no other record is given as the one before); delete: Record.Old.* only.
+    */
+    // @ApiMember(Description="Schema: the id of the record the event is about. Insert: Record.New.*; update: Record.New.* (and Record.Old.* when no other record is given as the one before); delete: Record.Old.* only.")
+    String? recordId;
+
+    /**
+    * Schema, update only: the id of a record to use as the record before the change (Record.Old.*).
+    */
+    // @ApiMember(Description="Schema, update only: the id of a record to use as the record before the change (Record.Old.*).")
+    String? recordBeforeId;
+
+    /**
+    * Schema, the bulk actions (OnInsertedMany, OnUpdatedMany, OnDeletedMany): the ids of the records — Record.Count and Record.Ids.
+    */
+    // @ApiMember(Description="Schema, the bulk actions (OnInsertedMany, OnUpdatedMany, OnDeletedMany): the ids of the records — Record.Count and Record.Ids.")
+    List<String>? recordIds;
+
+    /**
+    * Files: the files integration the file is in. Empty = the project's default one.
+    */
+    // @ApiMember(Description="Files: the files integration the file is in. Empty = the project's default one.")
+    String? filesIntegrationId;
+
+    /**
+    * Files: the path of the file the event is about — the File.* tokens.
+    */
+    // @ApiMember(Description="Files: the path of the file the event is about — the File.* tokens.")
+    String? filePath;
+
+    /**
+    * Payments: the id of a received payment webhook (payments webhook run) — the Payment.* tokens, and the Order.* tokens for the order actions.
+    */
+    // @ApiMember(Description="Payments: the id of a received payment webhook (payments webhook run) — the Payment.* tokens, and the Order.* tokens for the order actions.")
+    String? paymentsWebhookRunId;
+
+    TriggerPreviewEventDto({this.type,this.when,this.subjectUserId,this.subjectBeforeUserId,this.collection,this.recordId,this.recordBeforeId,this.recordIds,this.filesIntegrationId,this.filePath,this.paymentsWebhookRunId});
+    TriggerPreviewEventDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        type = JsonConverters.fromJson(json['type'],'TriggerType',context!);
+        when = json['when'];
+        subjectUserId = json['subjectUserId'];
+        subjectBeforeUserId = json['subjectBeforeUserId'];
+        collection = json['collection'];
+        recordId = json['recordId'];
+        recordBeforeId = json['recordBeforeId'];
+        recordIds = JsonConverters.fromJson(json['recordIds'],'List<String>',context!);
+        filesIntegrationId = json['filesIntegrationId'];
+        filePath = json['filePath'];
+        paymentsWebhookRunId = json['paymentsWebhookRunId'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'type': JsonConverters.toJson(type,'TriggerType',context!),
+        'when': when,
+        'subjectUserId': subjectUserId,
+        'subjectBeforeUserId': subjectBeforeUserId,
+        'collection': collection,
+        'recordId': recordId,
+        'recordBeforeId': recordBeforeId,
+        'recordIds': JsonConverters.toJson(recordIds,'List<String>',context!),
+        'filesIntegrationId': filesIntegrationId,
+        'filePath': filePath,
+        'paymentsWebhookRunId': paymentsWebhookRunId
+    };
+
+    getTypeName() => "TriggerPreviewEventDto";
     TypeContext? context = _ctx;
 }
 
@@ -23187,6 +23437,29 @@ class KeylessIntegrationSetupTemplate implements IConvertible
     TypeContext? context = _ctx;
 }
 
+class FileCopyDto implements IConvertible
+{
+    FileResourceRefDto? file;
+    String variant = "";
+
+    FileCopyDto({this.file,this.variant=""});
+    FileCopyDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        file = JsonConverters.fromJson(json['file'],'FileResourceRefDto',context!);
+        variant = json['variant'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'file': JsonConverters.toJson(file,'FileResourceRefDto',context!),
+        'variant': variant
+    };
+
+    getTypeName() => "FileCopyDto";
+    TypeContext? context = _ctx;
+}
+
 // @DataContract
 class NotificationModuleDependencyItemDto implements IConvertible
 {
@@ -24620,6 +24893,12 @@ class MarketplaceListingProjection implements IHasViewId, IConvertible
     MarketplaceTransport? transport;
 
     // @DataMember
+    MarketplaceListingSource? source;
+
+    // @DataMember
+    MarketplaceListingSourceRefDto? sourceRef;
+
+    // @DataMember
     String? iconUrl;
 
     // @DataMember
@@ -24640,7 +24919,7 @@ class MarketplaceListingProjection implements IHasViewId, IConvertible
     // @DataMember
     String? videoUrl;
 
-    MarketplaceListingProjection({this.viewId="",this.slug="",this.displayName="",this.vendor="",this.category,this.transport,this.iconUrl,this.isOfficial,this.tags,this.functionCount=0,this.availability,this.kind,this.videoUrl});
+    MarketplaceListingProjection({this.viewId="",this.slug="",this.displayName="",this.vendor="",this.category,this.transport,this.source,this.sourceRef,this.iconUrl,this.isOfficial,this.tags,this.functionCount=0,this.availability,this.kind,this.videoUrl});
     MarketplaceListingProjection.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -24650,6 +24929,8 @@ class MarketplaceListingProjection implements IHasViewId, IConvertible
         vendor = json['vendor'] ?? "";
         category = JsonConverters.fromJson(json['category'],'MarketplaceCategory',context!);
         transport = JsonConverters.fromJson(json['transport'],'MarketplaceTransport',context!);
+        source = JsonConverters.fromJson(json['source'],'MarketplaceListingSource',context!);
+        sourceRef = JsonConverters.fromJson(json['sourceRef'],'MarketplaceListingSourceRefDto',context!);
         iconUrl = json['iconUrl'];
         isOfficial = json['isOfficial'];
         tags = JsonConverters.fromJson(json['tags'],'IReadOnlyList<String>',context!);
@@ -24667,6 +24948,8 @@ class MarketplaceListingProjection implements IHasViewId, IConvertible
         'vendor': vendor,
         'category': JsonConverters.toJson(category,'MarketplaceCategory',context!),
         'transport': JsonConverters.toJson(transport,'MarketplaceTransport',context!),
+        'source': JsonConverters.toJson(source,'MarketplaceListingSource',context!),
+        'sourceRef': JsonConverters.toJson(sourceRef,'MarketplaceListingSourceRefDto',context!),
         'iconUrl': iconUrl,
         'isOfficial': isOfficial,
         'tags': JsonConverters.toJson(tags,'IReadOnlyList<String>',context!),
@@ -25092,7 +25375,10 @@ class MarketplaceFunctionProjection implements IHasViewId, IConvertible
     // @DataMember
     int mappingCount = 0;
 
-    MarketplaceFunctionProjection({this.viewId="",this.integrationViewId="",this.functionKey="",this.displayName="",this.isEnabled,this.mappingCount=0});
+    // @DataMember
+    IReadOnlyList<String>? sources;
+
+    MarketplaceFunctionProjection({this.viewId="",this.integrationViewId="",this.functionKey="",this.displayName="",this.isEnabled,this.mappingCount=0,this.sources});
     MarketplaceFunctionProjection.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -25102,6 +25388,7 @@ class MarketplaceFunctionProjection implements IHasViewId, IConvertible
         displayName = json['displayName'] ?? "";
         isEnabled = json['isEnabled'];
         mappingCount = json['mappingCount'] ?? 0;
+        sources = JsonConverters.fromJson(json['sources'],'IReadOnlyList<String>',context!);
         return this;
     }
 
@@ -25111,7 +25398,8 @@ class MarketplaceFunctionProjection implements IHasViewId, IConvertible
         'functionKey': functionKey,
         'displayName': displayName,
         'isEnabled': isEnabled,
-        'mappingCount': mappingCount
+        'mappingCount': mappingCount,
+        'sources': JsonConverters.toJson(sources,'IReadOnlyList<String>',context!)
     };
 
     getTypeName() => "MarketplaceFunctionProjection";
@@ -25217,6 +25505,198 @@ class MarketplaceFunctionRunDto implements IConvertible
     };
 
     getTypeName() => "MarketplaceFunctionRunDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class MarketplaceDiscoveryCategoryDto implements IConvertible
+{
+    // @DataMember
+    String key = "";
+
+    // @DataMember
+    String title = "";
+
+    // @DataMember
+    String description = "";
+
+    // @DataMember
+    int listings = 0;
+
+    // @DataMember
+    int connected = 0;
+
+    // @DataMember
+    int ready = 0;
+
+    MarketplaceDiscoveryCategoryDto({this.key="",this.title="",this.description="",this.listings=0,this.connected=0,this.ready=0});
+    MarketplaceDiscoveryCategoryDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        key = json['key'] ?? "";
+        title = json['title'] ?? "";
+        description = json['description'] ?? "";
+        listings = json['listings'] ?? 0;
+        connected = json['connected'] ?? 0;
+        ready = json['ready'] ?? 0;
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'key': key,
+        'title': title,
+        'description': description,
+        'listings': listings,
+        'connected': connected,
+        'ready': ready
+    };
+
+    getTypeName() => "MarketplaceDiscoveryCategoryDto";
+    TypeContext? context = _ctx;
+}
+
+enum MarketplaceDiscoveryState
+{
+    Ready,
+    OnConnection,
+    NotConnected,
+}
+
+enum MarketplaceDiscoveryNextStep
+{
+    Invoke,
+    AddFunction,
+    Enable,
+}
+
+enum MarketplaceDiscoveryMissing
+{
+    ComposioKey,
+    SignIn,
+    Validation,
+}
+
+// @DataContract
+class MarketplaceDiscoveryToolDto implements IConvertible
+{
+    // @DataMember
+    String key = "";
+
+    // @DataMember
+    String? name;
+
+    // @DataMember
+    String? description;
+
+    // @DataMember
+    bool? readOnly;
+
+    MarketplaceDiscoveryToolDto({this.key="",this.name,this.description,this.readOnly});
+    MarketplaceDiscoveryToolDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        key = json['key'] ?? "";
+        name = json['name'];
+        description = json['description'];
+        readOnly = json['readOnly'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'key': key,
+        'name': name,
+        'description': description,
+        'readOnly': readOnly
+    };
+
+    getTypeName() => "MarketplaceDiscoveryToolDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class MarketplaceDiscoveryItemDto implements IConvertible
+{
+    // @DataMember
+    MarketplaceDiscoveryState? state;
+
+    // @DataMember
+    MarketplaceListingSource? source;
+
+    // @DataMember
+    String vendor = "";
+
+    // @DataMember
+    String title = "";
+
+    // @DataMember
+    String? description;
+
+    // @DataMember
+    String listingViewId = "";
+
+    // @DataMember
+    String? integrationViewId;
+
+    // @DataMember
+    String? functionViewId;
+
+    // @DataMember
+    String? toolKey;
+
+    // @DataMember
+    bool? readOnly;
+
+    // @DataMember
+    MarketplaceDiscoveryNextStep? nextStep;
+
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryMissing>? missing;
+
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryToolDto>? tools;
+
+    // @DataMember
+    int? moreTools;
+
+    MarketplaceDiscoveryItemDto({this.state,this.source,this.vendor="",this.title="",this.description,this.listingViewId="",this.integrationViewId,this.functionViewId,this.toolKey,this.readOnly,this.nextStep,this.missing,this.tools,this.moreTools});
+    MarketplaceDiscoveryItemDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        state = JsonConverters.fromJson(json['state'],'MarketplaceDiscoveryState',context!);
+        source = JsonConverters.fromJson(json['source'],'MarketplaceListingSource',context!);
+        vendor = json['vendor'] ?? "";
+        title = json['title'] ?? "";
+        description = json['description'];
+        listingViewId = json['listingViewId'] ?? "";
+        integrationViewId = json['integrationViewId'];
+        functionViewId = json['functionViewId'];
+        toolKey = json['toolKey'];
+        readOnly = json['readOnly'];
+        nextStep = JsonConverters.fromJson(json['nextStep'],'MarketplaceDiscoveryNextStep',context!);
+        missing = JsonConverters.fromJson(json['missing'],'IReadOnlyList<MarketplaceDiscoveryMissing>',context!);
+        tools = JsonConverters.fromJson(json['tools'],'IReadOnlyList<MarketplaceDiscoveryToolDto>',context!);
+        moreTools = json['moreTools'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'state': JsonConverters.toJson(state,'MarketplaceDiscoveryState',context!),
+        'source': JsonConverters.toJson(source,'MarketplaceListingSource',context!),
+        'vendor': vendor,
+        'title': title,
+        'description': description,
+        'listingViewId': listingViewId,
+        'integrationViewId': integrationViewId,
+        'functionViewId': functionViewId,
+        'toolKey': toolKey,
+        'readOnly': readOnly,
+        'nextStep': JsonConverters.toJson(nextStep,'MarketplaceDiscoveryNextStep',context!),
+        'missing': JsonConverters.toJson(missing,'IReadOnlyList<MarketplaceDiscoveryMissing>',context!),
+        'tools': JsonConverters.toJson(tools,'IReadOnlyList<MarketplaceDiscoveryToolDto>',context!),
+        'moreTools': moreTools
+    };
+
+    getTypeName() => "MarketplaceDiscoveryItemDto";
     TypeContext? context = _ctx;
 }
 
@@ -27434,6 +27914,70 @@ class ProjectBriefEventWireDto implements IConvertible
     TypeContext? context = _ctx;
 }
 
+class AiSkillFileDto implements IConvertible
+{
+    String path = "";
+    String uri = "";
+    String digest = "";
+    int size = 0;
+    String mimeType = "";
+    String text = "";
+
+    AiSkillFileDto({this.path="",this.uri="",this.digest="",this.size=0,this.mimeType="",this.text=""});
+    AiSkillFileDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        path = json['path'] ?? "";
+        uri = json['uri'] ?? "";
+        digest = json['digest'] ?? "";
+        size = json['size'] ?? 0;
+        mimeType = json['mimeType'] ?? "";
+        text = json['text'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'path': path,
+        'uri': uri,
+        'digest': digest,
+        'size': size,
+        'mimeType': mimeType,
+        'text': text
+    };
+
+    getTypeName() => "AiSkillFileDto";
+    TypeContext? context = _ctx;
+}
+
+class AiSkillDto implements IConvertible
+{
+    String name = "";
+    String description = "";
+    String uri = "";
+    List<AiSkillFileDto> files = [];
+
+    AiSkillDto({this.name="",this.description="",this.uri="",this.files=const []});
+    AiSkillDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        name = json['name'] ?? "";
+        description = json['description'] ?? "";
+        uri = json['uri'] ?? "";
+        files = JsonConverters.fromJson(json['files'],'List<AiSkillFileDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'name': name,
+        'description': description,
+        'uri': uri,
+        'files': JsonConverters.toJson(files,'List<AiSkillFileDto>',context!)
+    };
+
+    getTypeName() => "AiSkillDto";
+    TypeContext? context = _ctx;
+}
+
 class AppTemplateCollectionDto implements IConvertible
 {
     String entity = "";
@@ -28087,6 +28631,78 @@ enum SchedulerTaskRunOutcome
 }
 
 // @DataContract
+class SchedulerTaskRunAnswerDto implements IConvertible
+{
+    // @DataMember
+    String? destinationId;
+
+    // @DataMember
+    int? statusCode;
+
+    // @DataMember
+    String? body;
+
+    // @DataMember
+    String? detail;
+
+    // @DataMember
+    int Try = 0;
+
+    // @DataMember
+    bool? delivered;
+
+    // @DataMember
+    bool? Final;
+
+    // @DataMember
+    int? nextTryAtUnix;
+
+    // @DataMember
+    int? durationMs;
+
+    // @DataMember
+    DateTime? atUtc;
+
+    // @DataMember
+    int atUnix = 0;
+
+    SchedulerTaskRunAnswerDto({this.destinationId,this.statusCode,this.body,this.detail,this.Try=0,this.delivered,this.Final,this.nextTryAtUnix,this.durationMs,this.atUtc,this.atUnix=0});
+    SchedulerTaskRunAnswerDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        destinationId = json['destinationId'];
+        statusCode = json['statusCode'];
+        body = json['body'];
+        detail = json['detail'];
+        Try = json['try'] ?? 0;
+        delivered = json['delivered'];
+        Final = json['final'];
+        nextTryAtUnix = json['nextTryAtUnix'];
+        durationMs = json['durationMs'];
+        atUtc = JsonConverters.fromJson(json['atUtc'],'DateTime',context!) ?? DateTime(0);
+        atUnix = json['atUnix'] ?? 0;
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'destinationId': destinationId,
+        'statusCode': statusCode,
+        'body': body,
+        'detail': detail,
+        'try': Try,
+        'delivered': delivered,
+        'final': Final,
+        'nextTryAtUnix': nextTryAtUnix,
+        'durationMs': durationMs,
+        'atUtc': JsonConverters.toJson(atUtc,'DateTime',context!),
+        'atUnix': atUnix
+    };
+
+    getTypeName() => "SchedulerTaskRunAnswerDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
 class SchedulerTaskRunDto implements IConvertible
 {
     // @DataMember
@@ -28119,7 +28735,10 @@ class SchedulerTaskRunDto implements IConvertible
     // @DataMember
     bool? executionIdentityIsDefault;
 
-    SchedulerTaskRunDto({this.logId="",this.atUtc,this.atUnix=0,this.outcome,this.reason,this.detail,this.correlationId,this.executionIdentityId,this.executionIdentityName,this.executionIdentityIsDefault});
+    // @DataMember
+    SchedulerTaskRunAnswerDto? answer;
+
+    SchedulerTaskRunDto({this.logId="",this.atUtc,this.atUnix=0,this.outcome,this.reason,this.detail,this.correlationId,this.executionIdentityId,this.executionIdentityName,this.executionIdentityIsDefault,this.answer});
     SchedulerTaskRunDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -28133,6 +28752,7 @@ class SchedulerTaskRunDto implements IConvertible
         executionIdentityId = json['executionIdentityId'];
         executionIdentityName = json['executionIdentityName'];
         executionIdentityIsDefault = json['executionIdentityIsDefault'];
+        answer = JsonConverters.fromJson(json['answer'],'SchedulerTaskRunAnswerDto',context!);
         return this;
     }
 
@@ -28146,7 +28766,8 @@ class SchedulerTaskRunDto implements IConvertible
         'correlationId': correlationId,
         'executionIdentityId': executionIdentityId,
         'executionIdentityName': executionIdentityName,
-        'executionIdentityIsDefault': executionIdentityIsDefault
+        'executionIdentityIsDefault': executionIdentityIsDefault,
+        'answer': JsonConverters.toJson(answer,'SchedulerTaskRunAnswerDto',context!)
     };
 
     getTypeName() => "SchedulerTaskRunDto";
@@ -34255,6 +34876,27 @@ class GetFileByIdResponse extends ResponseBase implements IConvertible
     TypeContext? context = _ctx;
 }
 
+class GetFileCopiesResponse extends ResponseBase implements IConvertible
+{
+    List<FileCopyDto> copies = [];
+
+    GetFileCopiesResponse({this.copies=const []});
+    GetFileCopiesResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        copies = JsonConverters.fromJson(json['copies'],'List<FileCopyDto>',context!) ?? [];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'copies': JsonConverters.toJson(copies,'List<FileCopyDto>',context!)
+    });
+
+    getTypeName() => "GetFileCopiesResponse";
+    TypeContext? context = _ctx;
+}
+
 class GetNotificationModuleDisableDependenciesResponse extends ResponseBase implements IConvertible
 {
     NotificationModuleDisableDependenciesDto? dependencies;
@@ -35416,21 +36058,28 @@ class GetMarketplaceFunctionsResponse extends ResponseBase implements IConvertib
     TypeContext? context = _ctx;
 }
 
+// @DataContract
 class GetMarketplaceFunctionCatalogResponse extends ResponseBase implements IConvertible
 {
+    // @DataMember
     IReadOnlyList<MarketplaceFunctionDefinitionDto>? functions;
 
-    GetMarketplaceFunctionCatalogResponse({this.functions});
+    // @DataMember
+    bool? hasMore;
+
+    GetMarketplaceFunctionCatalogResponse({this.functions,this.hasMore});
     GetMarketplaceFunctionCatalogResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functions = JsonConverters.fromJson(json['functions'],'IReadOnlyList<MarketplaceFunctionDefinitionDto>',context!);
+        hasMore = json['hasMore'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'functions': JsonConverters.toJson(functions,'IReadOnlyList<MarketplaceFunctionDefinitionDto>',context!)
+        'functions': JsonConverters.toJson(functions,'IReadOnlyList<MarketplaceFunctionDefinitionDto>',context!),
+        'hasMore': hasMore
     });
 
     getTypeName() => "GetMarketplaceFunctionCatalogResponse";
@@ -35455,6 +36104,110 @@ class GetMarketplaceFunctionRunsResponse extends ResponseBase implements IConver
     });
 
     getTypeName() => "GetMarketplaceFunctionRunsResponse";
+    TypeContext? context = _ctx;
+}
+
+class PreviewMarketplaceFunctionDocumentResponse extends ResponseBase implements IConvertible
+{
+    String? pdf;
+    int pages = 0;
+    String? fileName;
+    String? folder;
+    String? notSavedBecause;
+
+    PreviewMarketplaceFunctionDocumentResponse({this.pdf,this.pages=0,this.fileName,this.folder,this.notSavedBecause});
+    PreviewMarketplaceFunctionDocumentResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        pdf = json['pdf'];
+        pages = json['pages'] ?? 0;
+        fileName = json['fileName'];
+        folder = json['folder'];
+        notSavedBecause = json['notSavedBecause'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'pdf': pdf,
+        'pages': pages,
+        'fileName': fileName,
+        'folder': folder,
+        'notSavedBecause': notSavedBecause
+    });
+
+    getTypeName() => "PreviewMarketplaceFunctionDocumentResponse";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class GetMarketplaceCategoriesResponse extends ResponseBase implements IConvertible
+{
+    // @DataMember
+    int totalListings = 0;
+
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryCategoryDto>? categories;
+
+    GetMarketplaceCategoriesResponse({this.totalListings=0,this.categories});
+    GetMarketplaceCategoriesResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        totalListings = json['totalListings'] ?? 0;
+        categories = JsonConverters.fromJson(json['categories'],'IReadOnlyList<MarketplaceDiscoveryCategoryDto>',context!);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'totalListings': totalListings,
+        'categories': JsonConverters.toJson(categories,'IReadOnlyList<MarketplaceDiscoveryCategoryDto>',context!)
+    });
+
+    getTypeName() => "GetMarketplaceCategoriesResponse";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class DiscoverMarketplaceResponse extends ResponseBase implements IConvertible
+{
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryItemDto>? ready;
+
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryItemDto>? onConnection;
+
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryItemDto>? notConnected;
+
+    // @DataMember
+    bool? hasMore;
+
+    // @DataMember
+    String? startingAfter;
+
+    DiscoverMarketplaceResponse({this.ready,this.onConnection,this.notConnected,this.hasMore,this.startingAfter});
+    DiscoverMarketplaceResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        ready = JsonConverters.fromJson(json['ready'],'IReadOnlyList<MarketplaceDiscoveryItemDto>',context!);
+        onConnection = JsonConverters.fromJson(json['onConnection'],'IReadOnlyList<MarketplaceDiscoveryItemDto>',context!);
+        notConnected = JsonConverters.fromJson(json['notConnected'],'IReadOnlyList<MarketplaceDiscoveryItemDto>',context!);
+        hasMore = json['hasMore'];
+        startingAfter = json['startingAfter'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'ready': JsonConverters.toJson(ready,'IReadOnlyList<MarketplaceDiscoveryItemDto>',context!),
+        'onConnection': JsonConverters.toJson(onConnection,'IReadOnlyList<MarketplaceDiscoveryItemDto>',context!),
+        'notConnected': JsonConverters.toJson(notConnected,'IReadOnlyList<MarketplaceDiscoveryItemDto>',context!),
+        'hasMore': hasMore,
+        'startingAfter': startingAfter
+    });
+
+    getTypeName() => "DiscoverMarketplaceResponse";
     TypeContext? context = _ctx;
 }
 
@@ -36874,6 +37627,36 @@ class GetProjectBriefResponse extends ResponseBase implements IConvertible
     });
 
     getTypeName() => "GetProjectBriefResponse";
+    TypeContext? context = _ctx;
+}
+
+class GetAiSkillPackResponse extends ResponseBase implements IConvertible
+{
+    String version = "";
+    List<AiSkillDto> skills = [];
+    String namingRule = "";
+    String reportIssueRule = "";
+
+    GetAiSkillPackResponse({this.version="",this.skills=const [],this.namingRule="",this.reportIssueRule=""});
+    GetAiSkillPackResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        version = json['version'] ?? "";
+        skills = JsonConverters.fromJson(json['skills'],'List<AiSkillDto>',context!) ?? [];
+        namingRule = json['namingRule'] ?? "";
+        reportIssueRule = json['reportIssueRule'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'version': version,
+        'skills': JsonConverters.toJson(skills,'List<AiSkillDto>',context!),
+        'namingRule': namingRule,
+        'reportIssueRule': reportIssueRule
+    });
+
+    getTypeName() => "GetAiSkillPackResponse";
     TypeContext? context = _ctx;
 }
 
@@ -39258,12 +40041,18 @@ class GetMarketplaceListings extends CodeMashListPaginationRequestBase implement
     List<String>? tags;
 
     /**
+    * Filter by where the listing's functions come from: Norbix (seeded by Norbix), Mcp (an MCP server's tools) or Composio (a Composio toolkit's tools, run with your own Composio key). Matches listings of any of the given sources.
+    */
+    // @ApiMember(Description="Filter by where the listing's functions come from: Norbix (seeded by Norbix), Mcp (an MCP server's tools) or Composio (a Composio toolkit's tools, run with your own Composio key). Matches listings of any of the given sources.")
+    List<MarketplaceListingSource>? sources;
+
+    /**
     * Connector (the default) or Workflow: a curated workflow to install as a draft with install_marketplace_workflow.
     */
     // @ApiMember(Description="Connector (the default) or Workflow: a curated workflow to install as a draft with install_marketplace_workflow.")
     MarketplaceListingKind? kind;
 
-    GetMarketplaceListings({this.categories,this.transports,this.search,this.officialOnly,this.tags,this.kind});
+    GetMarketplaceListings({this.categories,this.transports,this.search,this.officialOnly,this.tags,this.sources,this.kind});
     GetMarketplaceListings.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -39273,6 +40062,7 @@ class GetMarketplaceListings extends CodeMashListPaginationRequestBase implement
         search = json['search'];
         officialOnly = json['officialOnly'];
         tags = JsonConverters.fromJson(json['tags'],'List<String>',context!);
+        sources = JsonConverters.fromJson(json['sources'],'List<MarketplaceListingSource>',context!);
         kind = JsonConverters.fromJson(json['kind'],'MarketplaceListingKind',context!);
         return this;
     }
@@ -39283,6 +40073,7 @@ class GetMarketplaceListings extends CodeMashListPaginationRequestBase implement
         'search': search,
         'officialOnly': officialOnly,
         'tags': JsonConverters.toJson(tags,'List<String>',context!),
+        'sources': JsonConverters.toJson(sources,'List<MarketplaceListingSource>',context!),
         'kind': JsonConverters.toJson(kind,'MarketplaceListingKind',context!)
     });
 
@@ -39387,19 +40178,37 @@ class SaveMarketplaceIntegration extends CodeMashRequestBase implements IReturn<
     // @DataMember
     Map<String,String?> secrets = {};
 
-    SaveMarketplaceIntegration({this.integration,this.secrets=const {}});
+    /**
+    * Composio listings only: a new Composio API key. Creates the project's Composio integration in the same save. Send it or config.composioIntegrationId, not both. Write-only.
+    */
+    // @DataMember
+    // @ApiMember(Description="Composio listings only: a new Composio API key. Creates the project's Composio integration in the same save. Send it or config.composioIntegrationId, not both. Write-only.")
+    String? composioApiKey;
+
+    /**
+    * Composio listings only: the name of the Composio integration created from composioApiKey (default Composio). Needs composioApiKey.
+    */
+    // @DataMember
+    // @ApiMember(Description="Composio listings only: the name of the Composio integration created from composioApiKey (default Composio). Needs composioApiKey.")
+    String? composioIntegrationName;
+
+    SaveMarketplaceIntegration({this.integration,this.secrets=const {},this.composioApiKey,this.composioIntegrationName});
     SaveMarketplaceIntegration.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         integration = JsonConverters.fromJson(json['integration'],'MarketplaceIntegrationDto',context!);
         secrets = JsonConverters.toStringMap(json['secrets']) ?? {};
+        composioApiKey = json['composioApiKey'];
+        composioIntegrationName = json['composioIntegrationName'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'integration': JsonConverters.toJson(integration,'MarketplaceIntegrationDto',context!),
-        'secrets': secrets
+        'secrets': secrets,
+        'composioApiKey': composioApiKey,
+        'composioIntegrationName': composioIntegrationName
     });
 
     createResponse() => IdResponse();
@@ -40141,6 +40950,7 @@ class InternalsTypeGen implements IConvertible, IGet
     AwsLambdaIamCodeIntegrationDto? typegen_115_AwsLambdaIamCodeIntegrationDto;
     AzureFunctionsCodeIntegrationDto? typegen_116_AzureFunctionsCodeIntegrationDto;
     GoogleCloudFunctionsCodeIntegrationDto? typegen_118_GoogleCloudFunctionsCodeIntegrationDto;
+    ComposioCodeIntegrationDto? typegen_327_ComposioCodeIntegrationDto;
     AdyenPaymentIntegrationDto? typegen_120_AdyenPaymentIntegrationDto;
     AppleInAppPaymentIntegrationDto? typegen_121_AppleInAppPaymentIntegrationDto;
     GoogleInAppPaymentIntegrationDto? typegen_122_GoogleInAppPaymentIntegrationDto;
@@ -40285,9 +41095,11 @@ class InternalsTypeGen implements IConvertible, IGet
     ScheduledTaskInfoDto? typegen_280_ScheduledTaskInfoDto;
     FakeCodeIntegrationDto? typegen_281_FakeCodeIntegrationDto;
     FakeCodeIntegrationRequest? typegen_282_FakeCodeIntegrationRequest;
+    ComposioCodeIntegrationRequest? typegen_328_ComposioCodeIntegrationRequest;
     CodeFunctionSchedulerTaskRequest? typegen_283_CodeFunctionSchedulerTaskRequest;
     MarketplaceFunctionSchedulerTaskRequest? typegen_284_MarketplaceFunctionSchedulerTaskRequest;
     WorkflowSchedulerTaskRequest? typegen_309_WorkflowSchedulerTaskRequest;
+    WebhookSchedulerTaskRequest? typegen_326_WebhookSchedulerTaskRequest;
     AwsCloudWatchLoggingIntegrationRequest? typegen_285_AwsCloudWatchLoggingIntegrationRequest;
     AwsCloudWatchLoggingIntegrationDto? typegen_286_AwsCloudWatchLoggingIntegrationDto;
     AzureMonitorLogsLoggingIntegrationRequest? typegen_324_AzureMonitorLogsLoggingIntegrationRequest;
@@ -40301,7 +41113,7 @@ class InternalsTypeGen implements IConvertible, IGet
     DisconnectPaymentsIntegrationConnect? typegen_316_DisconnectPaymentsIntegrationConnect;
     PaymentsIntegrationConnectionDto? typegen_317_PaymentsIntegrationConnectionDto;
 
-    InternalsTypeGen({this.typegen_0_SmtpEmailIntegrationRequest,this.typegen_1_AwsSesEmailIntegrationRequest,this.typegen_2_SendGridEmailIntegrationRequest,this.typegen_3_MailGunEmailIntegrationRequest,this.typegen_3a_AzureCommunicationEmailIntegrationRequest,this.typegen_297_FakeEmailIntegrationRequest,this.typegen_4_EmailToAllUsersDeliverySettingsRequest,this.typegen_5_EmailToAccountUsersDeliverySettingsRequest,this.typegen_6_EmailToCollectionRecordsDeliverySettingsRequest,this.typegen_7_EmailToEmailsDeliverySettingsRequest,this.typegen_8_EmailToUsersDeliverySettingsRequest,this.typegen_9_MembershipTriggerRequest,this.typegen_10_SchemaTriggerRequest,this.typegen_11_FilesTriggerRequest,this.typegen_12_PaymentTriggerRequest,this.typegen_15_MongoDbConnectionStringDatabaseIntegrationRequest,this.typegen_16_MongoDbAtlasFlexManagedDatabaseIntegrationRequest,this.typegen_16_GoogleDriveFilesIntegrationRequest,this.typegen_17_FtpFilesIntegrationRequest,this.typegen_18_DropBoxFilesIntegrationRequest,this.typegen_19_AppleICloudFilesIntegrationRequest,this.typegen_20_AwsS3FilesIntegrationRequest,this.typegen_21_GoogleCloudFilesIntegrationRequest,this.typegen_22_AzureBlobFilesIntegrationRequest,this.typegen_23_LocalFilesIntegrationRequest,this.typegen_24_AmqpLoggingIntegrationRequest,this.typegen_25_AwsKinesisLoggingIntegrationRequest,this.typegen_26_AwsS3LoggingIntegrationRequest,this.typegen_28_NewRelicLoggingIntegrationRequest,this.typegen_30_MongoDbLoggingIntegrationRequest,this.typegen_31_KafkaLoggingIntegrationRequest,this.typegen_32_PrometheusLoggingIntegrationRequest,this.typegen_33_DataDogLoggingIntegrationRequest,this.typegen_34_InternalKafkaLoggingIntegrationRequest,this.typegen_35_ElasticSearchLoggingIntegrationRequest,this.typegen_37_SplunkLoggingIntegrationRequest,this.typegen_38_AzureOtelLoggingIntegrationRequest,this.typegen_39_KibanaLoggingIntegrationRequest,this.typegen_40_LocalFileLoggingIntegrationRequest,this.typegen_41_OktaMembershipIntegrationRequest,this.typegen_42_XMembershipIntegrationRequest,this.typegen_43_GoogleMembershipIntegrationRequest,this.typegen_44_MicrosoftMembershipIntegrationRequest,this.typegen_45_GitHubMembershipIntegrationRequest,this.typegen_46_MetaMembershipIntegrationRequest,this.typegen_47_AppleMembershipIntegrationRequest,this.typegen_48_LemonSqueezyPaymentIntegrationRequest,this.typegen_49_AdyenPaymentIntegrationRequest,this.typegen_50_MolliePaymentIntegrationRequest,this.typegen_51_PaddlePaymentIntegrationRequest,this.typegen_52_PayPalPaymentIntegrationRequest,this.typegen_53_StripePaymentIntegrationRequest,this.typegen_54_AppleInAppPaymentIntegrationRequest,this.typegen_55_GoogleInAppPaymentIntegrationRequest,this.typegen_285_MontonioPaymentIntegrationRequest,this.typegen_295_NeopayPaymentIntegrationRequest,this.typegen_287_ShopifyPaymentIntegrationRequest,this.typegen_288_WooCommercePaymentIntegrationRequest,this.typegen_289_MagentoPaymentIntegrationRequest,this.typegen_290_BraintreePaymentIntegrationRequest,this.typegen_291_AuthorizeNetPaymentIntegrationRequest,this.typegen_292_CheckOutComPaymentIntegrationRequest,this.typegen_293_WorldpayPaymentIntegrationRequest,this.typegen_56_EdgeWebPushIntegrationRequest,this.typegen_57_ChromePluginPushIntegrationRequest,this.typegen_58_SafariPushIntegrationRequest,this.typegen_59_ChromeWebPushIntegrationRequest,this.typegen_60_FirefoxWebPushIntegrationRequest,this.typegen_61_AndroidFirebasePushIntegrationRequest,this.typegen_62_AppleApnsPushIntegrationRequest,this.typegen_298_FakePushIntegrationRequest,this.typegen_299_BirdSmsIntegrationRequest,this.typegen_300_PlivoSmsIntegrationRequest,this.typegen_301_SinchSmsIntegrationRequest,this.typegen_302_TelesignSmsIntegrationRequest,this.typegen_303_TelnyxSmsIntegrationRequest,this.typegen_304_TwilioSmsIntegrationRequest,this.typegen_305_VonageSmsIntegrationRequest,this.typegen_306_FakeSmsIntegrationRequest,this.typegen_65_AwsLambdaCodeIntegrationRequest,this.typegen_66_AzureFunctionsCodeIntegrationRequest,this.typegen_67_GoogleCloudFunctionsCodeIntegrationRequest,this.typegen_68_OllamaLlmIntegrationRequest,this.typegen_69_OpenRouterLlmIntegrationRequest,this.typegen_70_MistralLlmIntegrationRequest,this.typegen_71_GrokLlmIntegrationRequest,this.typegen_72_GroqLlmIntegrationRequest,this.typegen_73_GoogleLlmIntegrationRequest,this.typegen_74_AnthropicLlmIntegrationRequest,this.typegen_75_OpenAiLlmIntegrationRequest,this.typegen_76_PlaywrightMcpIntegrationRequest,this.typegen_77_MongoDbMcpIntegrationRequest,this.typegen_78_GitHubMcpIntegrationRequest,this.typegen_79_StripeMcpIntegrationRequest,this.typegen_80_BraveSearchMcpIntegrationRequest,this.typegen_81_ObsidianMcpIntegrationRequest,this.typegen_82_EmailTemplateDto,this.typegen_83_PushTemplateDto,this.typegen_84_SmsTemplateDto,this.typegen_85_SystemEmailTemplateDto,this.typegen_86_TriggerActionEmailDto,this.typegen_87_TriggerActionPushDto,this.typegen_88_TriggerActionCodeDto,this.typegen_89_TriggerActionWebhookDto,this.typegen_236_TriggerActionSmsDto,this.typegen_237_TriggerActionSseDto,this.typegen_238_TriggerActionMarketplaceDto,this.typegen_308_TriggerActionWorkflowDto,this.typegen_239_SseDeliverySettingsDto,this.typegen_240_GetTriggers,this.typegen_241_GetTriggersResponse,this.typegen_90_EmailToAllUsersDeliverySettingsDto,this.typegen_91_EmailToAccountUsersDeliverySettingsDto,this.typegen_92_EmailToUsersDeliverySettingsDto,this.typegen_93_EmailToEmailAddressesDeliverySettingsDto,this.typegen_94_EmailToCollectionRecordsDeliverySettingsDto,this.typegen_95_PushToAllUsersDeliverySettingsDto,this.typegen_96_PushToUsersDeliverySettingsDto,this.typegen_229_PushToAccountUsersDeliverySettingsDto,this.typegen_97_PushToCollectionRecordsDeliverySettingsDto,this.typegen_98_PushToDevicesDeliverySettingsDto,this.typegen_99_SmsToAllUsersDeliverySettingsDto,this.typegen_100_SmsToUsersDeliverySettingsDto,this.typegen_249_SmsToAccountUsersDeliverySettingsDto,this.typegen_101_SmsToCollectionRecordsDeliverySettingsDto,this.typegen_102_SmsToPhoneNumbersDeliverySettingsDto,this.typegen_318_EmailToTriggerSubjectDeliverySettingsDto,this.typegen_319_PushToTriggerSubjectDeliverySettingsDto,this.typegen_320_SmsToTriggerSubjectDeliverySettingsDto,this.typegen_103_OpenAiLlmIntegrationDto,this.typegen_104_AnthropicLlmIntegrationDto,this.typegen_105_OllamaLlmIntegrationDto,this.typegen_106_GroqLlmIntegrationDto,this.typegen_107_GoogleLlmIntegrationDto,this.typegen_108_MistralLlmIntegrationDto,this.typegen_109_OpenRouterLlmIntegrationDto,this.typegen_110_GrokLlmIntegrationDto,this.typegen_111_DockerMcpIntegrationDto,this.typegen_112_GoogleCalendarMcpIntegrationDto,this.typegen_113_ObsidianMcpIntegrationDto,this.typegen_114_AwsLambdaKeylessCodeIntegrationDto,this.typegen_321_AwsLambdaCrossAccountRoleCodeIntegrationDto,this.typegen_115_AwsLambdaIamCodeIntegrationDto,this.typegen_116_AzureFunctionsCodeIntegrationDto,this.typegen_118_GoogleCloudFunctionsCodeIntegrationDto,this.typegen_120_AdyenPaymentIntegrationDto,this.typegen_121_AppleInAppPaymentIntegrationDto,this.typegen_122_GoogleInAppPaymentIntegrationDto,this.typegen_123_LemonSqueezyPaymentIntegrationDto,this.typegen_124_MolliePaymentIntegrationDto,this.typegen_125_PaddlePaymentIntegrationDto,this.typegen_126_PayPalPaymentIntegrationDto,this.typegen_127_StripePaymentIntegrationDto,this.typegen_184_ShopifyPaymentIntegrationDto,this.typegen_185_WooCommercePaymentIntegrationDto,this.typegen_186_MagentoPaymentIntegrationDto,this.typegen_187_BraintreePaymentIntegrationDto,this.typegen_188_AuthorizeNetPaymentIntegrationDto,this.typegen_189_CheckOutComPaymentIntegrationDto,this.typegen_190_WorldpayPaymentIntegrationDto,this.typegen_286_MontonioPaymentIntegrationDto,this.typegen_296_NeopayPaymentIntegrationDto,this.typegen_294_PaymentOrderEventDto,this.typegen_128_AppleSignInMembershipIntegrationDto,this.typegen_129_GitHubMembershipIntegrationDto,this.typegen_130_GoogleMembershipIntegrationDto,this.typegen_131_MetaMembershipIntegrationDto,this.typegen_132_MicrosoftMembershipIntegrationDto,this.typegen_133_OktaMembershipIntegrationDto,this.typegen_134_XMembershipIntegrationDto,this.typegen_135_AmqpLoggingIntegrationDto,this.typegen_136_AwsKinesisLoggingIntegrationDto,this.typegen_137_AwsS3CrossAccountRoleLoggingIntegrationDto,this.typegen_138_AwsS3IamLoggingIntegrationDto,this.typegen_139_AzureOtelLoggingIntegrationDto,this.typegen_140_DataDogLoggingIntegrationDto,this.typegen_141_ElasticSearchLoggingIntegrationDto,this.typegen_142_InternalKafkaLoggingIntegrationDto,this.typegen_143_KafkaLoggingIntegrationDto,this.typegen_144_KibanaLoggingIntegrationDto,this.typegen_145_LocalFileLoggingIntegrationDto,this.typegen_147_MongoDbLoggingIntegrationDto,this.typegen_148_NewRelicLoggingIntegrationDto,this.typegen_149_PrometheusLoggingIntegrationDto,this.typegen_150_SplunkLoggingIntegrationDto,this.typegen_153_AppleICloudFilesIntegrationDto,this.typegen_154_AwsS3KeylessFilesIntegrationDto,this.typegen_322_AwsS3CrossAccountRoleFilesIntegrationDto,this.typegen_155_AwsS3IamFilesIntegrationDto,this.typegen_156_AzureBlobFilesIntegrationDto,this.typegen_157_DropBoxFilesIntegrationDto,this.typegen_158_FtpFilesIntegrationDto,this.typegen_159_GoogleCloudFilesIntegrationDto,this.typegen_160_GoogleDriveFilesIntegrationDto,this.typegen_161_LocalFilesIntegrationDto,this.typegen_164_MongoDbConnectionStringIntegrationDto,this.typegen_165_MongoDbAtlasFlexManagedIntegrationDto,this.typegen_165_BirdSmsIntegrationDto,this.typegen_166_PlivoSmsIntegrationDto,this.typegen_167_SinchSmsIntegrationDto,this.typegen_168_TelesignSmsIntegrationDto,this.typegen_169_TelnyxSmsIntegrationDto,this.typegen_170_TwilioSmsIntegrationDto,this.typegen_171_VonageSmsIntegrationDto,this.typegen_246_FakeSmsIntegrationDto,this.typegen_172_AndroidFirebasePushIntegrationDto,this.typegen_173_AppleApnsPushIntegrationDto,this.typegen_174_ChromePluginPushIntegrationDto,this.typegen_175_ChromeWebPushIntegrationDto,this.typegen_176_EdgeWebPushIntegrationDto,this.typegen_177_FirefoxWebPushIntegrationDto,this.typegen_178_SafariPushIntegrationDto,this.typegen_247_FakePushIntegrationDto,this.typegen_179_AwsKeylessEmailIntegrationDto,this.typegen_323_AwsCrossAccountRoleEmailIntegrationDto,this.typegen_180_AwsIamEmailIntegrationDto,this.typegen_181_MailGunEmailIntegrationDto,this.typegen_182_SendGridEmailIntegrationDto,this.typegen_183_SmtpEmailIntegrationDto,this.typegen_307_AzureCommunicationEmailIntegrationDto,this.typegen_248_FakeEmailIntegrationDto,this.typegen_192_WebhookIntegrationDto,this.typegen_193_WebhookDestinationDto,this.typegen_194_SchedulerTaskDto,this.typegen_249_EmailCampaignSchedulerTaskRequest,this.typegen_250_SmsCampaignSchedulerTaskRequest,this.typegen_251_PushCampaignSchedulerTaskRequest,this.typegen_195_MongoDbAggregateDto,this.typegen_196_MarketplaceIntegrationDto,this.typegen_197_MarketplaceFunctionDto,this.typegen_198_MarketplaceListingDto,this.typegen_199_MarketplaceFunctionDefinitionDto,this.typegen_200_MarketplaceFunctionParameterDto,this.typegen_201_EnableCode,this.typegen_202_DisableCode,this.typegen_203_GetCodeIntegrations,this.typegen_204_GetCodeIntegration,this.typegen_205_SaveCodeIntegration,this.typegen_206_TestCodeIntegration,this.typegen_207_ConfirmCodeIntegrationHumanDeliveryRequest,this.typegen_209_DeleteCodeIntegrationRequest,this.typegen_210_EnableCodeIntegrationRequest,this.typegen_211_DisableCodeIntegrationRequest,this.typegen_212_GetMarketplaceListings,this.typegen_213_GetMarketplaceListingFunctionTokens,this.typegen_214_GetMarketplaceIntegrations,this.typegen_215_GetMarketplaceIntegration,this.typegen_216_SaveMarketplaceIntegration,this.typegen_217_DeleteMarketplaceIntegration,this.typegen_218_EnableMarketplaceIntegration,this.typegen_219_DisableMarketplaceIntegration,this.typegen_221_GetMarketplaceFunctions,this.typegen_222_GetMarketplaceFunction,this.typegen_223_SaveMarketplaceFunction,this.typegen_224_DeleteMarketplaceFunction,this.typegen_225_EnableMarketplaceFunction,this.typegen_226_DisableMarketplaceFunction,this.typegen_227_GetMarketplaceFunctionTokens,this.typegen_228_InvokeMarketplaceFunction,this.typegen_232_GetMarketplaceListing,this.typegen_233_TestMarketplaceIntegration,this.typegen_234_TestMarketplaceIntegrationResponse,this.typegen_235_GetMarketplaceListingResponse,this.typegen_230_AdminPortalStructureDto,this.typegen_231_AdminPortalModuleDto,this.typegen_236_UserMessageEntryWireDto,this.typegen_237_AssistantTextEntryWireDto,this.typegen_238_AssistantQuestionEntryWireDto,this.typegen_239_UserAnswerEntryWireDto,this.typegen_240_PlanEntryWireDto,this.typegen_241_UserDecisionEntryWireDto,this.typegen_242_RunStepEntryWireDto,this.typegen_243_ActionPendingEntryWireDto,this.typegen_244_NoticeEntryWireDto,this.typegen_245_ConversationSnapshotEntryWireDto,this.typegen_269_FunctionRefDto,this.typegen_270_CodeFunctionEventDto,this.typegen_271_CodeFunctionContextDto,this.typegen_272_CodeFunctionCallerDto,this.typegen_273_CodeFunctionRunAsDto,this.typegen_274_CodeFunctionDataDto,this.typegen_275_DatabaseRecordChangeDto,this.typegen_276_UserChangeDto,this.typegen_277_FileChangeDto,this.typegen_278_PaymentFactDto,this.typegen_279_AiUsageEventDto,this.typegen_280_ScheduledTaskInfoDto,this.typegen_281_FakeCodeIntegrationDto,this.typegen_282_FakeCodeIntegrationRequest,this.typegen_283_CodeFunctionSchedulerTaskRequest,this.typegen_284_MarketplaceFunctionSchedulerTaskRequest,this.typegen_309_WorkflowSchedulerTaskRequest,this.typegen_285_AwsCloudWatchLoggingIntegrationRequest,this.typegen_286_AwsCloudWatchLoggingIntegrationDto,this.typegen_324_AzureMonitorLogsLoggingIntegrationRequest,this.typegen_325_AzureMonitorLogsLoggingIntegrationDto,this.typegen_310_GetQuickConnectProviders,this.typegen_311_StartPaymentsIntegrationConnect,this.typegen_312_GetIntegrationConnectTargets,this.typegen_313_CompletePaymentsIntegrationConnect,this.typegen_314_QuickConnectProviderDto,this.typegen_315_QuickConnectTargetDto,this.typegen_316_DisconnectPaymentsIntegrationConnect,this.typegen_317_PaymentsIntegrationConnectionDto});
+    InternalsTypeGen({this.typegen_0_SmtpEmailIntegrationRequest,this.typegen_1_AwsSesEmailIntegrationRequest,this.typegen_2_SendGridEmailIntegrationRequest,this.typegen_3_MailGunEmailIntegrationRequest,this.typegen_3a_AzureCommunicationEmailIntegrationRequest,this.typegen_297_FakeEmailIntegrationRequest,this.typegen_4_EmailToAllUsersDeliverySettingsRequest,this.typegen_5_EmailToAccountUsersDeliverySettingsRequest,this.typegen_6_EmailToCollectionRecordsDeliverySettingsRequest,this.typegen_7_EmailToEmailsDeliverySettingsRequest,this.typegen_8_EmailToUsersDeliverySettingsRequest,this.typegen_9_MembershipTriggerRequest,this.typegen_10_SchemaTriggerRequest,this.typegen_11_FilesTriggerRequest,this.typegen_12_PaymentTriggerRequest,this.typegen_15_MongoDbConnectionStringDatabaseIntegrationRequest,this.typegen_16_MongoDbAtlasFlexManagedDatabaseIntegrationRequest,this.typegen_16_GoogleDriveFilesIntegrationRequest,this.typegen_17_FtpFilesIntegrationRequest,this.typegen_18_DropBoxFilesIntegrationRequest,this.typegen_19_AppleICloudFilesIntegrationRequest,this.typegen_20_AwsS3FilesIntegrationRequest,this.typegen_21_GoogleCloudFilesIntegrationRequest,this.typegen_22_AzureBlobFilesIntegrationRequest,this.typegen_23_LocalFilesIntegrationRequest,this.typegen_24_AmqpLoggingIntegrationRequest,this.typegen_25_AwsKinesisLoggingIntegrationRequest,this.typegen_26_AwsS3LoggingIntegrationRequest,this.typegen_28_NewRelicLoggingIntegrationRequest,this.typegen_30_MongoDbLoggingIntegrationRequest,this.typegen_31_KafkaLoggingIntegrationRequest,this.typegen_32_PrometheusLoggingIntegrationRequest,this.typegen_33_DataDogLoggingIntegrationRequest,this.typegen_34_InternalKafkaLoggingIntegrationRequest,this.typegen_35_ElasticSearchLoggingIntegrationRequest,this.typegen_37_SplunkLoggingIntegrationRequest,this.typegen_38_AzureOtelLoggingIntegrationRequest,this.typegen_39_KibanaLoggingIntegrationRequest,this.typegen_40_LocalFileLoggingIntegrationRequest,this.typegen_41_OktaMembershipIntegrationRequest,this.typegen_42_XMembershipIntegrationRequest,this.typegen_43_GoogleMembershipIntegrationRequest,this.typegen_44_MicrosoftMembershipIntegrationRequest,this.typegen_45_GitHubMembershipIntegrationRequest,this.typegen_46_MetaMembershipIntegrationRequest,this.typegen_47_AppleMembershipIntegrationRequest,this.typegen_48_LemonSqueezyPaymentIntegrationRequest,this.typegen_49_AdyenPaymentIntegrationRequest,this.typegen_50_MolliePaymentIntegrationRequest,this.typegen_51_PaddlePaymentIntegrationRequest,this.typegen_52_PayPalPaymentIntegrationRequest,this.typegen_53_StripePaymentIntegrationRequest,this.typegen_54_AppleInAppPaymentIntegrationRequest,this.typegen_55_GoogleInAppPaymentIntegrationRequest,this.typegen_285_MontonioPaymentIntegrationRequest,this.typegen_295_NeopayPaymentIntegrationRequest,this.typegen_287_ShopifyPaymentIntegrationRequest,this.typegen_288_WooCommercePaymentIntegrationRequest,this.typegen_289_MagentoPaymentIntegrationRequest,this.typegen_290_BraintreePaymentIntegrationRequest,this.typegen_291_AuthorizeNetPaymentIntegrationRequest,this.typegen_292_CheckOutComPaymentIntegrationRequest,this.typegen_293_WorldpayPaymentIntegrationRequest,this.typegen_56_EdgeWebPushIntegrationRequest,this.typegen_57_ChromePluginPushIntegrationRequest,this.typegen_58_SafariPushIntegrationRequest,this.typegen_59_ChromeWebPushIntegrationRequest,this.typegen_60_FirefoxWebPushIntegrationRequest,this.typegen_61_AndroidFirebasePushIntegrationRequest,this.typegen_62_AppleApnsPushIntegrationRequest,this.typegen_298_FakePushIntegrationRequest,this.typegen_299_BirdSmsIntegrationRequest,this.typegen_300_PlivoSmsIntegrationRequest,this.typegen_301_SinchSmsIntegrationRequest,this.typegen_302_TelesignSmsIntegrationRequest,this.typegen_303_TelnyxSmsIntegrationRequest,this.typegen_304_TwilioSmsIntegrationRequest,this.typegen_305_VonageSmsIntegrationRequest,this.typegen_306_FakeSmsIntegrationRequest,this.typegen_65_AwsLambdaCodeIntegrationRequest,this.typegen_66_AzureFunctionsCodeIntegrationRequest,this.typegen_67_GoogleCloudFunctionsCodeIntegrationRequest,this.typegen_68_OllamaLlmIntegrationRequest,this.typegen_69_OpenRouterLlmIntegrationRequest,this.typegen_70_MistralLlmIntegrationRequest,this.typegen_71_GrokLlmIntegrationRequest,this.typegen_72_GroqLlmIntegrationRequest,this.typegen_73_GoogleLlmIntegrationRequest,this.typegen_74_AnthropicLlmIntegrationRequest,this.typegen_75_OpenAiLlmIntegrationRequest,this.typegen_76_PlaywrightMcpIntegrationRequest,this.typegen_77_MongoDbMcpIntegrationRequest,this.typegen_78_GitHubMcpIntegrationRequest,this.typegen_79_StripeMcpIntegrationRequest,this.typegen_80_BraveSearchMcpIntegrationRequest,this.typegen_81_ObsidianMcpIntegrationRequest,this.typegen_82_EmailTemplateDto,this.typegen_83_PushTemplateDto,this.typegen_84_SmsTemplateDto,this.typegen_85_SystemEmailTemplateDto,this.typegen_86_TriggerActionEmailDto,this.typegen_87_TriggerActionPushDto,this.typegen_88_TriggerActionCodeDto,this.typegen_89_TriggerActionWebhookDto,this.typegen_236_TriggerActionSmsDto,this.typegen_237_TriggerActionSseDto,this.typegen_238_TriggerActionMarketplaceDto,this.typegen_308_TriggerActionWorkflowDto,this.typegen_239_SseDeliverySettingsDto,this.typegen_240_GetTriggers,this.typegen_241_GetTriggersResponse,this.typegen_90_EmailToAllUsersDeliverySettingsDto,this.typegen_91_EmailToAccountUsersDeliverySettingsDto,this.typegen_92_EmailToUsersDeliverySettingsDto,this.typegen_93_EmailToEmailAddressesDeliverySettingsDto,this.typegen_94_EmailToCollectionRecordsDeliverySettingsDto,this.typegen_95_PushToAllUsersDeliverySettingsDto,this.typegen_96_PushToUsersDeliverySettingsDto,this.typegen_229_PushToAccountUsersDeliverySettingsDto,this.typegen_97_PushToCollectionRecordsDeliverySettingsDto,this.typegen_98_PushToDevicesDeliverySettingsDto,this.typegen_99_SmsToAllUsersDeliverySettingsDto,this.typegen_100_SmsToUsersDeliverySettingsDto,this.typegen_249_SmsToAccountUsersDeliverySettingsDto,this.typegen_101_SmsToCollectionRecordsDeliverySettingsDto,this.typegen_102_SmsToPhoneNumbersDeliverySettingsDto,this.typegen_318_EmailToTriggerSubjectDeliverySettingsDto,this.typegen_319_PushToTriggerSubjectDeliverySettingsDto,this.typegen_320_SmsToTriggerSubjectDeliverySettingsDto,this.typegen_103_OpenAiLlmIntegrationDto,this.typegen_104_AnthropicLlmIntegrationDto,this.typegen_105_OllamaLlmIntegrationDto,this.typegen_106_GroqLlmIntegrationDto,this.typegen_107_GoogleLlmIntegrationDto,this.typegen_108_MistralLlmIntegrationDto,this.typegen_109_OpenRouterLlmIntegrationDto,this.typegen_110_GrokLlmIntegrationDto,this.typegen_111_DockerMcpIntegrationDto,this.typegen_112_GoogleCalendarMcpIntegrationDto,this.typegen_113_ObsidianMcpIntegrationDto,this.typegen_114_AwsLambdaKeylessCodeIntegrationDto,this.typegen_321_AwsLambdaCrossAccountRoleCodeIntegrationDto,this.typegen_115_AwsLambdaIamCodeIntegrationDto,this.typegen_116_AzureFunctionsCodeIntegrationDto,this.typegen_118_GoogleCloudFunctionsCodeIntegrationDto,this.typegen_327_ComposioCodeIntegrationDto,this.typegen_120_AdyenPaymentIntegrationDto,this.typegen_121_AppleInAppPaymentIntegrationDto,this.typegen_122_GoogleInAppPaymentIntegrationDto,this.typegen_123_LemonSqueezyPaymentIntegrationDto,this.typegen_124_MolliePaymentIntegrationDto,this.typegen_125_PaddlePaymentIntegrationDto,this.typegen_126_PayPalPaymentIntegrationDto,this.typegen_127_StripePaymentIntegrationDto,this.typegen_184_ShopifyPaymentIntegrationDto,this.typegen_185_WooCommercePaymentIntegrationDto,this.typegen_186_MagentoPaymentIntegrationDto,this.typegen_187_BraintreePaymentIntegrationDto,this.typegen_188_AuthorizeNetPaymentIntegrationDto,this.typegen_189_CheckOutComPaymentIntegrationDto,this.typegen_190_WorldpayPaymentIntegrationDto,this.typegen_286_MontonioPaymentIntegrationDto,this.typegen_296_NeopayPaymentIntegrationDto,this.typegen_294_PaymentOrderEventDto,this.typegen_128_AppleSignInMembershipIntegrationDto,this.typegen_129_GitHubMembershipIntegrationDto,this.typegen_130_GoogleMembershipIntegrationDto,this.typegen_131_MetaMembershipIntegrationDto,this.typegen_132_MicrosoftMembershipIntegrationDto,this.typegen_133_OktaMembershipIntegrationDto,this.typegen_134_XMembershipIntegrationDto,this.typegen_135_AmqpLoggingIntegrationDto,this.typegen_136_AwsKinesisLoggingIntegrationDto,this.typegen_137_AwsS3CrossAccountRoleLoggingIntegrationDto,this.typegen_138_AwsS3IamLoggingIntegrationDto,this.typegen_139_AzureOtelLoggingIntegrationDto,this.typegen_140_DataDogLoggingIntegrationDto,this.typegen_141_ElasticSearchLoggingIntegrationDto,this.typegen_142_InternalKafkaLoggingIntegrationDto,this.typegen_143_KafkaLoggingIntegrationDto,this.typegen_144_KibanaLoggingIntegrationDto,this.typegen_145_LocalFileLoggingIntegrationDto,this.typegen_147_MongoDbLoggingIntegrationDto,this.typegen_148_NewRelicLoggingIntegrationDto,this.typegen_149_PrometheusLoggingIntegrationDto,this.typegen_150_SplunkLoggingIntegrationDto,this.typegen_153_AppleICloudFilesIntegrationDto,this.typegen_154_AwsS3KeylessFilesIntegrationDto,this.typegen_322_AwsS3CrossAccountRoleFilesIntegrationDto,this.typegen_155_AwsS3IamFilesIntegrationDto,this.typegen_156_AzureBlobFilesIntegrationDto,this.typegen_157_DropBoxFilesIntegrationDto,this.typegen_158_FtpFilesIntegrationDto,this.typegen_159_GoogleCloudFilesIntegrationDto,this.typegen_160_GoogleDriveFilesIntegrationDto,this.typegen_161_LocalFilesIntegrationDto,this.typegen_164_MongoDbConnectionStringIntegrationDto,this.typegen_165_MongoDbAtlasFlexManagedIntegrationDto,this.typegen_165_BirdSmsIntegrationDto,this.typegen_166_PlivoSmsIntegrationDto,this.typegen_167_SinchSmsIntegrationDto,this.typegen_168_TelesignSmsIntegrationDto,this.typegen_169_TelnyxSmsIntegrationDto,this.typegen_170_TwilioSmsIntegrationDto,this.typegen_171_VonageSmsIntegrationDto,this.typegen_246_FakeSmsIntegrationDto,this.typegen_172_AndroidFirebasePushIntegrationDto,this.typegen_173_AppleApnsPushIntegrationDto,this.typegen_174_ChromePluginPushIntegrationDto,this.typegen_175_ChromeWebPushIntegrationDto,this.typegen_176_EdgeWebPushIntegrationDto,this.typegen_177_FirefoxWebPushIntegrationDto,this.typegen_178_SafariPushIntegrationDto,this.typegen_247_FakePushIntegrationDto,this.typegen_179_AwsKeylessEmailIntegrationDto,this.typegen_323_AwsCrossAccountRoleEmailIntegrationDto,this.typegen_180_AwsIamEmailIntegrationDto,this.typegen_181_MailGunEmailIntegrationDto,this.typegen_182_SendGridEmailIntegrationDto,this.typegen_183_SmtpEmailIntegrationDto,this.typegen_307_AzureCommunicationEmailIntegrationDto,this.typegen_248_FakeEmailIntegrationDto,this.typegen_192_WebhookIntegrationDto,this.typegen_193_WebhookDestinationDto,this.typegen_194_SchedulerTaskDto,this.typegen_249_EmailCampaignSchedulerTaskRequest,this.typegen_250_SmsCampaignSchedulerTaskRequest,this.typegen_251_PushCampaignSchedulerTaskRequest,this.typegen_195_MongoDbAggregateDto,this.typegen_196_MarketplaceIntegrationDto,this.typegen_197_MarketplaceFunctionDto,this.typegen_198_MarketplaceListingDto,this.typegen_199_MarketplaceFunctionDefinitionDto,this.typegen_200_MarketplaceFunctionParameterDto,this.typegen_201_EnableCode,this.typegen_202_DisableCode,this.typegen_203_GetCodeIntegrations,this.typegen_204_GetCodeIntegration,this.typegen_205_SaveCodeIntegration,this.typegen_206_TestCodeIntegration,this.typegen_207_ConfirmCodeIntegrationHumanDeliveryRequest,this.typegen_209_DeleteCodeIntegrationRequest,this.typegen_210_EnableCodeIntegrationRequest,this.typegen_211_DisableCodeIntegrationRequest,this.typegen_212_GetMarketplaceListings,this.typegen_213_GetMarketplaceListingFunctionTokens,this.typegen_214_GetMarketplaceIntegrations,this.typegen_215_GetMarketplaceIntegration,this.typegen_216_SaveMarketplaceIntegration,this.typegen_217_DeleteMarketplaceIntegration,this.typegen_218_EnableMarketplaceIntegration,this.typegen_219_DisableMarketplaceIntegration,this.typegen_221_GetMarketplaceFunctions,this.typegen_222_GetMarketplaceFunction,this.typegen_223_SaveMarketplaceFunction,this.typegen_224_DeleteMarketplaceFunction,this.typegen_225_EnableMarketplaceFunction,this.typegen_226_DisableMarketplaceFunction,this.typegen_227_GetMarketplaceFunctionTokens,this.typegen_228_InvokeMarketplaceFunction,this.typegen_232_GetMarketplaceListing,this.typegen_233_TestMarketplaceIntegration,this.typegen_234_TestMarketplaceIntegrationResponse,this.typegen_235_GetMarketplaceListingResponse,this.typegen_230_AdminPortalStructureDto,this.typegen_231_AdminPortalModuleDto,this.typegen_236_UserMessageEntryWireDto,this.typegen_237_AssistantTextEntryWireDto,this.typegen_238_AssistantQuestionEntryWireDto,this.typegen_239_UserAnswerEntryWireDto,this.typegen_240_PlanEntryWireDto,this.typegen_241_UserDecisionEntryWireDto,this.typegen_242_RunStepEntryWireDto,this.typegen_243_ActionPendingEntryWireDto,this.typegen_244_NoticeEntryWireDto,this.typegen_245_ConversationSnapshotEntryWireDto,this.typegen_269_FunctionRefDto,this.typegen_270_CodeFunctionEventDto,this.typegen_271_CodeFunctionContextDto,this.typegen_272_CodeFunctionCallerDto,this.typegen_273_CodeFunctionRunAsDto,this.typegen_274_CodeFunctionDataDto,this.typegen_275_DatabaseRecordChangeDto,this.typegen_276_UserChangeDto,this.typegen_277_FileChangeDto,this.typegen_278_PaymentFactDto,this.typegen_279_AiUsageEventDto,this.typegen_280_ScheduledTaskInfoDto,this.typegen_281_FakeCodeIntegrationDto,this.typegen_282_FakeCodeIntegrationRequest,this.typegen_328_ComposioCodeIntegrationRequest,this.typegen_283_CodeFunctionSchedulerTaskRequest,this.typegen_284_MarketplaceFunctionSchedulerTaskRequest,this.typegen_309_WorkflowSchedulerTaskRequest,this.typegen_326_WebhookSchedulerTaskRequest,this.typegen_285_AwsCloudWatchLoggingIntegrationRequest,this.typegen_286_AwsCloudWatchLoggingIntegrationDto,this.typegen_324_AzureMonitorLogsLoggingIntegrationRequest,this.typegen_325_AzureMonitorLogsLoggingIntegrationDto,this.typegen_310_GetQuickConnectProviders,this.typegen_311_StartPaymentsIntegrationConnect,this.typegen_312_GetIntegrationConnectTargets,this.typegen_313_CompletePaymentsIntegrationConnect,this.typegen_314_QuickConnectProviderDto,this.typegen_315_QuickConnectTargetDto,this.typegen_316_DisconnectPaymentsIntegrationConnect,this.typegen_317_PaymentsIntegrationConnectionDto});
     InternalsTypeGen.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -40450,6 +41262,7 @@ class InternalsTypeGen implements IConvertible, IGet
         typegen_115_AwsLambdaIamCodeIntegrationDto = JsonConverters.fromJson(json['typegen_115_AwsLambdaIamCodeIntegrationDto'],'AwsLambdaIamCodeIntegrationDto',context!);
         typegen_116_AzureFunctionsCodeIntegrationDto = JsonConverters.fromJson(json['typegen_116_AzureFunctionsCodeIntegrationDto'],'AzureFunctionsCodeIntegrationDto',context!);
         typegen_118_GoogleCloudFunctionsCodeIntegrationDto = JsonConverters.fromJson(json['typegen_118_GoogleCloudFunctionsCodeIntegrationDto'],'GoogleCloudFunctionsCodeIntegrationDto',context!);
+        typegen_327_ComposioCodeIntegrationDto = JsonConverters.fromJson(json['typegen_327_ComposioCodeIntegrationDto'],'ComposioCodeIntegrationDto',context!);
         typegen_120_AdyenPaymentIntegrationDto = JsonConverters.fromJson(json['typegen_120_AdyenPaymentIntegrationDto'],'AdyenPaymentIntegrationDto',context!);
         typegen_121_AppleInAppPaymentIntegrationDto = JsonConverters.fromJson(json['typegen_121_AppleInAppPaymentIntegrationDto'],'AppleInAppPaymentIntegrationDto',context!);
         typegen_122_GoogleInAppPaymentIntegrationDto = JsonConverters.fromJson(json['typegen_122_GoogleInAppPaymentIntegrationDto'],'GoogleInAppPaymentIntegrationDto',context!);
@@ -40594,9 +41407,11 @@ class InternalsTypeGen implements IConvertible, IGet
         typegen_280_ScheduledTaskInfoDto = JsonConverters.fromJson(json['typegen_280_ScheduledTaskInfoDto'],'ScheduledTaskInfoDto',context!);
         typegen_281_FakeCodeIntegrationDto = JsonConverters.fromJson(json['typegen_281_FakeCodeIntegrationDto'],'FakeCodeIntegrationDto',context!);
         typegen_282_FakeCodeIntegrationRequest = JsonConverters.fromJson(json['typegen_282_FakeCodeIntegrationRequest'],'FakeCodeIntegrationRequest',context!);
+        typegen_328_ComposioCodeIntegrationRequest = JsonConverters.fromJson(json['typegen_328_ComposioCodeIntegrationRequest'],'ComposioCodeIntegrationRequest',context!);
         typegen_283_CodeFunctionSchedulerTaskRequest = JsonConverters.fromJson(json['typegen_283_CodeFunctionSchedulerTaskRequest'],'CodeFunctionSchedulerTaskRequest',context!);
         typegen_284_MarketplaceFunctionSchedulerTaskRequest = JsonConverters.fromJson(json['typegen_284_MarketplaceFunctionSchedulerTaskRequest'],'MarketplaceFunctionSchedulerTaskRequest',context!);
         typegen_309_WorkflowSchedulerTaskRequest = JsonConverters.fromJson(json['typegen_309_WorkflowSchedulerTaskRequest'],'WorkflowSchedulerTaskRequest',context!);
+        typegen_326_WebhookSchedulerTaskRequest = JsonConverters.fromJson(json['typegen_326_WebhookSchedulerTaskRequest'],'WebhookSchedulerTaskRequest',context!);
         typegen_285_AwsCloudWatchLoggingIntegrationRequest = JsonConverters.fromJson(json['typegen_285_AwsCloudWatchLoggingIntegrationRequest'],'AwsCloudWatchLoggingIntegrationRequest',context!);
         typegen_286_AwsCloudWatchLoggingIntegrationDto = JsonConverters.fromJson(json['typegen_286_AwsCloudWatchLoggingIntegrationDto'],'AwsCloudWatchLoggingIntegrationDto',context!);
         typegen_324_AzureMonitorLogsLoggingIntegrationRequest = JsonConverters.fromJson(json['typegen_324_AzureMonitorLogsLoggingIntegrationRequest'],'AzureMonitorLogsLoggingIntegrationRequest',context!);
@@ -40758,6 +41573,7 @@ class InternalsTypeGen implements IConvertible, IGet
         'typegen_115_AwsLambdaIamCodeIntegrationDto': JsonConverters.toJson(typegen_115_AwsLambdaIamCodeIntegrationDto,'AwsLambdaIamCodeIntegrationDto',context!),
         'typegen_116_AzureFunctionsCodeIntegrationDto': JsonConverters.toJson(typegen_116_AzureFunctionsCodeIntegrationDto,'AzureFunctionsCodeIntegrationDto',context!),
         'typegen_118_GoogleCloudFunctionsCodeIntegrationDto': JsonConverters.toJson(typegen_118_GoogleCloudFunctionsCodeIntegrationDto,'GoogleCloudFunctionsCodeIntegrationDto',context!),
+        'typegen_327_ComposioCodeIntegrationDto': JsonConverters.toJson(typegen_327_ComposioCodeIntegrationDto,'ComposioCodeIntegrationDto',context!),
         'typegen_120_AdyenPaymentIntegrationDto': JsonConverters.toJson(typegen_120_AdyenPaymentIntegrationDto,'AdyenPaymentIntegrationDto',context!),
         'typegen_121_AppleInAppPaymentIntegrationDto': JsonConverters.toJson(typegen_121_AppleInAppPaymentIntegrationDto,'AppleInAppPaymentIntegrationDto',context!),
         'typegen_122_GoogleInAppPaymentIntegrationDto': JsonConverters.toJson(typegen_122_GoogleInAppPaymentIntegrationDto,'GoogleInAppPaymentIntegrationDto',context!),
@@ -40902,9 +41718,11 @@ class InternalsTypeGen implements IConvertible, IGet
         'typegen_280_ScheduledTaskInfoDto': JsonConverters.toJson(typegen_280_ScheduledTaskInfoDto,'ScheduledTaskInfoDto',context!),
         'typegen_281_FakeCodeIntegrationDto': JsonConverters.toJson(typegen_281_FakeCodeIntegrationDto,'FakeCodeIntegrationDto',context!),
         'typegen_282_FakeCodeIntegrationRequest': JsonConverters.toJson(typegen_282_FakeCodeIntegrationRequest,'FakeCodeIntegrationRequest',context!),
+        'typegen_328_ComposioCodeIntegrationRequest': JsonConverters.toJson(typegen_328_ComposioCodeIntegrationRequest,'ComposioCodeIntegrationRequest',context!),
         'typegen_283_CodeFunctionSchedulerTaskRequest': JsonConverters.toJson(typegen_283_CodeFunctionSchedulerTaskRequest,'CodeFunctionSchedulerTaskRequest',context!),
         'typegen_284_MarketplaceFunctionSchedulerTaskRequest': JsonConverters.toJson(typegen_284_MarketplaceFunctionSchedulerTaskRequest,'MarketplaceFunctionSchedulerTaskRequest',context!),
         'typegen_309_WorkflowSchedulerTaskRequest': JsonConverters.toJson(typegen_309_WorkflowSchedulerTaskRequest,'WorkflowSchedulerTaskRequest',context!),
+        'typegen_326_WebhookSchedulerTaskRequest': JsonConverters.toJson(typegen_326_WebhookSchedulerTaskRequest,'WebhookSchedulerTaskRequest',context!),
         'typegen_285_AwsCloudWatchLoggingIntegrationRequest': JsonConverters.toJson(typegen_285_AwsCloudWatchLoggingIntegrationRequest,'AwsCloudWatchLoggingIntegrationRequest',context!),
         'typegen_286_AwsCloudWatchLoggingIntegrationDto': JsonConverters.toJson(typegen_286_AwsCloudWatchLoggingIntegrationDto,'AwsCloudWatchLoggingIntegrationDto',context!),
         'typegen_324_AzureMonitorLogsLoggingIntegrationRequest': JsonConverters.toJson(typegen_324_AzureMonitorLogsLoggingIntegrationRequest,'AzureMonitorLogsLoggingIntegrationRequest',context!),
@@ -42842,8 +43660,61 @@ class GetProjectTokens extends CodeMashRequestBase implements IReturn<GetProject
     String? targetUserId;
     String? membershipTriggerOldUserId;
     String? membershipTriggerNewUserId;
+    /**
+    * The simulated trigger's type: Schema (a database collection), Membership, Files or Payments.
+    */
+    // @ApiMember(Description="The simulated trigger's type: Schema (a database collection), Membership, Files or Payments.")
+    TriggerType? triggerType;
 
-    GetProjectTokens({this.initiatorId,this.recipientId,this.targetUserId,this.membershipTriggerOldUserId,this.membershipTriggerNewUserId});
+    /**
+    * The simulated trigger's action, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnOrderPaid.
+    */
+    // @ApiMember(Description="The simulated trigger's action, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnOrderPaid.")
+    String? triggerWhen;
+
+    /**
+    * Schema trigger test data: the collection (schema name).
+    */
+    // @ApiMember(Description="Schema trigger test data: the collection (schema name).")
+    String? triggerCollection;
+
+    /**
+    * Schema trigger test data: the record the event is about.
+    */
+    // @ApiMember(Description="Schema trigger test data: the record the event is about.")
+    String? triggerRecordId;
+
+    /**
+    * Schema trigger test data, update only: a record to use as the one before the change.
+    */
+    // @ApiMember(Description="Schema trigger test data, update only: a record to use as the one before the change.")
+    String? triggerRecordBeforeId;
+
+    /**
+    * Schema trigger test data, bulk actions: the records' ids.
+    */
+    // @ApiMember(Description="Schema trigger test data, bulk actions: the records' ids.")
+    List<String>? triggerRecordIds;
+
+    /**
+    * Files trigger test data: the files integration (empty = the default one).
+    */
+    // @ApiMember(Description="Files trigger test data: the files integration (empty = the default one).")
+    String? triggerFilesIntegrationId;
+
+    /**
+    * Files trigger test data: the file's path.
+    */
+    // @ApiMember(Description="Files trigger test data: the file's path.")
+    String? triggerFilePath;
+
+    /**
+    * Payments trigger test data: the id of a received payment webhook.
+    */
+    // @ApiMember(Description="Payments trigger test data: the id of a received payment webhook.")
+    String? triggerPaymentsWebhookRunId;
+
+    GetProjectTokens({this.initiatorId,this.recipientId,this.targetUserId,this.membershipTriggerOldUserId,this.membershipTriggerNewUserId,this.triggerType,this.triggerWhen,this.triggerCollection,this.triggerRecordId,this.triggerRecordBeforeId,this.triggerRecordIds,this.triggerFilesIntegrationId,this.triggerFilePath,this.triggerPaymentsWebhookRunId});
     GetProjectTokens.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -42853,6 +43724,15 @@ class GetProjectTokens extends CodeMashRequestBase implements IReturn<GetProject
         targetUserId = json['targetUserId'];
         membershipTriggerOldUserId = json['membershipTriggerOldUserId'];
         membershipTriggerNewUserId = json['membershipTriggerNewUserId'];
+        triggerType = JsonConverters.fromJson(json['triggerType'],'TriggerType',context!);
+        triggerWhen = json['triggerWhen'];
+        triggerCollection = json['triggerCollection'];
+        triggerRecordId = json['triggerRecordId'];
+        triggerRecordBeforeId = json['triggerRecordBeforeId'];
+        triggerRecordIds = JsonConverters.fromJson(json['triggerRecordIds'],'List<String>',context!);
+        triggerFilesIntegrationId = json['triggerFilesIntegrationId'];
+        triggerFilePath = json['triggerFilePath'];
+        triggerPaymentsWebhookRunId = json['triggerPaymentsWebhookRunId'];
         return this;
     }
 
@@ -42861,7 +43741,16 @@ class GetProjectTokens extends CodeMashRequestBase implements IReturn<GetProject
         'recipientId': recipientId,
         'targetUserId': targetUserId,
         'membershipTriggerOldUserId': membershipTriggerOldUserId,
-        'membershipTriggerNewUserId': membershipTriggerNewUserId
+        'membershipTriggerNewUserId': membershipTriggerNewUserId,
+        'triggerType': JsonConverters.toJson(triggerType,'TriggerType',context!),
+        'triggerWhen': triggerWhen,
+        'triggerCollection': triggerCollection,
+        'triggerRecordId': triggerRecordId,
+        'triggerRecordBeforeId': triggerRecordBeforeId,
+        'triggerRecordIds': JsonConverters.toJson(triggerRecordIds,'List<String>',context!),
+        'triggerFilesIntegrationId': triggerFilesIntegrationId,
+        'triggerFilePath': triggerFilePath,
+        'triggerPaymentsWebhookRunId': triggerPaymentsWebhookRunId
     });
 
     createResponse() => GetProjectTokensResponse();
@@ -45670,7 +46559,11 @@ class IssueServiceUserApiKeyRequest extends CodeMashRequestBase implements IRetu
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     // @DataMember
@@ -47383,10 +48276,10 @@ class GetDatabaseTaxonomyTreeRequest extends CodeMashRequestBase implements IRet
     bool? includeTerms;
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetDatabaseTaxonomyTreeRequest({this.allLanguages,this.includeTerms,this.databaseIntegrationId});
@@ -47523,10 +48416,10 @@ class DeleteDatabaseTaxonomyTermRequest extends CodeMashRequestBase implements I
     String id = "";
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteDatabaseTaxonomyTermRequest({this.taxonomyId="",this.id="",this.databaseIntegrationId});
@@ -47568,10 +48461,10 @@ class DeleteManyDatabaseTaxonomyTermsRequest extends CodeMashRequestBase impleme
     String taxonomyId = "";
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -47634,10 +48527,10 @@ class GetDatabaseTaxonomyTermRequest extends CodeMashRequestBase implements IRet
     String id = "";
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetDatabaseTaxonomyTermRequest({this.allLanguages,this.taxonomyId="",this.id="",this.databaseIntegrationId});
@@ -47688,10 +48581,10 @@ class GetDatabaseMergedTermTreeRequest extends CodeMashRequestBase implements IR
     String taxonomyName = "";
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetDatabaseMergedTermTreeRequest({this.allLanguages,this.taxonomyName="",this.databaseIntegrationId});
@@ -47754,10 +48647,10 @@ class GetDatabaseTaxonomyTermTreeRequest extends CodeMashRequestBase implements 
     int? depth;
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetDatabaseTaxonomyTermTreeRequest({this.allLanguages,this.taxonomyName="",this.rootTermId,this.depth,this.databaseIntegrationId});
@@ -47803,10 +48696,10 @@ class SaveDatabaseTaxonomyTermRequest extends CodeMashRequestBase implements IRe
     String taxonomyId = "";
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -47862,10 +48755,10 @@ class UpdateDatabaseTaxonomyTermRequest extends CodeMashRequestBase implements I
     String id = "";
 
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -48669,7 +49562,12 @@ class AggregateRecords extends CodeMashRequestBase implements IReturn<AggregateR
     // @ApiMember(Description="The collection (schema) name to run the aggregation against.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The aggregation pipeline as a MongoDB extended-JSON array of stages.
     */
@@ -48718,7 +49616,12 @@ class ChangeRecordResponsibility extends CodeMashRequestBase implements IReturn<
     // @ApiMember(Description="The id of the record whose responsibility changes.", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The new responsible user (owner) id.
     */
@@ -48763,7 +49666,12 @@ class CountRecords extends CodeMashRequestBase implements IReturn<CountRecordsRe
     // @ApiMember(Description="The collection (schema) name to count records in.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * Optional MongoDB extended-JSON filter. Empty means count all records.
     */
@@ -48810,7 +49718,12 @@ class DeleteManyRecords extends CodeMashRequestBase implements IReturn<EmptyResp
     // @ApiMember(Description="The collection (schema) name the records live in.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The match filter as a MongoDB extended-JSON document. Required. An empty object ({}) matches every record and is refused unless AllRecords is true.
     */
@@ -48867,6 +49780,10 @@ class DeleteRecord extends CodeMashRequestBase implements IReturn<EmptyResponse>
     // @ApiMember(Description="The id of the record to delete.", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteRecord({this.collectionName="",this.id="",this.databaseIntegrationId});
@@ -48905,7 +49822,12 @@ class DistinctRecordValues extends CodeMashRequestBase implements IReturn<Distin
     // @ApiMember(Description="The collection (schema) name to read from.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The document field (dotted path allowed) to get distinct values for, e.g. 'status'.
     */
@@ -48966,7 +49888,12 @@ class ExecuteRecordsAggregate extends CodeMashRequestBase implements IReturn<Exe
     // @ApiMember(Description="The saved aggregate id (maggr_…) to execute.", IsRequired=true)
     String aggregateId = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * Optional key/value substitutions for {TokenKey} placeholders in the saved pipeline.
     */
@@ -49011,7 +49938,12 @@ class FindRecords extends CodeMashListPaginationRequestBase implements IReturn<F
     // @ApiMember(Description="The collection (schema) name to read from.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * Optional MongoDB extended-JSON filter. Empty means match all records.
     */
@@ -49092,7 +50024,12 @@ class FindOneRecord extends CodeMashRequestBase implements IReturn<FindOneRecord
     // @ApiMember(Description="The id of the record to fetch.", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * Set true to get every reference value as { id, display } (display = the target's displayField per the schema; null when the target is gone). Needs read permission on every source the schema links to (users, roles, taxonomy, collection, files) — otherwise the read is refused with CM-ERRORS-DATABASE-056 naming the source. Default false returns the stored ids.
     */
@@ -49143,7 +50080,11 @@ class GetCollectionIndexes extends CodeMashRequestBase implements IReturn<GetCol
     // @ApiMember(Description="The collection (schema) name to inspect.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetCollectionIndexes({this.collectionName="",this.databaseIntegrationId});
@@ -49180,7 +50121,12 @@ class InsertManyRecords extends CodeMashRequestBase implements IReturn<EmptyResp
     // @ApiMember(Description="The collection (schema) name to insert into.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.
     */
@@ -49223,7 +50169,12 @@ class InsertRecord extends CodeMashRequestBase implements IReturn<IdResponse>, I
     // @ApiMember(Description="The collection (schema) name to insert into.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.
     */
@@ -49272,7 +50223,12 @@ class ReplaceRecord extends CodeMashRequestBase implements IReturn<EmptyResponse
     // @ApiMember(Description="The id of the record to replace.", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The replacement document as MongoDB extended-JSON.
     */
@@ -49317,7 +50273,12 @@ class SeedCollectionRecords extends CodeMashRequestBase implements IReturn<SeedC
     // @ApiMember(Description="Seeding mode: 'dummy' (server-generated sample data, default) or 'realistic' (caller-supplied documents).")
     String? mode;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * JSON array of {collectionName, count?, documents?}. count applies to dummy mode (max 100 per collection); documents (extended-JSON objects, may contain $seedRef placeholders) apply to realistic mode.
     */
@@ -49360,7 +50321,12 @@ class UpdateManyRecords extends CodeMashRequestBase implements IReturn<EmptyResp
     // @ApiMember(Description="The collection (schema) name the records live in.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The match filter as a MongoDB extended-JSON document. An empty object ({}) matches every record and is refused unless AllRecords is true.
     */
@@ -49433,7 +50399,12 @@ class UpdateOneRecord extends CodeMashRequestBase implements IReturn<EmptyRespon
     // @ApiMember(Description="The id of the record to update.", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The partial update document (applied with $set), as MongoDB extended-JSON. Dotted paths reach nested data: {"address.city":"Vilnius"}, {"lines.2.qty":3}, {"lines.$[].qty":1}, or {"lines.$[line].qty":3} together with ArrayFilters.
     */
@@ -49982,10 +50953,10 @@ class SaveDatabaseAggregateRequest extends CodeMashRequestBase implements IRetur
 class TestDatabaseAggregateRequest extends CodeMashRequestBase implements IReturn<TestDatabaseAggregateResponse>, IConvertible, IPost
 {
     /**
-    * Optional database integration id. When omitted, the project's default database integration is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -50545,6 +51516,42 @@ class GetFileById extends CodeMashRequestBase implements IReturn<GetFileByIdResp
     TypeContext? context = _ctx;
 }
 
+// @Route("/{version}/files/item/by-id/copies", "GET")
+class GetFileCopies extends CodeMashRequestBase implements IReturn<GetFileCopiesResponse>, IConvertible, IGet
+{
+    /**
+    * The files integration id the file is in, from get_files_integrations.
+    */
+    // @ApiMember(Description="The files integration id the file is in, from get_files_integrations.", IsRequired=true)
+    String filesIntegrationId = "";
+
+    /**
+    * The file id — nbfl_… as the Files endpoints return it, or its bare UUID.
+    */
+    // @ApiMember(Description="The file id — nbfl_… as the Files endpoints return it, or its bare UUID.", IsRequired=true)
+    String id = "";
+
+    GetFileCopies({this.filesIntegrationId="",this.id=""});
+    GetFileCopies.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        filesIntegrationId = json['filesIntegrationId'] ?? "";
+        id = json['id'] ?? "";
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'filesIntegrationId': filesIntegrationId,
+        'id': id
+    });
+
+    createResponse() => GetFileCopiesResponse();
+    getResponseTypeName() => "GetFileCopiesResponse";
+    getTypeName() => "GetFileCopies";
+    TypeContext? context = _ctx;
+}
+
 // @Route("/{version}/files/item/use", "POST")
 class UseFileRequest extends CodeMashRequestBase implements IReturn<IdResponse>, IConvertible, IPost
 {
@@ -50904,7 +51911,13 @@ class GetMjml extends CodeMashRequestBase implements IReturn<GetHtmlFromMjmlResp
     // @ApiMember(Description="Membership trigger preview: the same person before the change (Old.User.* tokens), for update events.")
     String? triggerSubjectBeforeUserId;
 
-    GetMjml({this.code="",this.tokens,this.isForPreview,this.triggerSubjectUserId,this.triggerSubjectBeforeUserId});
+    /**
+    * A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. When set, it is used instead of TriggerSubjectUserId / TriggerSubjectBeforeUserId.
+    */
+    // @ApiMember(Description="A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. When set, it is used instead of TriggerSubjectUserId / TriggerSubjectBeforeUserId.")
+    TriggerPreviewEventDto? triggerEvent;
+
+    GetMjml({this.code="",this.tokens,this.isForPreview,this.triggerSubjectUserId,this.triggerSubjectBeforeUserId,this.triggerEvent});
     GetMjml.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -50914,6 +51927,7 @@ class GetMjml extends CodeMashRequestBase implements IReturn<GetHtmlFromMjmlResp
         isForPreview = json['isForPreview'];
         triggerSubjectUserId = json['triggerSubjectUserId'];
         triggerSubjectBeforeUserId = json['triggerSubjectBeforeUserId'];
+        triggerEvent = JsonConverters.fromJson(json['triggerEvent'],'TriggerPreviewEventDto',context!);
         return this;
     }
 
@@ -50922,7 +51936,8 @@ class GetMjml extends CodeMashRequestBase implements IReturn<GetHtmlFromMjmlResp
         'tokens': JsonConverters.toJson(tokens,'List<TokenMappingDto>',context!),
         'isForPreview': isForPreview,
         'triggerSubjectUserId': triggerSubjectUserId,
-        'triggerSubjectBeforeUserId': triggerSubjectBeforeUserId
+        'triggerSubjectBeforeUserId': triggerSubjectBeforeUserId,
+        'triggerEvent': JsonConverters.toJson(triggerEvent,'TriggerPreviewEventDto',context!)
     });
 
     createResponse() => GetHtmlFromMjmlResponse();
@@ -52235,7 +53250,13 @@ class RenderSms extends CodeMashRequestBase implements IReturn<RenderSmsTextResp
     // @ApiMember(Description="Set true when rendering for a preview (relaxes some validation).")
     bool? isForPreview;
 
-    RenderSms({this.code="",this.tokens,this.isForPreview});
+    /**
+    * A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.
+    */
+    // @ApiMember(Description="A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.")
+    TriggerPreviewEventDto? triggerEvent;
+
+    RenderSms({this.code="",this.tokens,this.isForPreview,this.triggerEvent});
     RenderSms.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -52243,13 +53264,15 @@ class RenderSms extends CodeMashRequestBase implements IReturn<RenderSmsTextResp
         code = json['code'] ?? "";
         tokens = JsonConverters.fromJson(json['tokens'],'List<TokenMappingDto>',context!);
         isForPreview = json['isForPreview'];
+        triggerEvent = JsonConverters.fromJson(json['triggerEvent'],'TriggerPreviewEventDto',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'code': code,
         'tokens': JsonConverters.toJson(tokens,'List<TokenMappingDto>',context!),
-        'isForPreview': isForPreview
+        'isForPreview': isForPreview,
+        'triggerEvent': JsonConverters.toJson(triggerEvent,'TriggerPreviewEventDto',context!)
     });
 
     createResponse() => RenderSmsTextResponse();
@@ -53580,25 +54603,54 @@ class SetMarketplaceIntegrationTokenMappingsRequest extends CodeMashRequestBase 
 }
 
 // @Route("/{version}/code/marketplace/integrations/{IntegrationViewId}/catalog", "GET")
+// @DataContract
 class GetMarketplaceFunctionCatalog extends CodeMashRequestBase implements IReturn<GetMarketplaceFunctionCatalogResponse>, IConvertible, IGet
 {
     /**
     * Integration view id, from get_marketplace_integrations.
     */
+    // @DataMember
     // @ApiMember(Description="Integration view id, from get_marketplace_integrations.", IsRequired=true)
     String integrationViewId = "";
 
-    GetMarketplaceFunctionCatalog({this.integrationViewId=""});
+    /**
+    * Functions per page, 1 to 500 (default 500).
+    */
+    // @DataMember
+    // @ApiMember(Description="Functions per page, 1 to 500 (default 500).")
+    int? pageSize;
+
+    /**
+    * The functionKey of the last function of the previous page; empty for the first page.
+    */
+    // @DataMember
+    // @ApiMember(Description="The functionKey of the last function of the previous page; empty for the first page.")
+    String? startingAfter;
+
+    /**
+    * Only functions whose functionKey or name starts with this text (any case), e.g. GMAIL_FETCH or fetch.
+    */
+    // @DataMember
+    // @ApiMember(Description="Only functions whose functionKey or name starts with this text (any case), e.g. GMAIL_FETCH or fetch.")
+    String? prefix;
+
+    GetMarketplaceFunctionCatalog({this.integrationViewId="",this.pageSize,this.startingAfter,this.prefix});
     GetMarketplaceFunctionCatalog.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         integrationViewId = json['integrationViewId'] ?? "";
+        pageSize = json['pageSize'];
+        startingAfter = json['startingAfter'];
+        prefix = json['prefix'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'integrationViewId': integrationViewId
+        'integrationViewId': integrationViewId,
+        'pageSize': pageSize,
+        'startingAfter': startingAfter,
+        'prefix': prefix
     });
 
     createResponse() => GetMarketplaceFunctionCatalogResponse();
@@ -53664,6 +54716,138 @@ class GetMarketplaceFunctionRuns extends CodeMashRequestBase implements IReturn<
     createResponse() => GetMarketplaceFunctionRunsResponse();
     getResponseTypeName() => "GetMarketplaceFunctionRunsResponse";
     getTypeName() => "GetMarketplaceFunctionRuns";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/code/marketplace/integrations/{IntegrationViewId}/functions/preview-document", "POST")
+// @DataContract
+class PreviewMarketplaceFunctionDocument extends CodeMashRequestBase implements IReturn<PreviewMarketplaceFunctionDocumentResponse>, IConvertible, IPost
+{
+    /**
+    * Integration view id of the function's connection.
+    */
+    // @DataMember
+    // @ApiMember(Description="Integration view id of the function's connection.", IsRequired=true)
+    String integrationViewId = "";
+
+    /**
+    * The function as the editor holds it: functionKey pdf.fromHtml, its arguments (template, header, footer, fileName, folder, paper …) and mapped tokens. It is not saved.
+    */
+    // @DataMember
+    // @ApiMember(Description="The function as the editor holds it: functionKey pdf.fromHtml, its arguments (template, header, footer, fileName, folder, paper …) and mapped tokens. It is not saved.", IsRequired=true)
+    MarketplaceFunctionDto? function;
+
+    /**
+    * Test values of the request bag (@Model.Request.*). Never saved.
+    */
+    // @DataMember
+    // @ApiMember(Description="Test values of the request bag (@Model.Request.*). Never saved.")
+    Map<String,dynamic?>? payload;
+
+    /**
+    * A database trigger event to mimic (the dashboard's test data, the same shape the template render routes take): type Schema, the collection, the record, the action in 'when' (OnInserted — the default —, OnUpdated, OnDeleted) and, for an update, recordBeforeId as the record before the change. The document is filled from the record the way a database trigger fills it. Nothing is saved.
+    */
+    // @DataMember
+    // @ApiMember(Description="A database trigger event to mimic (the dashboard's test data, the same shape the template render routes take): type Schema, the collection, the record, the action in 'when' (OnInserted — the default —, OnUpdated, OnDeleted) and, for an update, recordBeforeId as the record before the change. The document is filled from the record the way a database trigger fills it. Nothing is saved.")
+    TriggerPreviewEventDto? triggerEvent;
+
+    PreviewMarketplaceFunctionDocument({this.integrationViewId="",this.function,this.payload,this.triggerEvent});
+    PreviewMarketplaceFunctionDocument.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        integrationViewId = json['integrationViewId'] ?? "";
+        function = JsonConverters.fromJson(json['function'],'MarketplaceFunctionDto',context!);
+        payload = JsonConverters.fromJson(json['payload'],'Map<String,dynamic?>',context!);
+        triggerEvent = JsonConverters.fromJson(json['triggerEvent'],'TriggerPreviewEventDto',context!);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'integrationViewId': integrationViewId,
+        'function': JsonConverters.toJson(function,'MarketplaceFunctionDto',context!),
+        'payload': JsonConverters.toJson(payload,'Map<String,dynamic?>',context!),
+        'triggerEvent': JsonConverters.toJson(triggerEvent,'TriggerPreviewEventDto',context!)
+    });
+
+    createResponse() => PreviewMarketplaceFunctionDocumentResponse();
+    getResponseTypeName() => "PreviewMarketplaceFunctionDocumentResponse";
+    getTypeName() => "PreviewMarketplaceFunctionDocument";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/code/marketplace/categories", "GET")
+// @DataContract
+class GetMarketplaceCategories extends CodeMashRequestBase implements IReturn<GetMarketplaceCategoriesResponse>, IConvertible, IGet
+{
+    GetMarketplaceCategories();
+    GetMarketplaceCategories.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson();
+    createResponse() => GetMarketplaceCategoriesResponse();
+    getResponseTypeName() => "GetMarketplaceCategoriesResponse";
+    getTypeName() => "GetMarketplaceCategories";
+    TypeContext? context = _ctx;
+}
+
+// @Route("/{version}/code/marketplace/discover", "GET")
+// @DataContract
+class DiscoverMarketplace extends CodeMashRequestBase implements IReturn<DiscoverMarketplaceResponse>, IConvertible, IGet
+{
+    /**
+    * A category key from get_marketplace_categories (email, chat, crm, database, …). Send this or vendor, not both.
+    */
+    // @DataMember
+    // @ApiMember(Description="A category key from get_marketplace_categories (email, chat, crm, database, …). Send this or vendor, not both.")
+    String? category;
+
+    /**
+    * A vendor key: a listing slug or a Composio toolkit slug (gmail, hubspot), exact or prefix. Send this or category, not both.
+    */
+    // @DataMember
+    // @ApiMember(Description="A vendor key: a listing slug or a Composio toolkit slug (gmail, hubspot), exact or prefix. Send this or category, not both.")
+    String? vendor;
+
+    /**
+    * Items per group, 1 to 50 (default 20).
+    */
+    // @DataMember
+    // @ApiMember(Description="Items per group, 1 to 50 (default 20).")
+    int? pageSize;
+
+    /**
+    * The startingAfter of the previous answer, to read the next page of every group.
+    */
+    // @DataMember
+    // @ApiMember(Description="The startingAfter of the previous answer, to read the next page of every group.")
+    String? startingAfter;
+
+    DiscoverMarketplace({this.category,this.vendor,this.pageSize,this.startingAfter});
+    DiscoverMarketplace.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        category = json['category'];
+        vendor = json['vendor'];
+        pageSize = json['pageSize'];
+        startingAfter = json['startingAfter'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'category': category,
+        'vendor': vendor,
+        'pageSize': pageSize,
+        'startingAfter': startingAfter
+    });
+
+    createResponse() => DiscoverMarketplaceResponse();
+    getResponseTypeName() => "DiscoverMarketplaceResponse";
+    getTypeName() => "DiscoverMarketplace";
     TypeContext? context = _ctx;
 }
 
@@ -54854,7 +56038,13 @@ class RenderPush extends CodeMashRequestBase implements IReturn<RenderPushRespon
     // @ApiMember(Description="Set true when rendering for a preview (relaxes strict validation).")
     bool? isForPreview;
 
-    RenderPush({this.code="",this.tokens,this.isForPreview});
+    /**
+    * A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.
+    */
+    // @ApiMember(Description="A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.")
+    TriggerPreviewEventDto? triggerEvent;
+
+    RenderPush({this.code="",this.tokens,this.isForPreview,this.triggerEvent});
     RenderPush.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -54862,13 +56052,15 @@ class RenderPush extends CodeMashRequestBase implements IReturn<RenderPushRespon
         code = json['code'] ?? "";
         tokens = JsonConverters.fromJson(json['tokens'],'List<TokenMappingDto>',context!);
         isForPreview = json['isForPreview'];
+        triggerEvent = JsonConverters.fromJson(json['triggerEvent'],'TriggerPreviewEventDto',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'code': code,
         'tokens': JsonConverters.toJson(tokens,'List<TokenMappingDto>',context!),
-        'isForPreview': isForPreview
+        'isForPreview': isForPreview,
+        'triggerEvent': JsonConverters.toJson(triggerEvent,'TriggerPreviewEventDto',context!)
     });
 
     createResponse() => RenderPushResponse();
@@ -55298,10 +56490,10 @@ class RegisterDevice extends RequestBase implements IReturn<IdResponse>, IHasPro
     String? accountId;
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     RegisterDevice({this.pushDeviceDto,this.userId="",this.projectId="",this.accountId,this.databaseIntegrationId});
@@ -55345,9 +56537,9 @@ class DeletePushDevice extends CodeMashRequestBase implements IReturn<EmptyRespo
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default for the environment.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default for the environment.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeletePushDevice({this.id="",this.databaseIntegrationId});
@@ -55385,9 +56577,9 @@ class GetPushDevice extends CodeMashRequestBase implements IReturn<GetPushDevice
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushDevice({this.id="",this.databaseIntegrationId});
@@ -55437,9 +56629,9 @@ class GetPushDevices extends CodeMashListPaginationRequestBase implements IRetur
     String? platform;
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -56118,10 +57310,10 @@ class TestPaymentsIntegration extends CodeMashRequestBase implements IReturn<Tes
 }
 
 /**
-* Opens a 0.01 test payment at the provider of a payments integration and returns the link to pay it.
+* Opens a small test payment at the provider of a payments integration and returns the link to pay it.
 */
 // @Route("/{version}/payments/integrations/test-payment", "POST")
-// @Api(Description="Opens a 0.01 test payment at the provider of a payments integration and returns the link to pay it.")
+// @Api(Description="Opens a small test payment at the provider of a payments integration and returns the link to pay it.")
 // @DataContract
 class StartPaymentsIntegrationTestPaymentRequest extends CodeMashRequestBase implements IReturn<StartPaymentsIntegrationTestPaymentResponse>, IConvertible, IPost
 {
@@ -57014,6 +58206,27 @@ class GetProjectBriefRequest extends CodeMashRequestBase implements IReturn<GetP
     createResponse() => GetProjectBriefResponse();
     getResponseTypeName() => "GetProjectBriefResponse";
     getTypeName() => "GetProjectBriefRequest";
+    TypeContext? context = _ctx;
+}
+
+/**
+* The Norbix skill pack: every skill the MCP server serves, with its files.
+*/
+// @Route("/{version}/account/ai/skills", "GET")
+// @Api(Description="The Norbix skill pack: every skill the MCP server serves, with its files.")
+class GetAiSkillPackRequest extends RequestBase implements IReturn<GetAiSkillPackResponse>, IConvertible, IGet
+{
+    GetAiSkillPackRequest();
+    GetAiSkillPackRequest.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson();
+    createResponse() => GetAiSkillPackResponse();
+    getResponseTypeName() => "GetAiSkillPackResponse";
+    getTypeName() => "GetAiSkillPackRequest";
     TypeContext? context = _ctx;
 }
 
@@ -58967,9 +60180,9 @@ class GetUserAiPlan extends CodeMashRequestBase implements IReturn<GetUserAiPlan
     String userId = "";
 
     /**
-    * Database integration id. Optional — defaults to the request environment's default integration.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetUserAiPlan({this.userId="",this.databaseIntegrationId});
@@ -59970,7 +61183,12 @@ class CreateCollectionImport extends CodeMashRequestBase implements IReturn<IdRe
     // @ApiMember(Description="The target collection (schema) name.", IsRequired=true)
     String collectionName = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
+
     /**
     * The CSV delimiter used at upload time.
     */
@@ -60028,6 +61246,10 @@ class DeleteCollectionImportRequest extends CodeMashRequestBase implements IRetu
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteCollectionImportRequest({this.id="",this.databaseIntegrationId});
@@ -60064,6 +61286,10 @@ class GetCollectionImport extends CodeMashRequestBase implements IReturn<GetColl
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetCollectionImport({this.id="",this.databaseIntegrationId});
@@ -60094,6 +61320,10 @@ class GetCollectionImport extends CodeMashRequestBase implements IReturn<GetColl
 // @Api(Description="Database")
 class GetCollectionImports extends CodeMashListPaginationRequestBase implements IReturn<GetCollectionImportsResponse>, IConvertible, IGet
 {
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetCollectionImports({this.databaseIntegrationId});
@@ -60209,7 +61439,11 @@ class CreateEmailCampaignRequest extends CodeMashRequestBase implements IReturn<
     // @DataMember
     EmailCampaignRequest? campaign;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -60253,7 +61487,11 @@ class DeleteEmailCampaignRequest extends CodeMashRequestBase implements IReturn<
     // @DataMember
     String id = "";
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteEmailCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -60291,9 +61529,9 @@ class GetEmailCampaign extends CodeMashRequestBase implements IReturn<GetEmailCa
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaign({this.id="",this.databaseIntegrationId});
@@ -60325,9 +61563,9 @@ class GetEmailCampaign extends CodeMashRequestBase implements IReturn<GetEmailCa
 class GetEmailCampaigns extends CodeMashListPaginationRequestBase implements IReturn<GetEmailCampaignsResponse>, IConvertible, IGet
 {
     /**
-    * Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -60403,9 +61641,9 @@ class GetEmailCampaignBatches extends CodeMashListPaginationRequestBase implemen
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -60471,9 +61709,9 @@ class GetEmailCampaignBatchNotification extends CodeMashListPaginationRequestBas
     String notificationId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignBatchNotification({this.id="",this.batchId="",this.notificationId="",this.databaseIntegrationId});
@@ -60521,9 +61759,9 @@ class GetEmailCampaignBatchNotifications extends CodeMashListPaginationRequestBa
     String batchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignBatchNotifications({this.id="",this.batchId="",this.databaseIntegrationId});
@@ -60563,9 +61801,9 @@ class GetEmailCampaignStatistics extends CodeMashRequestBase implements IReturn<
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignStatistics({this.id="",this.databaseIntegrationId});
@@ -60653,10 +61891,10 @@ class RetryFailedEmailNotificationsRequest extends CodeMashRequestBase implement
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -60732,10 +61970,10 @@ class StopEmailCampaignRequest extends CodeMashRequestBase implements IReturn<Em
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     StopEmailCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -60779,9 +62017,9 @@ class GetEmailCampaignMessagesRequest extends CodeMashListPaginationRequestBase 
     String campaignBatchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetEmailCampaignMessagesRequest({this.campaignId="",this.campaignBatchId="",this.databaseIntegrationId});
@@ -60821,9 +62059,9 @@ class DeleteSmsCampaign extends CodeMashRequestBase implements IReturn<EmptyResp
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeleteSmsCampaign({this.id="",this.databaseIntegrationId});
@@ -60861,9 +62099,9 @@ class GetSmsCampaign extends CodeMashRequestBase implements IReturn<GetSmsCampai
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaign({this.id="",this.databaseIntegrationId});
@@ -60895,9 +62133,9 @@ class GetSmsCampaign extends CodeMashRequestBase implements IReturn<GetSmsCampai
 class GetSmsCampaigns extends CodeMashListPaginationRequestBase implements IReturn<GetSmsCampaignsResponse>, IConvertible, IGet
 {
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -60965,9 +62203,9 @@ class GetSmsCampaignBatches extends CodeMashListPaginationRequestBase implements
     String? id;
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignBatches({this.id,this.databaseIntegrationId});
@@ -61017,9 +62255,9 @@ class GetSmsCampaignBatchNotification extends CodeMashListPaginationRequestBase 
     String notificationId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignBatchNotification({this.id="",this.batchId="",this.notificationId="",this.databaseIntegrationId});
@@ -61067,9 +62305,9 @@ class GetSmsCampaignBatchNotifications extends CodeMashListPaginationRequestBase
     String batchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignBatchNotifications({this.id="",this.batchId="",this.databaseIntegrationId});
@@ -61109,9 +62347,9 @@ class GetSmsCampaignStatistics extends CodeMashRequestBase implements IReturn<Ge
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignStatistics({this.id="",this.databaseIntegrationId});
@@ -61199,10 +62437,10 @@ class RetryFailedSmsNotificationsRequest extends CodeMashRequestBase implements 
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -61276,9 +62514,9 @@ class StopSmsCampaignRequest extends CodeMashRequestBase implements IReturn<Empt
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     StopSmsCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -61322,9 +62560,9 @@ class GetSmsCampaignMessagesRequest extends CodeMashListPaginationRequestBase im
     String campaignBatchId = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetSmsCampaignMessagesRequest({this.campaignId="",this.campaignBatchId="",this.databaseIntegrationId});
@@ -61366,10 +62604,10 @@ class GetPushCampaignAudienceCountRequest extends CodeMashRequestBase implements
     PushCampaignRequest? campaign;
 
     /**
-    * Optional. When omitted, the default database integration for the request's environment is used.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. When omitted, the default database integration for the request's environment is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignAudienceCountRequest({this.campaign,this.databaseIntegrationId});
@@ -61404,7 +62642,11 @@ class CreatePushCampaignRequest extends CodeMashRequestBase implements IReturn<I
     // @DataMember
     PushCampaignRequest? campaign;
 
+    /**
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
+    */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -61453,10 +62695,10 @@ class DeletePushCampaignRequest extends CodeMashRequestBase implements IReturn<E
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     DeletePushCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -61494,9 +62736,9 @@ class GetPushCampaign extends CodeMashRequestBase implements IReturn<GetPushCamp
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaign({this.id="",this.databaseIntegrationId});
@@ -61528,9 +62770,9 @@ class GetPushCampaign extends CodeMashRequestBase implements IReturn<GetPushCamp
 class GetPushCampaigns extends CodeMashListPaginationRequestBase implements IReturn<GetPushCampaignsResponse>, IConvertible, IGet
 {
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -61590,9 +62832,9 @@ class GetPushCampaignBatches extends CodeMashListPaginationRequestBase implement
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -61650,9 +62892,9 @@ class GetPushCampaignBatchNotification extends CodeMashListPaginationRequestBase
     String notificationId = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignBatchNotification({this.id="",this.batchId="",this.notificationId="",this.databaseIntegrationId});
@@ -61700,9 +62942,9 @@ class GetPushCampaignBatchNotifications extends CodeMashListPaginationRequestBas
     String batchId = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignBatchNotifications({this.id="",this.batchId="",this.databaseIntegrationId});
@@ -61742,9 +62984,9 @@ class GetPushCampaignStatistics extends CodeMashRequestBase implements IReturn<G
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignStatistics({this.id="",this.databaseIntegrationId});
@@ -61832,10 +63074,10 @@ class RetryFailedPushNotificationsRequest extends CodeMashRequestBase implements
     String id = "";
 
     /**
-    * Optional. Omit to use the project default database integration (resolved per environment).
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     /**
@@ -61911,10 +63153,10 @@ class StopPushCampaignRequest extends CodeMashRequestBase implements IReturn<Emp
     String id = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     StopPushCampaignRequest({this.id="",this.databaseIntegrationId});
@@ -61958,9 +63200,9 @@ class GetPushCampaignMessagesRequest extends CodeMashListPaginationRequestBase i
     String campaignBatchId = "";
 
     /**
-    * Optional database integration id; omit to use the project's default.
+    * Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.
     */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     String? databaseIntegrationId;
 
     GetPushCampaignMessagesRequest({this.campaignId="",this.campaignBatchId="",this.databaseIntegrationId});
@@ -63245,6 +64487,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'AwsLambdaIamCodeIntegrationDto': TypeInfo(TypeOf.Class, create:() => AwsLambdaIamCodeIntegrationDto()),
     'AzureFunctionsCodeIntegrationDto': TypeInfo(TypeOf.Class, create:() => AzureFunctionsCodeIntegrationDto()),
     'GoogleCloudFunctionsCodeIntegrationDto': TypeInfo(TypeOf.Class, create:() => GoogleCloudFunctionsCodeIntegrationDto()),
+    'ComposioCodeIntegrationDto': TypeInfo(TypeOf.Class, create:() => ComposioCodeIntegrationDto()),
     'PaymentsIntegrationConnectionDto': TypeInfo(TypeOf.Class, create:() => PaymentsIntegrationConnectionDto()),
     'PaymentsIntegrationDto': TypeInfo(TypeOf.Class, create:() => PaymentsIntegrationDto()),
     'AdyenPaymentIntegrationDto': TypeInfo(TypeOf.Class, create:() => AdyenPaymentIntegrationDto()),
@@ -63361,6 +64604,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'MarketplaceFunctionParameterDto': TypeInfo(TypeOf.Class, create:() => MarketplaceFunctionParameterDto()),
     'MarketplaceFunctionDto': TypeInfo(TypeOf.Class, create:() => MarketplaceFunctionDto()),
     'List<MarketplaceFunctionParameterDto>': TypeInfo(TypeOf.Class, create:() => <MarketplaceFunctionParameterDto>[]),
+    'MarketplaceListingSource': TypeInfo(TypeOf.Enum, enumValues:MarketplaceListingSource.values),
+    'MarketplaceListingSourceRefDto': TypeInfo(TypeOf.Class, create:() => MarketplaceListingSourceRefDto()),
     'MarketplaceAvailability': TypeInfo(TypeOf.Enum, enumValues:MarketplaceAvailability.values),
     'MarketplaceListingKind': TypeInfo(TypeOf.Enum, enumValues:MarketplaceListingKind.values),
     'MarketplaceWorkflowReferenceDto': TypeInfo(TypeOf.Class, create:() => MarketplaceWorkflowReferenceDto()),
@@ -63434,9 +64679,11 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'CodeFunctionEventDto': TypeInfo(TypeOf.Class, create:() => CodeFunctionEventDto()),
     'FakeCodeIntegrationDto': TypeInfo(TypeOf.Class, create:() => FakeCodeIntegrationDto()),
     'FakeCodeIntegrationRequest': TypeInfo(TypeOf.Class, create:() => FakeCodeIntegrationRequest()),
+    'ComposioCodeIntegrationRequest': TypeInfo(TypeOf.Class, create:() => ComposioCodeIntegrationRequest()),
     'CodeFunctionSchedulerTaskRequest': TypeInfo(TypeOf.Class, create:() => CodeFunctionSchedulerTaskRequest()),
     'MarketplaceFunctionSchedulerTaskRequest': TypeInfo(TypeOf.Class, create:() => MarketplaceFunctionSchedulerTaskRequest()),
     'WorkflowSchedulerTaskRequest': TypeInfo(TypeOf.Class, create:() => WorkflowSchedulerTaskRequest()),
+    'WebhookSchedulerTaskRequest': TypeInfo(TypeOf.Class, create:() => WebhookSchedulerTaskRequest()),
     'AwsCloudWatchLoggingIntegrationRequest': TypeInfo(TypeOf.Class, create:() => AwsCloudWatchLoggingIntegrationRequest()),
     'AwsCloudWatchLoggingIntegrationDto': TypeInfo(TypeOf.Class, create:() => AwsCloudWatchLoggingIntegrationDto()),
     'AzureMonitorLogsLoggingIntegrationRequest': TypeInfo(TypeOf.Class, create:() => AzureMonitorLogsLoggingIntegrationRequest()),
@@ -63520,6 +64767,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'EmailValidationProvider': TypeInfo(TypeOf.Enum, enumValues:EmailValidationProvider.values),
     'EmailValidationIntegrationRequest': TypeInfo(TypeOf.AbstractClass),
     'SaveEmailTemplate': TypeInfo(TypeOf.Class, create:() => SaveEmailTemplate()),
+    'TriggerPreviewEventDto': TypeInfo(TypeOf.Class, create:() => TriggerPreviewEventDto()),
     'TranslationDto': TypeInfo(TypeOf.Class, create:() => TranslationDto()),
     'EmailClickDto': TypeInfo(TypeOf.Class, create:() => EmailClickDto()),
     'SaveSmsTemplate': TypeInfo(TypeOf.Class, create:() => SaveSmsTemplate()),
@@ -63802,6 +65050,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'FilesIntegrationListProjection': TypeInfo(TypeOf.Class, create:() => FilesIntegrationListProjection()),
     'IntegrationSecretDto': TypeInfo(TypeOf.Class, create:() => IntegrationSecretDto()),
     'KeylessIntegrationSetupTemplate': TypeInfo(TypeOf.Class, create:() => KeylessIntegrationSetupTemplate()),
+    'FileCopyDto': TypeInfo(TypeOf.Class, create:() => FileCopyDto()),
     'NotificationModuleDependencyItemDto': TypeInfo(TypeOf.Class, create:() => NotificationModuleDependencyItemDto()),
     'NotificationModuleDisableDependenciesDto': TypeInfo(TypeOf.Class, create:() => NotificationModuleDisableDependenciesDto()),
     'List<NotificationModuleDependencyItemDto>': TypeInfo(TypeOf.Class, create:() => <NotificationModuleDependencyItemDto>[]),
@@ -63868,6 +65117,14 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'MarketplaceAccessChangesDto': TypeInfo(TypeOf.Class, create:() => MarketplaceAccessChangesDto()),
     'MarketplaceFunctionProjection': TypeInfo(TypeOf.Class, create:() => MarketplaceFunctionProjection()),
     'MarketplaceFunctionRunDto': TypeInfo(TypeOf.Class, create:() => MarketplaceFunctionRunDto()),
+    'MarketplaceDiscoveryCategoryDto': TypeInfo(TypeOf.Class, create:() => MarketplaceDiscoveryCategoryDto()),
+    'MarketplaceDiscoveryState': TypeInfo(TypeOf.Enum, enumValues:MarketplaceDiscoveryState.values),
+    'MarketplaceDiscoveryNextStep': TypeInfo(TypeOf.Enum, enumValues:MarketplaceDiscoveryNextStep.values),
+    'MarketplaceDiscoveryMissing': TypeInfo(TypeOf.Enum, enumValues:MarketplaceDiscoveryMissing.values),
+    'MarketplaceDiscoveryToolDto': TypeInfo(TypeOf.Class, create:() => MarketplaceDiscoveryToolDto()),
+    'MarketplaceDiscoveryItemDto': TypeInfo(TypeOf.Class, create:() => MarketplaceDiscoveryItemDto()),
+    'IReadOnlyList<MarketplaceDiscoveryMissing>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceDiscoveryMissing>()),
+    'IReadOnlyList<MarketplaceDiscoveryToolDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceDiscoveryToolDto>()),
     'CodeIntegrationListProjection': TypeInfo(TypeOf.Class, create:() => CodeIntegrationListProjection()),
     'CodeFunctionDescriptorDto': TypeInfo(TypeOf.Class, create:() => CodeFunctionDescriptorDto()),
     'CodeFunctionQualifierKindDto': TypeInfo(TypeOf.Enum, enumValues:CodeFunctionQualifierKindDto.values),
@@ -63933,6 +65190,9 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'List<ProjectBriefDecisionWireDto>': TypeInfo(TypeOf.Class, create:() => <ProjectBriefDecisionWireDto>[]),
     'List<ProjectBriefAssumptionWireDto>': TypeInfo(TypeOf.Class, create:() => <ProjectBriefAssumptionWireDto>[]),
     'ProjectBriefEventWireDto': TypeInfo(TypeOf.Class, create:() => ProjectBriefEventWireDto()),
+    'AiSkillFileDto': TypeInfo(TypeOf.Class, create:() => AiSkillFileDto()),
+    'AiSkillDto': TypeInfo(TypeOf.Class, create:() => AiSkillDto()),
+    'List<AiSkillFileDto>': TypeInfo(TypeOf.Class, create:() => <AiSkillFileDto>[]),
     'AppTemplateCollectionDto': TypeInfo(TypeOf.Class, create:() => AppTemplateCollectionDto()),
     'AppTemplateCardDto': TypeInfo(TypeOf.Class, create:() => AppTemplateCardDto()),
     'List<AppTemplateCollectionDto>': TypeInfo(TypeOf.Class, create:() => <AppTemplateCollectionDto>[]),
@@ -63959,6 +65219,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'IResponse': TypeInfo(TypeOf.Interface),
     'SchedulerTaskListProjection': TypeInfo(TypeOf.Class, create:() => SchedulerTaskListProjection()),
     'SchedulerTaskRunOutcome': TypeInfo(TypeOf.Enum, enumValues:SchedulerTaskRunOutcome.values),
+    'SchedulerTaskRunAnswerDto': TypeInfo(TypeOf.Class, create:() => SchedulerTaskRunAnswerDto()),
     'SchedulerTaskRunDto': TypeInfo(TypeOf.Class, create:() => SchedulerTaskRunDto()),
     'ResolvedRefStatus': TypeInfo(TypeOf.Enum, enumValues:ResolvedRefStatus.values),
     'ResolvedResourceEntry': TypeInfo(TypeOf.Class, create:() => ResolvedResourceEntry()),
@@ -64240,6 +65501,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'List<KeylessIntegrationSetupTemplate>': TypeInfo(TypeOf.Class, create:() => <KeylessIntegrationSetupTemplate>[]),
     'TestFilesIntegrationResponse': TypeInfo(TypeOf.Class, create:() => TestFilesIntegrationResponse()),
     'GetFileByIdResponse': TypeInfo(TypeOf.Class, create:() => GetFileByIdResponse()),
+    'GetFileCopiesResponse': TypeInfo(TypeOf.Class, create:() => GetFileCopiesResponse()),
+    'List<FileCopyDto>': TypeInfo(TypeOf.Class, create:() => <FileCopyDto>[]),
     'GetNotificationModuleDisableDependenciesResponse': TypeInfo(TypeOf.Class, create:() => GetNotificationModuleDisableDependenciesResponse()),
     'TestEmailValidationIntegrationResponse': TypeInfo(TypeOf.Class, create:() => TestEmailValidationIntegrationResponse()),
     'List<TestEmailValidationItemDto>': TypeInfo(TypeOf.Class, create:() => <TestEmailValidationItemDto>[]),
@@ -64311,6 +65574,11 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'GetMarketplaceFunctionCatalogResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceFunctionCatalogResponse()),
     'GetMarketplaceFunctionRunsResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceFunctionRunsResponse()),
     'List<MarketplaceFunctionRunDto>': TypeInfo(TypeOf.Class, create:() => <MarketplaceFunctionRunDto>[]),
+    'PreviewMarketplaceFunctionDocumentResponse': TypeInfo(TypeOf.Class, create:() => PreviewMarketplaceFunctionDocumentResponse()),
+    'GetMarketplaceCategoriesResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceCategoriesResponse()),
+    'IReadOnlyList<MarketplaceDiscoveryCategoryDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceDiscoveryCategoryDto>()),
+    'DiscoverMarketplaceResponse': TypeInfo(TypeOf.Class, create:() => DiscoverMarketplaceResponse()),
+    'IReadOnlyList<MarketplaceDiscoveryItemDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceDiscoveryItemDto>()),
     'GetCodeIntegrationResponse': TypeInfo(TypeOf.Class, create:() => GetCodeIntegrationResponse()),
     'GetCodeIntegrationsResponse': TypeInfo(TypeOf.Class, create:() => GetCodeIntegrationsResponse()),
     'PaginatedResponse<CodeIntegrationListProjection>': TypeInfo(TypeOf.Class, create:() => PaginatedResponse<CodeIntegrationListProjection>()),
@@ -64390,6 +65658,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'RenderTemplatePreviewResponse': TypeInfo(TypeOf.Class, create:() => RenderTemplatePreviewResponse()),
     'GetProjectBriefResponse': TypeInfo(TypeOf.Class, create:() => GetProjectBriefResponse()),
     'List<ProjectBriefEventWireDto>': TypeInfo(TypeOf.Class, create:() => <ProjectBriefEventWireDto>[]),
+    'GetAiSkillPackResponse': TypeInfo(TypeOf.Class, create:() => GetAiSkillPackResponse()),
+    'List<AiSkillDto>': TypeInfo(TypeOf.Class, create:() => <AiSkillDto>[]),
     'GetAppTemplatesResponse': TypeInfo(TypeOf.Class, create:() => GetAppTemplatesResponse()),
     'List<AppTemplateCardDto>': TypeInfo(TypeOf.Class, create:() => <AppTemplateCardDto>[]),
     'GetAppTemplateResponse': TypeInfo(TypeOf.Class, create:() => GetAppTemplateResponse()),
@@ -64526,6 +65796,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'GetMarketplaceListings': TypeInfo(TypeOf.Class, create:() => GetMarketplaceListings()),
     'List<MarketplaceCategory>': TypeInfo(TypeOf.Class, create:() => <MarketplaceCategory>[]),
     'List<MarketplaceTransport>': TypeInfo(TypeOf.Class, create:() => <MarketplaceTransport>[]),
+    'List<MarketplaceListingSource>': TypeInfo(TypeOf.Class, create:() => <MarketplaceListingSource>[]),
     'GetMarketplaceListingFunctionTokens': TypeInfo(TypeOf.Class, create:() => GetMarketplaceListingFunctionTokens()),
     'GetMarketplaceIntegrations': TypeInfo(TypeOf.Class, create:() => GetMarketplaceIntegrations()),
     'GetMarketplaceIntegration': TypeInfo(TypeOf.Class, create:() => GetMarketplaceIntegration()),
@@ -64821,6 +66092,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'SetFilesIntegrationAsDefaultRequest': TypeInfo(TypeOf.Class, create:() => SetFilesIntegrationAsDefaultRequest()),
     'TestFilesIntegration': TypeInfo(TypeOf.Class, create:() => TestFilesIntegration()),
     'GetFileById': TypeInfo(TypeOf.Class, create:() => GetFileById()),
+    'GetFileCopies': TypeInfo(TypeOf.Class, create:() => GetFileCopies()),
     'UseFileRequest': TypeInfo(TypeOf.Class, create:() => UseFileRequest()),
     'DisableEmail': TypeInfo(TypeOf.Class, create:() => DisableEmail()),
     'GetEmailDisableDependencies': TypeInfo(TypeOf.Class, create:() => GetEmailDisableDependencies()),
@@ -64916,6 +66188,9 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'SetMarketplaceIntegrationTokenMappingsRequest': TypeInfo(TypeOf.Class, create:() => SetMarketplaceIntegrationTokenMappingsRequest()),
     'GetMarketplaceFunctionCatalog': TypeInfo(TypeOf.Class, create:() => GetMarketplaceFunctionCatalog()),
     'GetMarketplaceFunctionRuns': TypeInfo(TypeOf.Class, create:() => GetMarketplaceFunctionRuns()),
+    'PreviewMarketplaceFunctionDocument': TypeInfo(TypeOf.Class, create:() => PreviewMarketplaceFunctionDocument()),
+    'GetMarketplaceCategories': TypeInfo(TypeOf.Class, create:() => GetMarketplaceCategories()),
+    'DiscoverMarketplace': TypeInfo(TypeOf.Class, create:() => DiscoverMarketplace()),
     'GetCodeFunctions': TypeInfo(TypeOf.Class, create:() => GetCodeFunctions()),
     'GetCodeFunctionEventSample': TypeInfo(TypeOf.Class, create:() => GetCodeFunctionEventSample()),
     'GetCodeFunctionQualifiers': TypeInfo(TypeOf.Class, create:() => GetCodeFunctionQualifiers()),
@@ -65008,6 +66283,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'RenderTemplatePreviewRequest': TypeInfo(TypeOf.Class, create:() => RenderTemplatePreviewRequest()),
     'McpRequest': TypeInfo(TypeOf.Class, create:() => McpRequest()),
     'GetProjectBriefRequest': TypeInfo(TypeOf.Class, create:() => GetProjectBriefRequest()),
+    'GetAiSkillPackRequest': TypeInfo(TypeOf.Class, create:() => GetAiSkillPackRequest()),
     'GetAppTemplatesRequest': TypeInfo(TypeOf.Class, create:() => GetAppTemplatesRequest()),
     'GetAppTemplateRequest': TypeInfo(TypeOf.Class, create:() => GetAppTemplateRequest()),
     'SearchSchemaTemplatesRequest': TypeInfo(TypeOf.Class, create:() => SearchSchemaTemplatesRequest()),
