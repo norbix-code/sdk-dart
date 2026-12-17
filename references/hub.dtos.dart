@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-17 05:59:35
+Date: 2026-12-17 10:02:25
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -24967,6 +24967,43 @@ class MarketplaceListingProjection implements IHasViewId, IConvertible
 }
 
 // @DataContract
+class MarketplaceDiscoveryToolDto implements IConvertible
+{
+    // @DataMember
+    String key = "";
+
+    // @DataMember
+    String? name;
+
+    // @DataMember
+    String? description;
+
+    // @DataMember
+    bool? readOnly;
+
+    MarketplaceDiscoveryToolDto({this.key="",this.name,this.description,this.readOnly});
+    MarketplaceDiscoveryToolDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        key = json['key'] ?? "";
+        name = json['name'];
+        description = json['description'];
+        readOnly = json['readOnly'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => {
+        'key': key,
+        'name': name,
+        'description': description,
+        'readOnly': readOnly
+    };
+
+    getTypeName() => "MarketplaceDiscoveryToolDto";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
 class MarketplaceAccessCustomPolicyDto implements IConvertible
 {
     // @DataMember
@@ -25587,43 +25624,6 @@ enum MarketplaceDiscoveryMissing
     ComposioKey,
     SignIn,
     Validation,
-}
-
-// @DataContract
-class MarketplaceDiscoveryToolDto implements IConvertible
-{
-    // @DataMember
-    String key = "";
-
-    // @DataMember
-    String? name;
-
-    // @DataMember
-    String? description;
-
-    // @DataMember
-    bool? readOnly;
-
-    MarketplaceDiscoveryToolDto({this.key="",this.name,this.description,this.readOnly});
-    MarketplaceDiscoveryToolDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        key = json['key'] ?? "";
-        name = json['name'];
-        description = json['description'];
-        readOnly = json['readOnly'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'key': key,
-        'name': name,
-        'description': description,
-        'readOnly': readOnly
-    };
-
-    getTypeName() => "MarketplaceDiscoveryToolDto";
-    TypeContext? context = _ctx;
 }
 
 // @DataContract
@@ -31095,6 +31095,14 @@ enum SupportCaseSource
     Mcp,
 }
 
+enum SupportMessageAuthorKind
+{
+    Customer,
+    Staff,
+    Ai,
+    System,
+}
+
 // @DataContract
 class SupportCaseDto implements IHasViewId, IConvertible
 {
@@ -31180,6 +31188,9 @@ class SupportCaseDto implements IHasViewId, IConvertible
     int? lastMessageOn;
 
     // @DataMember
+    SupportMessageAuthorKind? lastMessageAuthorKind;
+
+    // @DataMember
     int attachmentCount = 0;
 
     // @DataMember
@@ -31188,7 +31199,7 @@ class SupportCaseDto implements IHasViewId, IConvertible
     // @DataMember
     List<String>? removedAttachmentIds;
 
-    SupportCaseDto({this.viewId="",this.accountId="",this.projectId,this.reporterId,this.kind,this.severity,this.status,this.customerStatus,this.subject="",this.affectedModule,this.deploymentMode,this.gatewayVersion,this.region,this.planTier,this.openedOn=0,this.firstResponseOn,this.resolvedOn,this.closedOn,this.resolution,this.assigneeId,this.assigneeName,this.source,this.automatic,this.reportedBy,this.messageCount=0,this.countedMessageIds,this.lastMessageOn,this.attachmentCount=0,this.attachmentIds,this.removedAttachmentIds});
+    SupportCaseDto({this.viewId="",this.accountId="",this.projectId,this.reporterId,this.kind,this.severity,this.status,this.customerStatus,this.subject="",this.affectedModule,this.deploymentMode,this.gatewayVersion,this.region,this.planTier,this.openedOn=0,this.firstResponseOn,this.resolvedOn,this.closedOn,this.resolution,this.assigneeId,this.assigneeName,this.source,this.automatic,this.reportedBy,this.messageCount=0,this.countedMessageIds,this.lastMessageOn,this.lastMessageAuthorKind,this.attachmentCount=0,this.attachmentIds,this.removedAttachmentIds});
     SupportCaseDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -31219,6 +31230,7 @@ class SupportCaseDto implements IHasViewId, IConvertible
         messageCount = json['messageCount'] ?? 0;
         countedMessageIds = JsonConverters.fromJson(json['countedMessageIds'],'List<String>',context!);
         lastMessageOn = json['lastMessageOn'];
+        lastMessageAuthorKind = JsonConverters.fromJson(json['lastMessageAuthorKind'],'SupportMessageAuthorKind',context!);
         attachmentCount = json['attachmentCount'] ?? 0;
         attachmentIds = JsonConverters.fromJson(json['attachmentIds'],'List<String>',context!);
         removedAttachmentIds = JsonConverters.fromJson(json['removedAttachmentIds'],'List<String>',context!);
@@ -31253,6 +31265,7 @@ class SupportCaseDto implements IHasViewId, IConvertible
         'messageCount': messageCount,
         'countedMessageIds': JsonConverters.toJson(countedMessageIds,'List<String>',context!),
         'lastMessageOn': lastMessageOn,
+        'lastMessageAuthorKind': JsonConverters.toJson(lastMessageAuthorKind,'SupportMessageAuthorKind',context!),
         'attachmentCount': attachmentCount,
         'attachmentIds': JsonConverters.toJson(attachmentIds,'List<String>',context!),
         'removedAttachmentIds': JsonConverters.toJson(removedAttachmentIds,'List<String>',context!)
@@ -31260,14 +31273,6 @@ class SupportCaseDto implements IHasViewId, IConvertible
 
     getTypeName() => "SupportCaseDto";
     TypeContext? context = _ctx;
-}
-
-enum SupportMessageAuthorKind
-{
-    Customer,
-    Staff,
-    Ai,
-    System,
 }
 
 // @DataContract
@@ -31463,6 +31468,9 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
     int? lastMessageOn;
 
     // @DataMember
+    SupportMessageAuthorKind? lastMessageAuthorKind;
+
+    // @DataMember
     SupportCaseSource? source;
 
     // @DataMember
@@ -31471,7 +31479,7 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
     // @DataMember
     int attachmentCount = 0;
 
-    SupportCaseListProjection({this.viewId="",this.projectId,this.reporterId,this.kind,this.severity,this.status,this.customerStatus,this.subject="",this.openedOn=0,this.messageCount=0,this.lastMessageOn,this.source,this.automatic,this.attachmentCount=0});
+    SupportCaseListProjection({this.viewId="",this.projectId,this.reporterId,this.kind,this.severity,this.status,this.customerStatus,this.subject="",this.openedOn=0,this.messageCount=0,this.lastMessageOn,this.lastMessageAuthorKind,this.source,this.automatic,this.attachmentCount=0});
     SupportCaseListProjection.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -31486,6 +31494,7 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
         openedOn = json['openedOn'] ?? 0;
         messageCount = json['messageCount'] ?? 0;
         lastMessageOn = json['lastMessageOn'];
+        lastMessageAuthorKind = JsonConverters.fromJson(json['lastMessageAuthorKind'],'SupportMessageAuthorKind',context!);
         source = JsonConverters.fromJson(json['source'],'SupportCaseSource',context!);
         automatic = json['automatic'];
         attachmentCount = json['attachmentCount'] ?? 0;
@@ -31504,6 +31513,7 @@ class SupportCaseListProjection implements IHasViewId, IConvertible
         'openedOn': openedOn,
         'messageCount': messageCount,
         'lastMessageOn': lastMessageOn,
+        'lastMessageAuthorKind': JsonConverters.toJson(lastMessageAuthorKind,'SupportMessageAuthorKind',context!),
         'source': JsonConverters.toJson(source,'SupportCaseSource',context!),
         'automatic': automatic,
         'attachmentCount': attachmentCount
@@ -35770,6 +35780,39 @@ class GetMarketplaceListingsResponse extends ResponseBase implements IConvertibl
     });
 
     getTypeName() => "GetMarketplaceListingsResponse";
+    TypeContext? context = _ctx;
+}
+
+// @DataContract
+class GetMarketplaceListingToolsResponse extends ResponseBase implements IConvertible
+{
+    // @DataMember
+    IReadOnlyList<MarketplaceDiscoveryToolDto>? tools;
+
+    // @DataMember
+    int total = 0;
+
+    // @DataMember
+    bool? hasMore;
+
+    GetMarketplaceListingToolsResponse({this.tools,this.total=0,this.hasMore});
+    GetMarketplaceListingToolsResponse.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        tools = JsonConverters.fromJson(json['tools'],'IReadOnlyList<MarketplaceDiscoveryToolDto>',context!);
+        total = json['total'] ?? 0;
+        hasMore = json['hasMore'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'tools': JsonConverters.toJson(tools,'IReadOnlyList<MarketplaceDiscoveryToolDto>',context!),
+        'total': total,
+        'hasMore': hasMore
+    });
+
+    getTypeName() => "GetMarketplaceListingToolsResponse";
     TypeContext? context = _ctx;
 }
 
@@ -54230,6 +54273,58 @@ class DisableCodeWorkflows extends CodeMashRequestBase implements IReturn<EmptyR
     TypeContext? context = _ctx;
 }
 
+// @Route("/{version}/code/marketplace/listings/{ListingViewId}/tools", "GET")
+class GetMarketplaceListingTools extends CodeMashRequestBase implements IReturn<GetMarketplaceListingToolsResponse>, IConvertible, IGet
+{
+    /**
+    * Listing view id (ml_…), from get_marketplace_listings.
+    */
+    // @ApiMember(Description="Listing view id (ml_…), from get_marketplace_listings.", IsRequired=true)
+    String listingViewId = "";
+
+    /**
+    * Tools per page, 1 to 100 (default 25).
+    */
+    // @ApiMember(Description="Tools per page, 1 to 100 (default 25).")
+    int? pageSize;
+
+    /**
+    * The key of the last tool of the previous page; empty for the first page.
+    */
+    // @ApiMember(Description="The key of the last tool of the previous page; empty for the first page.")
+    String? startingAfter;
+
+    /**
+    * Only tools whose key or name starts with this text (any case), e.g. GMAIL_FETCH or send.
+    */
+    // @ApiMember(Description="Only tools whose key or name starts with this text (any case), e.g. GMAIL_FETCH or send.")
+    String? prefix;
+
+    GetMarketplaceListingTools({this.listingViewId="",this.pageSize,this.startingAfter,this.prefix});
+    GetMarketplaceListingTools.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        listingViewId = json['listingViewId'] ?? "";
+        pageSize = json['pageSize'];
+        startingAfter = json['startingAfter'];
+        prefix = json['prefix'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'listingViewId': listingViewId,
+        'pageSize': pageSize,
+        'startingAfter': startingAfter,
+        'prefix': prefix
+    });
+
+    createResponse() => GetMarketplaceListingToolsResponse();
+    getResponseTypeName() => "GetMarketplaceListingToolsResponse";
+    getTypeName() => "GetMarketplaceListingTools";
+    TypeContext? context = _ctx;
+}
+
 // @Route("/{version}/code/marketplace/listings/{ListingViewId}/install-workflow", "POST")
 // @DataContract
 class InstallMarketplaceWorkflow extends CodeMashRequestBase implements IReturn<WorkflowResponse>, IConvertible, IPost
@@ -63862,18 +63957,33 @@ class GetSupportCase extends RequestBase implements IReturn<GetSupportCaseRespon
 class GetSupportCases extends RequestBase implements IReturn<GetSupportCasesResponse>, IConvertible, IGet
 {
     PagingArgs? pagingArgs;
+    /**
+    * Only the cases of this project; empty = every case of the account
+    */
+    // @ApiMember(Description="Only the cases of this project; empty = every case of the account")
+    String? projectId;
 
-    GetSupportCases({this.pagingArgs});
+    /**
+    * Only the cases that wait for you: a question or reply from Norbix, or a solved case to confirm and close
+    */
+    // @ApiMember(Description="Only the cases that wait for you: a question or reply from Norbix, or a solved case to confirm and close")
+    bool? needsCustomer;
+
+    GetSupportCases({this.pagingArgs,this.projectId,this.needsCustomer});
     GetSupportCases.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         pagingArgs = JsonConverters.fromJson(json['pagingArgs'],'PagingArgs',context!);
+        projectId = json['projectId'];
+        needsCustomer = json['needsCustomer'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'pagingArgs': JsonConverters.toJson(pagingArgs,'PagingArgs',context!)
+        'pagingArgs': JsonConverters.toJson(pagingArgs,'PagingArgs',context!),
+        'projectId': projectId,
+        'needsCustomer': needsCustomer
     });
 
     createResponse() => GetSupportCasesResponse();
@@ -65152,6 +65262,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'List<WorkflowFormatDto>': TypeInfo(TypeOf.Class, create:() => <WorkflowFormatDto>[]),
     'List<WorkflowStartOutputDto>': TypeInfo(TypeOf.Class, create:() => <WorkflowStartOutputDto>[]),
     'MarketplaceListingProjection': TypeInfo(TypeOf.Class, create:() => MarketplaceListingProjection()),
+    'MarketplaceDiscoveryToolDto': TypeInfo(TypeOf.Class, create:() => MarketplaceDiscoveryToolDto()),
     'MarketplaceAccessCustomPolicyDto': TypeInfo(TypeOf.Class, create:() => MarketplaceAccessCustomPolicyDto()),
     'MarketplaceAccessRoleDto': TypeInfo(TypeOf.Class, create:() => MarketplaceAccessRoleDto()),
     'IReadOnlyList<MarketplaceAccessCustomPolicyDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceAccessCustomPolicyDto>()),
@@ -65167,7 +65278,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'MarketplaceDiscoveryState': TypeInfo(TypeOf.Enum, enumValues:MarketplaceDiscoveryState.values),
     'MarketplaceDiscoveryNextStep': TypeInfo(TypeOf.Enum, enumValues:MarketplaceDiscoveryNextStep.values),
     'MarketplaceDiscoveryMissing': TypeInfo(TypeOf.Enum, enumValues:MarketplaceDiscoveryMissing.values),
-    'MarketplaceDiscoveryToolDto': TypeInfo(TypeOf.Class, create:() => MarketplaceDiscoveryToolDto()),
     'MarketplaceDiscoveryItemDto': TypeInfo(TypeOf.Class, create:() => MarketplaceDiscoveryItemDto()),
     'IReadOnlyList<MarketplaceDiscoveryMissing>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceDiscoveryMissing>()),
     'IReadOnlyList<MarketplaceDiscoveryToolDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceDiscoveryToolDto>()),
@@ -65349,8 +65459,8 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'SupportCustomerStatus': TypeInfo(TypeOf.Enum, enumValues:SupportCustomerStatus.values),
     'DeploymentMode': TypeInfo(TypeOf.Enum, enumValues:DeploymentMode.values),
     'SupportCaseSource': TypeInfo(TypeOf.Enum, enumValues:SupportCaseSource.values),
-    'SupportCaseDto': TypeInfo(TypeOf.Class, create:() => SupportCaseDto()),
     'SupportMessageAuthorKind': TypeInfo(TypeOf.Enum, enumValues:SupportMessageAuthorKind.values),
+    'SupportCaseDto': TypeInfo(TypeOf.Class, create:() => SupportCaseDto()),
     'SupportCaseMessageDto': TypeInfo(TypeOf.Class, create:() => SupportCaseMessageDto()),
     'SupportCaseAttachmentDto': TypeInfo(TypeOf.Class, create:() => SupportCaseAttachmentDto()),
     'SupportCaseDetailDto': TypeInfo(TypeOf.Class, create:() => SupportCaseDetailDto()),
@@ -65596,6 +65706,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'GetMarketplaceTokensResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceTokensResponse()),
     'GetMarketplaceListingsResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceListingsResponse()),
     'PaginatedResponse<MarketplaceListingProjection>': TypeInfo(TypeOf.Class, create:() => PaginatedResponse<MarketplaceListingProjection>()),
+    'GetMarketplaceListingToolsResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceListingToolsResponse()),
     'GetMarketplaceIntegrationAccessResponse': TypeInfo(TypeOf.Class, create:() => GetMarketplaceIntegrationAccessResponse()),
     'IReadOnlyList<MarketplaceAccessRoleDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceAccessRoleDto>()),
     'IReadOnlyList<MarketplaceAccessPackageDto>': TypeInfo(TypeOf.Class, create:() => IReadOnlyList<MarketplaceAccessPackageDto>()),
@@ -66222,6 +66333,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'GetCodeWorkflowSchema': TypeInfo(TypeOf.Class, create:() => GetCodeWorkflowSchema()),
     'EnableCodeWorkflows': TypeInfo(TypeOf.Class, create:() => EnableCodeWorkflows()),
     'DisableCodeWorkflows': TypeInfo(TypeOf.Class, create:() => DisableCodeWorkflows()),
+    'GetMarketplaceListingTools': TypeInfo(TypeOf.Class, create:() => GetMarketplaceListingTools()),
     'InstallMarketplaceWorkflow': TypeInfo(TypeOf.Class, create:() => InstallMarketplaceWorkflow()),
     'GetMarketplaceIntegrationAccess': TypeInfo(TypeOf.Class, create:() => GetMarketplaceIntegrationAccess()),
     'SetMarketplaceIntegrationRoleAccess': TypeInfo(TypeOf.Class, create:() => SetMarketplaceIntegrationRoleAccess()),
