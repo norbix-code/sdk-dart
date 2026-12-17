@@ -58,6 +58,9 @@ final _routes = <_Route>[
       '/v3/code/marketplace/listings/lst_1/functions/fn-key/tokens',
       (c) => c.getMarketplaceListingFunctionTokens(
           listingViewId: 'lst_1', functionKey: 'fn-key')),
+  _Route('getMarketplaceListingTools', 'GET',
+      '/v3/code/marketplace/listings/lst_1/tools',
+      (c) => c.getMarketplaceListingTools(listingViewId: 'lst_1')),
   _Route(
       'getMarketplaceIntegrations',
       'GET',
@@ -447,14 +450,14 @@ final _workflowRoutes = <_WorkflowRoute>[
 
 void main() {
   group('hub.code — every route: verb and path', () {
-    test('75 routes (46 + 29 workflow routes), no duplicate names', () {
+    test('76 routes (47 + 29 workflow routes), no duplicate names', () {
       final names = [
         ..._routes.map((r) => r.name),
         ..._workflowRoutes.map((r) => r.name),
       ];
-      expect(_routes.length, equals(46));
+      expect(_routes.length, equals(47));
       expect(_workflowRoutes.length, equals(29));
-      expect(names.toSet().length, equals(75));
+      expect(names.toSet().length, equals(76));
     });
 
     for (final route in _routes) {
@@ -467,6 +470,34 @@ void main() {
             driver.lastRequest!.url.toString(), equals('$_base${route.path}'));
       });
     }
+  });
+
+  group('hub.code — marketplace listing tools', () {
+    test('getMarketplaceListingTools → GET /v3/code/marketplace/listings/{id}/tools, paging in the query',
+        () async {
+      final driver = FakeHttpDriver();
+      await _client(driver).code.getMarketplaceListingTools(
+          listingViewId: 'ml_composio_gmail',
+          query: {
+            'pageSize': 50,
+            'startingAfter': 'GMAIL_A',
+            'prefix': 'gmail_fetch',
+          });
+
+      final req = driver.lastRequest!;
+      expect(req.method, equals('GET'));
+      expect(req.url.path,
+          equals('/v3/code/marketplace/listings/ml_composio_gmail/tools'));
+      expect(
+        req.url.queryParameters,
+        equals({
+          'pageSize': '50',
+          'startingAfter': 'GMAIL_A',
+          'prefix': 'gmail_fetch',
+        }),
+      );
+      expect(req.body, isNull);
+    });
   });
 
   group('hub.code — cloud functions', () {

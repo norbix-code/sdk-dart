@@ -475,6 +475,28 @@ class CodeResource extends Resource {
     );
   }
 
+  /// `GET /{version}/code/marketplace/listings/{ListingViewId}/tools`
+  ///
+  /// A listing's tools before any connection exists: a Composio listing's
+  /// toolkit tools or another listing's functions, sorted by key. [query] may
+  /// carry `pageSize` (1–100, default 25), `startingAfter` (the last key of the
+  /// previous page) and `prefix` (key or name, any case). Answers `tools`,
+  /// `total` and `hasMore`.
+  Future<Object?> getMarketplaceListingTools(
+      {required Object listingViewId,
+      Map<String, Object?>? query,
+      Object? body,
+      Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/code/marketplace/listings/{ListingViewId}/tools',
+      method: 'GET',
+      query: query,
+      body: body,
+      headers: headers,
+      pathParams: <String, Object?>{'ListingViewId': listingViewId},
+    );
+  }
+
   /// `GET /{version}/code/marketplace/listings`
   Future<Object?> getMarketplaceListings(
       {Map<String, Object?>? query,

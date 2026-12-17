@@ -2068,6 +2068,7 @@ Composio tool is a function you can add. You use your own Composio key.
 | `getMarketplaceCategories()` | `GET /{version}/code/marketplace/categories` — `totalListings` and `categories` (key + count) |
 | `discoverMarketplace(query:)` | `GET /{version}/code/marketplace/discover` — exactly one of `category` / `vendor`, plus `pageSize`, `startingAfter`; answers `ready`, `onConnection`, `notConnected`, `hasMore`, `startingAfter` |
 | `getMarketplaceListings(query:)` | `sources` filter: `Norbix`, `Mcp`, `Composio` |
+| `getMarketplaceListingTools(listingViewId:, query:)` | `GET /{version}/code/marketplace/listings/{ListingViewId}/tools` — a listing's tools before any connection exists; paging: `pageSize`, `startingAfter`, `prefix`; answers `tools`, `total`, `hasMore` |
 | `getMarketplaceFunctionCatalog(integrationViewId:, query:)` | paging: `pageSize`, `startingAfter`, `prefix`; answer has `hasMore` |
 | `saveMarketplaceIntegration(body:)` | the listing goes in `integration` (`listingViewId`, `config`); a Composio listing also takes top-level `composioApiKey` (write-only, never read back) and `composioIntegrationName`, or an existing Composio Code integration in `integration.config.composioIntegrationId` |
 
