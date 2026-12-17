@@ -31,6 +31,7 @@ import 'resources/triggers.dart';
 import 'resources/sms_notifications.dart';
 import 'resources/user_notification_preferences.dart';
 import 'resources/webhooks.dart';
+import '../core/realtime.dart';
 
 /// Default base URL for the public Norbix Hub host.
 const String kNorbixHubDefaultBaseUrl = 'https://hub.norbix.ai';
@@ -191,6 +192,21 @@ class NorbixHub {
       _transport.config = _transport.config.copyWith(apiKey: key);
 
   /// Replace the bearer token without rebuilding the client.
+  /// A realtime client on the Hub host with this client's credentials.
+  /// End-user apps use `NorbixApi.realtime()`.
+  NorbixRealtimeClient realtime({
+    List<String> channels = const [],
+    NorbixRealtimeReconnect reconnect = const NorbixRealtimeReconnect(),
+    SseConnector? connector,
+  }) =>
+      NorbixRealtimeClient(
+        requests: (path, method, query) =>
+            _transport.realtimeRequest(path, method: method, query: query),
+        channels: channels,
+        reconnect: reconnect,
+        connector: connector,
+      );
+
   void setBearerToken(String? token) =>
       _transport.config = _transport.config.copyWith(bearerToken: token);
 

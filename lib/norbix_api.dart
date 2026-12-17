@@ -15,6 +15,7 @@ export 'src/core/errors.dart';
 export 'src/core/expanded_reference.dart';
 export 'src/core/http_driver.dart';
 export 'src/core/pkce.dart';
+export 'src/core/realtime.dart';
 export 'src/core/resource.dart';
 export 'src/core/social.dart';
 export 'src/core/transport.dart';

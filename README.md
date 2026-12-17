@@ -777,6 +777,55 @@ be a map. A person who is already a contact keeps the choice they made before.
 The typed requests in `references/` (`SaveNewUser`, `FinishInvitationRequest`,
 Hub `ImportUserRowDto`) carry the same `marketingOptIn`.
 
+## Realtime events
+
+`api.realtime()` receives, live, the events a workflow `sse.publish` step or
+a trigger's SSE action sends to the signed-in user — no polling. It opens
+`/event-stream` on the project's API host with the user's token (read again
+at every connect, so a renewed token is used), keeps the subscription alive
+with heartbeats, and reconnects with backoff when the connection drops.
+
+```dart
+await api.auth.signIn(userName: 'olivia@example.com', password: password);
+
+final realtime = api.realtime();                 // this user's own events
+realtime.on('picture.progress', (event) {
+  // event.data: the step's mapped tokens + workflowId, runId, stepId
+  print(event.string('percent'));
+});
+realtime.onStatus((s) => print('realtime: $s')); // connecting, open, reconnecting, refused, closed
+await realtime.connect();                        // completes once the stream is open
+// …
+await realtime.close();
+```
+
+In Flutter, `realtime.events` is a broadcast `Stream`:
+
+```dart
+StreamBuilder<NorbixRealtimeEvent>(
+  stream: realtime.events.where((e) => e.name == 'picture.progress'),
+  builder: (context, snap) => LinearProgressIndicator(
+    value: (int.tryParse(snap.data?.string('percent') ?? '') ?? 0) / 100,
+  ),
+)
+```
+
+- `event.name` is the step's `eventName` (default `workflow.step.{stepId}`),
+  `event.data` the payload's `data` (mapped token values are text).
+  `event.notificationId` is set when the step had `persist: true`.
+- Events sent to one user (`ToCurrentUser`, `ToSpecifiedUsers`) need no
+  channel. To also receive `ToAll` events:
+  `api.realtime(channels: [NorbixRealtimeChannels.inApp(projectId)])`.
+- A 401 / 403 / 404 on connect is final: `connect()` throws a `NorbixError`
+  (the gateway's `code`), the status is `refused`, there is no retry. So is a
+  client with no session.
+- There is no replay: an event sent while the app was offline or in the
+  background is not sent again. When the status becomes `open`, read the
+  current state once.
+- Call `close()` when the screen goes away (`dispose`): the client runs
+  until then. Mobile platforms pause the connection in the background;
+  close on `paused` and `connect()` again on `resumed`.
+
 ## Errors
 
 ```dart
