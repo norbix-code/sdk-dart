@@ -4,6 +4,7 @@ import 'dart:io' show SocketException;
 import 'config.dart';
 import 'errors.dart';
 import 'http_driver.dart';
+import 'realtime.dart' show RealtimeRequest;
 
 /// The response header that carries a renewed bearer token (sessions).
 const String kNorbixSessionTokenHeader = 'norbix-session-token';
@@ -318,6 +319,31 @@ class Transport {
         ...?query,
       },
     );
+  }
+
+  /// A request for one of the realtime routes (`/event-stream`,
+  /// `/event-heartbeat`, `/event-unregister`; not versioned). Host,
+  /// credentials and the project / env / region headers come from the
+  /// config as it is NOW, like every call, so a renewed token is used on the
+  /// next connect and heartbeat.
+  RealtimeRequest realtimeRequest(String path,
+      {String method = 'GET', Map<String, String> query = const {}}) {
+    final hasToken =
+        (config.bearerToken?.isNotEmpty ?? false) || (config.apiKey?.isNotEmpty ?? false);
+    if (!hasToken) {
+      throw const NorbixError(
+        message:
+            'Not authenticated. Sign the user in (or set a bearer token) before opening the realtime stream.',
+        code: 'NORBIX_NOT_AUTHENTICATED',
+      );
+    }
+    final url = _resolveUrl(
+      route: path,
+      query: query.isEmpty ? null : query,
+      projectId: config.projectId ?? _pathDefault('projectId'),
+    );
+    final headers = _buildHeaders(null, null, null, null)..remove('content-type');
+    return RealtimeRequest(url, method, headers);
   }
 
   Uri _resolveUrl({

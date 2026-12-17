@@ -16,6 +16,7 @@ import 'resources/payments.dart';
 import 'resources/public_projects.dart';
 import 'resources/user_auth.dart';
 import 'resources/users.dart';
+import '../core/realtime.dart';
 
 /// Default base URL for the public Norbix Api host.
 const String kNorbixApiDefaultBaseUrl = 'https://api.norbix.ai';
@@ -113,6 +114,30 @@ class NorbixApi {
       _transport.config = _transport.config.copyWith(apiKey: key);
 
   /// Replace the bearer token without rebuilding the client.
+  /// A realtime client for the signed-in user: it receives the events a
+  /// workflow `sse.publish` step or a trigger's SSE action sends to this
+  /// user (and, with [NorbixRealtimeChannels.inApp] in [channels], the ones
+  /// sent to everyone). It uses this client's host and credentials as they
+  /// are at each connect, so sign the user in first.
+  ///
+  /// ```dart
+  /// final realtime = api.realtime();
+  /// realtime.on('picture.progress', (e) => print(e.string('percent')));
+  /// await realtime.connect();
+  /// ```
+  NorbixRealtimeClient realtime({
+    List<String> channels = const [],
+    NorbixRealtimeReconnect reconnect = const NorbixRealtimeReconnect(),
+    SseConnector? connector,
+  }) =>
+      NorbixRealtimeClient(
+        requests: (path, method, query) =>
+            _transport.realtimeRequest(path, method: method, query: query),
+        channels: channels,
+        reconnect: reconnect,
+        connector: connector,
+      );
+
   void setBearerToken(String? token) =>
       _transport.config = _transport.config.copyWith(bearerToken: token);
 
