@@ -377,13 +377,20 @@ class Transport {
     final uri = Uri.parse(fullUrl);
     if (query == null || query.isEmpty) return uri;
 
-    final filtered = <String, String>{};
+    // A list (`ids`, `statuses`, `tags`, …) goes out as one entry per item
+    // (`ids=a&ids=b`), the form the gateway reads; nulls in it are skipped.
+    final filtered = <String, Object>{};
     query.forEach((k, v) {
       if (v == null) return;
-      filtered[k] = '$v';
+      filtered[k] = v is Iterable
+          ? [
+              for (final item in v)
+                if (item != null) '$item'
+            ]
+          : '$v';
     });
     return uri.replace(queryParameters: {
-      ...uri.queryParameters,
+      ...uri.queryParametersAll,
       ...filtered,
     });
   }

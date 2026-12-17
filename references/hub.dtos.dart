@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-16 00:10:19
+Date: 2026-12-17 05:59:35
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -5117,9 +5117,6 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
     FunctionRefDto? functionRef;
 
     // @DataMember
-    String? runAsUserId;
-
-    // @DataMember
     CodeInvocationType? invocationType;
 
     // @DataMember
@@ -5137,13 +5134,12 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
     // @DataMember
     Map<String,String?>? meta;
 
-    TriggerActionCodeDto({this.functionRef,this.runAsUserId,this.invocationType,this.config,this.deliverySettings,this.functionId,this.activationCode,this.meta});
+    TriggerActionCodeDto({this.functionRef,this.invocationType,this.config,this.deliverySettings,this.functionId,this.activationCode,this.meta});
     TriggerActionCodeDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functionRef = JsonConverters.fromJson(json['functionRef'],'FunctionRefDto',context!);
-        runAsUserId = json['runAsUserId'];
         invocationType = JsonConverters.fromJson(json['invocationType'],'CodeInvocationType',context!);
         config = json['config'];
         deliverySettings = JsonConverters.fromJson(json['deliverySettings'],'CodeDeliverySettingsDto',context!);
@@ -5155,7 +5151,6 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'functionRef': JsonConverters.toJson(functionRef,'FunctionRefDto',context!),
-        'runAsUserId': runAsUserId,
         'invocationType': JsonConverters.toJson(invocationType,'CodeInvocationType',context!),
         'config': config,
         'deliverySettings': JsonConverters.toJson(deliverySettings,'CodeDeliverySettingsDto',context!),
@@ -5402,24 +5397,19 @@ class TriggerActionMarketplaceDto extends TriggerActionDto implements IConvertib
     // @DataMember
     Map<String,String?>? payload;
 
-    // @DataMember
-    String? runAsUserId;
-
-    TriggerActionMarketplaceDto({this.functionId="",this.payload,this.runAsUserId});
+    TriggerActionMarketplaceDto({this.functionId="",this.payload});
     TriggerActionMarketplaceDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functionId = json['functionId'] ?? "";
         payload = JsonConverters.toStringMap(json['payload']);
-        runAsUserId = json['runAsUserId'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'functionId': functionId,
         'payload': payload,
-        'runAsUserId': runAsUserId
     });
 
     getTypeName() => "TriggerActionMarketplaceDto";
@@ -19331,6 +19321,9 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
     String? apiHost;
 
     // @DataMember
+    DateTime? createdOn;
+
+    // @DataMember
     String? description;
 
     // @DataMember
@@ -19471,7 +19464,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
     // @DataMember
     int connections = 0;
 
-    ProjectDto({this.accountViewId="",this.projectStatus,this.isActive,this.viewId="",this.name="",this.uniqueName="",this.hostLabel,this.apiHost,this.description,this.marketingUrl,this.adminUrl,this.effectiveAdminUrl,this.defaultLanguage="",this.languages=const [],this.primaryRegion,this.additionalRegions,this.isMultiRegionEligible,this.brand,this.notificationSettings,this.allowedOrigins,this.emailClickTracking,this.environmentAdminUrls,this.defaultExecutionIdentities,this.adminPortalServiceUserId,this.membershipAuthenticationFlows,this.aiChat,this.legalTermsMarkdown,this.legalPrivacyMarkdown,this.environments=const [],this.environmentRanks=const {},this.database,this.email,this.ai,this.membership,this.logging,this.serverEvents,this.push,this.scheduler,this.code,this.files,this.payments,this.sms,this.databaseEnabled,this.emailEnabled,this.membershipEnabled,this.loggingEnabled,this.serverEventsEnabled,this.pushEnabled,this.schedulerEnabled,this.codeEnabled,this.filesEnabled,this.paymentsEnabled,this.smsEnabled,this.defaultLlmIntegrationViewId,this.connections=0});
+    ProjectDto({this.accountViewId="",this.projectStatus,this.isActive,this.viewId="",this.name="",this.uniqueName="",this.hostLabel,this.apiHost,this.createdOn,this.description,this.marketingUrl,this.adminUrl,this.effectiveAdminUrl,this.defaultLanguage="",this.languages=const [],this.primaryRegion,this.additionalRegions,this.isMultiRegionEligible,this.brand,this.notificationSettings,this.allowedOrigins,this.emailClickTracking,this.environmentAdminUrls,this.defaultExecutionIdentities,this.adminPortalServiceUserId,this.membershipAuthenticationFlows,this.aiChat,this.legalTermsMarkdown,this.legalPrivacyMarkdown,this.environments=const [],this.environmentRanks=const {},this.database,this.email,this.ai,this.membership,this.logging,this.serverEvents,this.push,this.scheduler,this.code,this.files,this.payments,this.sms,this.databaseEnabled,this.emailEnabled,this.membershipEnabled,this.loggingEnabled,this.serverEventsEnabled,this.pushEnabled,this.schedulerEnabled,this.codeEnabled,this.filesEnabled,this.paymentsEnabled,this.smsEnabled,this.defaultLlmIntegrationViewId,this.connections=0});
     ProjectDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -19483,6 +19476,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
         uniqueName = json['uniqueName'] ?? "";
         hostLabel = json['hostLabel'];
         apiHost = json['apiHost'];
+        createdOn = JsonConverters.fromJson(json['createdOn'],'DateTime',context!);
         description = json['description'];
         marketingUrl = json['marketingUrl'];
         adminUrl = json['adminUrl'];
@@ -19542,6 +19536,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
         'uniqueName': uniqueName,
         'hostLabel': hostLabel,
         'apiHost': apiHost,
+        'createdOn': JsonConverters.toJson(createdOn,'DateTime',context!),
         'description': description,
         'marketingUrl': marketingUrl,
         'adminUrl': adminUrl,
@@ -19614,6 +19609,9 @@ class ProjectListItemDto implements IConvertible
     String uniqueName = "";
 
     // @DataMember
+    DateTime? createdOn;
+
+    // @DataMember
     ProjectRegionDto? primaryRegion;
 
     // @DataMember
@@ -19631,7 +19629,7 @@ class ProjectListItemDto implements IConvertible
     // @DataMember
     String? iconEnv;
 
-    ProjectListItemDto({this.viewId="",this.isActive,this.projectStatus,this.name="",this.uniqueName="",this.primaryRegion,this.additionalRegions,this.modulesCount=0,this.usersCount=0,this.icon,this.iconEnv});
+    ProjectListItemDto({this.viewId="",this.isActive,this.projectStatus,this.name="",this.uniqueName="",this.createdOn,this.primaryRegion,this.additionalRegions,this.modulesCount=0,this.usersCount=0,this.icon,this.iconEnv});
     ProjectListItemDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -19640,6 +19638,7 @@ class ProjectListItemDto implements IConvertible
         projectStatus = JsonConverters.fromJson(json['projectStatus'],'ProjectStatus',context!);
         name = json['name'] ?? "";
         uniqueName = json['uniqueName'] ?? "";
+        createdOn = JsonConverters.fromJson(json['createdOn'],'DateTime',context!);
         primaryRegion = JsonConverters.fromJson(json['primaryRegion'],'ProjectRegionDto',context!);
         additionalRegions = JsonConverters.fromJson(json['additionalRegions'],'List<ProjectRegionDto>',context!);
         modulesCount = json['modulesCount'] ?? 0;
@@ -19655,6 +19654,7 @@ class ProjectListItemDto implements IConvertible
         'projectStatus': JsonConverters.toJson(projectStatus,'ProjectStatus',context!),
         'name': name,
         'uniqueName': uniqueName,
+        'createdOn': JsonConverters.toJson(createdOn,'DateTime',context!),
         'primaryRegion': JsonConverters.toJson(primaryRegion,'ProjectRegionDto',context!),
         'additionalRegions': JsonConverters.toJson(additionalRegions,'List<ProjectRegionDto>',context!),
         'modulesCount': modulesCount,
@@ -20384,12 +20384,13 @@ class AuthDto implements IBindableContract, IConvertible
     List<String>? roles;
     List<String>? pushDevices;
     List<String>? tags;
+    String? provider;
     AuthStatus? status;
     DateTime? createdOn;
     DateTime? modifiedOn;
     String? credentialVersion;
 
-    AuthDto({this.id="",this.type,this.email,this.userName,this.registration,this.login,this.generalInfo,this.roles,this.pushDevices,this.tags,this.status,this.createdOn,this.modifiedOn,this.credentialVersion});
+    AuthDto({this.id="",this.type,this.email,this.userName,this.registration,this.login,this.generalInfo,this.roles,this.pushDevices,this.tags,this.provider,this.status,this.createdOn,this.modifiedOn,this.credentialVersion});
     AuthDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -20403,6 +20404,7 @@ class AuthDto implements IBindableContract, IConvertible
         roles = JsonConverters.fromJson(json['roles'],'List<String>',context!);
         pushDevices = JsonConverters.fromJson(json['pushDevices'],'List<String>',context!);
         tags = JsonConverters.fromJson(json['tags'],'List<String>',context!);
+        provider = json['provider'];
         status = JsonConverters.fromJson(json['status'],'AuthStatus',context!);
         createdOn = JsonConverters.fromJson(json['createdOn'],'DateTime',context!) ?? DateTime(0);
         modifiedOn = JsonConverters.fromJson(json['modifiedOn'],'DateTime',context!) ?? DateTime(0);
@@ -20421,6 +20423,7 @@ class AuthDto implements IBindableContract, IConvertible
         'roles': JsonConverters.toJson(roles,'List<String>',context!),
         'pushDevices': JsonConverters.toJson(pushDevices,'List<String>',context!),
         'tags': JsonConverters.toJson(tags,'List<String>',context!),
+        'provider': provider,
         'status': JsonConverters.toJson(status,'AuthStatus',context!),
         'createdOn': JsonConverters.toJson(createdOn,'DateTime',context!),
         'modifiedOn': JsonConverters.toJson(modifiedOn,'DateTime',context!),
@@ -25437,6 +25440,12 @@ class MarketplaceFunctionRunDto implements IConvertible
     String? error;
 
     // @DataMember
+    String? errorCode;
+
+    // @DataMember
+    String? errorText;
+
+    // @DataMember
     String? vendorRequestId;
 
     // @DataMember
@@ -25460,7 +25469,7 @@ class MarketplaceFunctionRunDto implements IConvertible
     // @DataMember
     String? toolName;
 
-    MarketplaceFunctionRunDto({this.firedAt,this.event="",this.source="",this.functionId="",this.runAsUserId,this.succeeded,this.status,this.durationMs,this.error,this.vendorRequestId,this.correlationId,this.hasDetails,this.triggerId,this.taskId,this.input,this.integrationId,this.toolName});
+    MarketplaceFunctionRunDto({this.firedAt,this.event="",this.source="",this.functionId="",this.runAsUserId,this.succeeded,this.status,this.durationMs,this.error,this.errorCode,this.errorText,this.vendorRequestId,this.correlationId,this.hasDetails,this.triggerId,this.taskId,this.input,this.integrationId,this.toolName});
     MarketplaceFunctionRunDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -25473,6 +25482,8 @@ class MarketplaceFunctionRunDto implements IConvertible
         status = json['status'];
         durationMs = json['durationMs'];
         error = json['error'];
+        errorCode = json['errorCode'];
+        errorText = json['errorText'];
         vendorRequestId = json['vendorRequestId'];
         correlationId = json['correlationId'];
         hasDetails = json['hasDetails'];
@@ -25494,6 +25505,8 @@ class MarketplaceFunctionRunDto implements IConvertible
         'status': status,
         'durationMs': durationMs,
         'error': error,
+        'errorCode': errorCode,
+        'errorText': errorText,
         'vendorRequestId': vendorRequestId,
         'correlationId': correlationId,
         'hasDetails': hasDetails,
@@ -29559,9 +29572,12 @@ class EmailCampaignDto extends CampaignDto implements IConvertible
     String? testOfIntegrationId;
 
     // @DataMember
+    String? transactionalKind;
+
+    // @DataMember
     bool? templateIsSystem;
 
-    EmailCampaignDto({this.deliverySettings,this.template,this.validationIntegrationId,this.attachmentFileIds,this.testOfIntegrationId,this.templateIsSystem});
+    EmailCampaignDto({this.deliverySettings,this.template,this.validationIntegrationId,this.attachmentFileIds,this.testOfIntegrationId,this.transactionalKind,this.templateIsSystem});
     EmailCampaignDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -29571,6 +29587,7 @@ class EmailCampaignDto extends CampaignDto implements IConvertible
         validationIntegrationId = json['validationIntegrationId'];
         attachmentFileIds = JsonConverters.fromJson(json['attachmentFileIds'],'List<String>',context!);
         testOfIntegrationId = json['testOfIntegrationId'];
+        transactionalKind = json['transactionalKind'];
         templateIsSystem = json['templateIsSystem'];
         return this;
     }
@@ -29581,6 +29598,7 @@ class EmailCampaignDto extends CampaignDto implements IConvertible
         'validationIntegrationId': validationIntegrationId,
         'attachmentFileIds': JsonConverters.toJson(attachmentFileIds,'List<String>',context!),
         'testOfIntegrationId': testOfIntegrationId,
+        'transactionalKind': transactionalKind,
         'templateIsSystem': templateIsSystem
     });
 
@@ -29621,7 +29639,10 @@ class EmailCampaignListProjection implements IConvertible
     // @DataMember
     String? testOfIntegrationId;
 
-    EmailCampaignListProjection({this.viewId="",this.templateName="",this.templateId="",this.integrationId,this.language="",this.strategy="",this.latestStatus,this.createdOn,this.outcome,this.testOfIntegrationId});
+    // @DataMember
+    String? transactionalKind;
+
+    EmailCampaignListProjection({this.viewId="",this.templateName="",this.templateId="",this.integrationId,this.language="",this.strategy="",this.latestStatus,this.createdOn,this.outcome,this.testOfIntegrationId,this.transactionalKind});
     EmailCampaignListProjection.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -29635,6 +29656,7 @@ class EmailCampaignListProjection implements IConvertible
         createdOn = JsonConverters.fromJson(json['createdOn'],'DateTime',context!) ?? DateTime(0);
         outcome = JsonConverters.fromJson(json['outcome'],'CampaignOutcomeDto',context!);
         testOfIntegrationId = json['testOfIntegrationId'];
+        transactionalKind = json['transactionalKind'];
         return this;
     }
 
@@ -29648,7 +29670,8 @@ class EmailCampaignListProjection implements IConvertible
         'latestStatus': JsonConverters.toJson(latestStatus,'CampaignStatus',context!),
         'createdOn': JsonConverters.toJson(createdOn,'DateTime',context!),
         'outcome': JsonConverters.toJson(outcome,'CampaignOutcomeDto',context!),
-        'testOfIntegrationId': testOfIntegrationId
+        'testOfIntegrationId': testOfIntegrationId,
+        'transactionalKind': transactionalKind
     };
 
     getTypeName() => "EmailCampaignListProjection";
@@ -30261,7 +30284,16 @@ class EmailCampaignBatchNotificationDto extends CampaignBatchNotificationDto imp
     // @DataMember
     String? transactionalKind;
 
-    EmailCampaignBatchNotificationDto({this.subject,this.recipients,this.removedRecipients,this.content,this.attachments,this.transactionalKind});
+    // @DataMember
+    String? templateId;
+
+    // @DataMember
+    String? templateName;
+
+    // @DataMember
+    String? env;
+
+    EmailCampaignBatchNotificationDto({this.subject,this.recipients,this.removedRecipients,this.content,this.attachments,this.transactionalKind,this.templateId,this.templateName,this.env});
     EmailCampaignBatchNotificationDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -30272,6 +30304,9 @@ class EmailCampaignBatchNotificationDto extends CampaignBatchNotificationDto imp
         content = JsonConverters.fromJson(json['content'],'EmailMessageContentDto',context!);
         attachments = JsonConverters.fromJson(json['attachments'],'List<SentAttachmentDto>',context!);
         transactionalKind = json['transactionalKind'];
+        templateId = json['templateId'];
+        templateName = json['templateName'];
+        env = json['env'];
         return this;
     }
 
@@ -30281,7 +30316,10 @@ class EmailCampaignBatchNotificationDto extends CampaignBatchNotificationDto imp
         'removedRecipients': JsonConverters.toJson(removedRecipients,'List<RemovedRecipientDto>',context!),
         'content': JsonConverters.toJson(content,'EmailMessageContentDto',context!),
         'attachments': JsonConverters.toJson(attachments,'List<SentAttachmentDto>',context!),
-        'transactionalKind': transactionalKind
+        'transactionalKind': transactionalKind,
+        'templateId': templateId,
+        'templateName': templateName,
+        'env': env
     });
 
     getTypeName() => "EmailCampaignBatchNotificationDto";
@@ -60443,7 +60481,13 @@ class GetAllContacts extends CodeMashRequestBase implements IReturn<GetAllContac
     // @ApiMember(Description="Contact tags; the contact carries any of them.")
     List<String>? tags;
 
-    GetAllContacts({this.startingAfter,this.pageSize,this.search,this.email,this.userName,this.statuses,this.types,this.roleNames,this.tags});
+    /**
+    * Exact contact ids (ct_…) or login ids (usr_…), at most 200: the contacts with any of them, with their names. Use it to show a name next to the usr_… ids of runs or per-user folders in one call; set pageSize to the number of ids.
+    */
+    // @ApiMember(Description="Exact contact ids (ct_…) or login ids (usr_…), at most 200: the contacts with any of them, with their names. Use it to show a name next to the usr_… ids of runs or per-user folders in one call; set pageSize to the number of ids.")
+    List<String>? ids;
+
+    GetAllContacts({this.startingAfter,this.pageSize,this.search,this.email,this.userName,this.statuses,this.types,this.roleNames,this.tags,this.ids});
     GetAllContacts.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -60457,6 +60501,7 @@ class GetAllContacts extends CodeMashRequestBase implements IReturn<GetAllContac
         types = JsonConverters.fromJson(json['types'],'List<String>',context!);
         roleNames = JsonConverters.fromJson(json['roleNames'],'List<String>',context!);
         tags = JsonConverters.fromJson(json['tags'],'List<String>',context!);
+        ids = JsonConverters.fromJson(json['ids'],'List<String>',context!);
         return this;
     }
 
@@ -60469,7 +60514,8 @@ class GetAllContacts extends CodeMashRequestBase implements IReturn<GetAllContac
         'statuses': JsonConverters.toJson(statuses,'List<String>',context!),
         'types': JsonConverters.toJson(types,'List<String>',context!),
         'roleNames': JsonConverters.toJson(roleNames,'List<String>',context!),
-        'tags': JsonConverters.toJson(tags,'List<String>',context!)
+        'tags': JsonConverters.toJson(tags,'List<String>',context!),
+        'ids': JsonConverters.toJson(ids,'List<String>',context!)
     });
 
     createResponse() => GetAllContactsResponse();
