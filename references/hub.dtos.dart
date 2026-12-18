@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-17 10:02:25
+Date: 2026-12-18 13:16:26
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -4818,6 +4818,8 @@ enum SystemEmailTemplateTheme
     Text,
     Branded,
     Creative,
+    Modern,
+    Midnight,
 }
 
 // @DataContract
@@ -5316,25 +5318,53 @@ class TriggerActionSmsDto extends TriggerActionDto implements IConvertible
 // @DataContract
 class SseDeliverySettingsDto implements IConvertible
 {
+    /**
+    * Who receives the event. 'ToCurrentUser' (default): the user the event is about — in a trigger the user who caused the event; in a workflow step the trigger's user, else the workflow's execution identity (a run started by a queue, a schedule or another workflow has no signed-in user, so use ToSpecifiedUsers there). 'ToSpecifiedUsers': the users in userAuthIds. 'ToAll': every app user connected to the project's in-app channel (project:{projectId}:inapp), never stored in the bell.
+    */
     // @DataMember
+    // @ApiMember(Description="Who receives the event. 'ToCurrentUser' (default): the user the event is about — in a trigger the user who caused the event; in a workflow step the trigger's user, else the workflow's execution identity (a run started by a queue, a schedule or another workflow has no signed-in user, so use ToSpecifiedUsers there). 'ToSpecifiedUsers': the users in userAuthIds. 'ToAll': every app user connected to the project's in-app channel (project:{projectId}:inapp), never stored in the bell.")
     String audience = "";
 
+    /**
+    * ToSpecifiedUsers only (required then): the users to reach, as user ids (usr_…). In a workflow step an entry may be a whole @Model.* binding — e.g. @Model.Request.userId or @Model.Steps.<id>.Output.userId — rendered when the step runs; a rendered value may be a comma list. A rendered value that is not a user id reaches no one and is listed in the step output's 'skipped'; when none is a user id the step fails (audience-invalid).
+    */
     // @DataMember
+    // @ApiMember(Description="ToSpecifiedUsers only (required then): the users to reach, as user ids (usr_…). In a workflow step an entry may be a whole @Model.* binding — e.g. @Model.Request.userId or @Model.Steps.<id>.Output.userId — rendered when the step runs; a rendered value may be a comma list. A rendered value that is not a user id reaches no one and is listed in the step output's 'skipped'; when none is a user id the step fails (audience-invalid).")
     List<String>? userAuthIds;
 
+    /**
+    * The event name the app listens for (dotted, e.g. picture.progress). Default in a workflow step: workflow.step.{stepId}. The app receives it as the envelope's eventName (SDK: on("picture.progress", …)).
+    */
     // @DataMember
+    // @ApiMember(Description="The event name the app listens for (dotted, e.g. picture.progress). Default in a workflow step: workflow.step.{stepId}. The app receives it as the envelope's eventName (SDK: on(\"picture.progress\", …)).")
     String? eventName;
 
+    /**
+    * The payload's 'type' the app switches on. Default: event.
+    */
     // @DataMember
+    // @ApiMember(Description="The payload's 'type' the app switches on. Default: event.")
     String? payloadType;
 
+    /**
+    * Reserved: not applied yet. Put the values the app needs in mappedTokens.
+    */
     // @DataMember
+    // @ApiMember(Description="Reserved: not applied yet. Put the values the app needs in mappedTokens.")
     String? payloadTemplate;
 
+    /**
+    * Also store the event in each recipient's notification inbox (the bell); the live copy then carries notificationId. Only for ToCurrentUser / ToSpecifiedUsers: a ToAll event is live only. Default false.
+    */
     // @DataMember
+    // @ApiMember(Description="Also store the event in each recipient's notification inbox (the bell); the live copy then carries notificationId. Only for ToCurrentUser / ToSpecifiedUsers: a ToAll event is live only. Default false.")
     bool? persist;
 
+    /**
+    * The values sent to the app: each { key, value, resolver: "NotSet" } (resolver is required) becomes payload.data.<key>, as text. A value may hold @Model.* bindings (rendered when the step runs). What the app receives: { channel: 'inapp', eventName, projectId, notificationId (persist only), createdAtUtc, payload: { type, data } }; a workflow step's data also has workflowId, runId and stepId; a trigger's data has sourceEvent.
+    */
     // @DataMember
+    // @ApiMember(Description="The values sent to the app: each { key, value, resolver: \"NotSet\" } (resolver is required) becomes payload.data.<key>, as text. A value may hold @Model.* bindings (rendered when the step runs). What the app receives: { channel: 'inapp', eventName, projectId, notificationId (persist only), createdAtUtc, payload: { type, data } }; a workflow step's data also has workflowId, runId and stepId; a trigger's data has sourceEvent.")
     List<TokenMappingDto>? mappedTokens;
 
     SseDeliverySettingsDto({this.audience="",this.userAuthIds,this.eventName,this.payloadType,this.payloadTemplate,this.persist,this.mappedTokens});
@@ -29839,17 +29869,27 @@ class EmailCampaignBatchDto extends CampaignBatchDto implements IConvertible
     // @DataMember
     EmailRecipientsDto? recipients;
 
-    EmailCampaignBatchDto({this.recipients});
+    // @DataMember
+    int? messageCount;
+
+    // @DataMember
+    DateTime? lastMessageOn;
+
+    EmailCampaignBatchDto({this.recipients,this.messageCount,this.lastMessageOn});
     EmailCampaignBatchDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         recipients = JsonConverters.fromJson(json['recipients'],'EmailRecipientsDto',context!);
+        messageCount = json['messageCount'];
+        lastMessageOn = JsonConverters.fromJson(json['lastMessageOn'],'DateTime',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'recipients': JsonConverters.toJson(recipients,'EmailRecipientsDto',context!)
+        'recipients': JsonConverters.toJson(recipients,'EmailRecipientsDto',context!),
+        'messageCount': messageCount,
+        'lastMessageOn': JsonConverters.toJson(lastMessageOn,'DateTime',context!)
     });
 
     getTypeName() => "EmailCampaignBatchDto";
