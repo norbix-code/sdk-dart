@@ -187,9 +187,10 @@ class NorbixHub {
   /// or by passing a new [NorbixConfig] at construction time.
   NorbixConfig get config => _transport.config;
 
-  /// Replace the API key without rebuilding the client.
-  void setApiKey(String? key) =>
-      _transport.config = _transport.config.copyWith(apiKey: key);
+  /// Replace the API key without rebuilding the client. Null or empty clears
+  /// it. After a sign-out (`setBearerToken(null)`) this is what makes the
+  /// client use a key again.
+  void setApiKey(String? key) => _transport.setApiKey(key);
 
   /// Replace the bearer token without rebuilding the client.
   /// A realtime client on the Hub host with this client's credentials.
@@ -207,8 +208,12 @@ class NorbixHub {
         connector: connector,
       );
 
-  void setBearerToken(String? token) =>
-      _transport.config = _transport.config.copyWith(bearerToken: token);
+  /// Null or empty clears the token. Clearing a token the client held is a
+  /// sign-out: the client does not fall back to its API key (from the config
+  /// or `NORBIX_*_API_KEY`); calls go out with no credentials until a new
+  /// token, a sign-in or [setApiKey]. A client that never held a token is not
+  /// changed.
+  void setBearerToken(String? token) => _transport.setBearerToken(token);
 
   /// Replace the entire configuration. Useful for switching environments
   /// (staging <-> production) at runtime. A `projectId` / `accountId` on the
