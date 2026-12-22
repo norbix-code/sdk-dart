@@ -87,6 +87,27 @@ final api = NorbixApi.fromEnv();   // reads NORBIX_API_*
 final hub = NorbixHub.fromEnv();   // reads NORBIX_HUB_*
 ```
 
+### Signing a person out
+
+A server app often has an API key (in the config or in `NORBIX_API_KEY`)
+and also builds a client for one person with that person's bearer token.
+To sign the person out, clear the token:
+
+```dart
+api.setBearerToken(null);          // '' does the same
+```
+
+- A client that held a person's token does **not** fall back to the API key
+  after this. Its calls go out with no credentials (the gateway answers
+  "not signed in"), and `realtime()` refuses to connect with
+  `NORBIX_NOT_AUTHENTICATED`. Open calls such as `auth.signIn` still work.
+- To use a key on that client again, set it: `api.setApiKey('nbx_...')`.
+  `setBearerToken(token)` and `auth.signIn` work as before.
+- A client that never held a token is not changed: a key client stays a key
+  client.
+- `api.config.apiKey` still shows the key after a sign-out; it is just not
+  sent.
+
 ### Project and account
 
 The gateway reads the caller's project **only** from the

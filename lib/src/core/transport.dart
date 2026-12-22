@@ -13,11 +13,12 @@ const String kNorbixSessionTokenHeader = 'norbix-session-token';
 /// this directly — the per-host clients (`NorbixApi`, `NorbixHub`) own one.
 class Transport {
   Transport({
-    required this.config,
+    required NorbixConfig config,
     HttpDriver? driver,
     Map<String, Object?>? defaultPathParams,
     this.projectHosts = true,
-  })  : _driver = driver ?? HttpClientDriver(),
+  })  : _config = config,
+        _driver = driver ?? HttpClientDriver(),
         defaultPathParams = {...?defaultPathParams};
 
   /// Whether a project's calls go to its own host ([projectApiBaseUrl]). On
@@ -27,7 +28,49 @@ class Transport {
 
   /// Mutable so credentials can be rotated at runtime via
   /// `client.setApiKey(...)` without rebuilding the Transport.
-  NorbixConfig config;
+  ///
+  /// A new config that drops a bearer token the client held is a sign-out:
+  /// from then on the API key is not sent either (a signed-out person must
+  /// not go on with the server's key), until [setApiKey] gives a key again
+  /// or the new config carries another key. A client that never held a token
+  /// is not changed.
+  NorbixConfig get config => _config;
+  set config(NorbixConfig next) {
+    final nextKey = next.apiKey ?? '';
+    if (_hasText(_config.bearerToken) && !_hasText(next.bearerToken)) {
+      _keyBlocked = true;
+    }
+    if (nextKey.isNotEmpty && nextKey != (_config.apiKey ?? '')) {
+      _keyBlocked = false;
+    }
+    _config = next;
+  }
+
+  NorbixConfig _config;
+
+  /// True after a sign-out: the API key does not stand in for the missing
+  /// bearer token. Cleared by [setApiKey] and by a config with another key.
+  bool _keyBlocked = false;
+
+  /// Replace the bearer token. Null or empty clears it; clearing a token the
+  /// client held is a sign-out (see [config]).
+  void setBearerToken(String? token) =>
+      config = _config.copyWith(bearerToken: token ?? '');
+
+  /// Replace the API key (null or empty clears it) and allow a key again
+  /// after a sign-out.
+  void setApiKey(String? key) {
+    _config = _config.copyWith(apiKey: key ?? '');
+    _keyBlocked = false;
+  }
+
+  /// The API key a call may send when there is no bearer token: none for a
+  /// signed-out person.
+  String? get _usableApiKey =>
+      !_keyBlocked && _hasText(_config.apiKey) ? _config.apiKey : null;
+
+  static bool _hasText(String? value) => value != null && value.isNotEmpty;
+
   final HttpDriver _driver;
   final Map<String, Object?> defaultPathParams;
 
@@ -328,8 +371,7 @@ class Transport {
   /// next connect and heartbeat.
   RealtimeRequest realtimeRequest(String path,
       {String method = 'GET', Map<String, String> query = const {}}) {
-    final hasToken =
-        (config.bearerToken?.isNotEmpty ?? false) || (config.apiKey?.isNotEmpty ?? false);
+    final hasToken = _hasText(config.bearerToken) || _usableApiKey != null;
     if (!hasToken) {
       throw const NorbixError(
         message:
@@ -342,7 +384,8 @@ class Transport {
       query: query.isEmpty ? null : query,
       projectId: config.projectId ?? _pathDefault('projectId'),
     );
-    final headers = _buildHeaders(null, null, null, null)..remove('content-type');
+    final headers = _buildHeaders(null, null, null, null)
+      ..remove('content-type');
     return RealtimeRequest(url, method, headers);
   }
 
@@ -441,8 +484,9 @@ class Transport {
       out.remove('x-api-key');
     } else if (config.bearerToken != null && config.bearerToken!.isNotEmpty) {
       out['authorization'] = 'Bearer ${config.bearerToken}';
-    } else if (config.apiKey != null && config.apiKey!.isNotEmpty) {
-      out['x-api-key'] = config.apiKey!;
+    } else if (_usableApiKey != null) {
+      // Never for a signed-out person: see [config].
+      out['x-api-key'] = _usableApiKey!;
     }
     // Environment selector: per-call override wins over the client default.
     // 'PROD' is the backend default, so the header is omitted for it.
