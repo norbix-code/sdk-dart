@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-17 05:59:35
+Date: 2026-12-22 12:47:56
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -5953,17 +5953,27 @@ class EmailCampaignBatchDto extends CampaignBatchDto implements IConvertible
     // @DataMember
     EmailRecipientsDto? recipients;
 
-    EmailCampaignBatchDto({this.recipients});
+    // @DataMember
+    int? messageCount;
+
+    // @DataMember
+    DateTime? lastMessageOn;
+
+    EmailCampaignBatchDto({this.recipients,this.messageCount,this.lastMessageOn});
     EmailCampaignBatchDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         recipients = JsonConverters.fromJson(json['recipients'],'EmailRecipientsDto',context!);
+        messageCount = json['messageCount'];
+        lastMessageOn = JsonConverters.fromJson(json['lastMessageOn'],'DateTime',context!);
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'recipients': JsonConverters.toJson(recipients,'EmailRecipientsDto',context!)
+        'recipients': JsonConverters.toJson(recipients,'EmailRecipientsDto',context!),
+        'messageCount': messageCount,
+        'lastMessageOn': JsonConverters.toJson(lastMessageOn,'DateTime',context!)
     });
 
     getTypeName() => "EmailCampaignBatchDto";
@@ -16906,9 +16916,9 @@ class RequestFileUploadLink extends CodeMashRequestBase implements IReturn<Reque
     String fileContentType = "";
 
     /**
-    * Optional. How long the link works, in seconds (default 15 minutes).
+    * Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).
     */
-    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).")
     int? expirationSeconds;
 
     RequestFileUploadLink({this.filesIntegrationId="",this.path="",this.fileContentType="",this.expirationSeconds});

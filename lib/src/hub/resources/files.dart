@@ -374,4 +374,23 @@ class FilesResource extends Resource {
       pathParams: null,
     );
   }
+
+  /// `PATCH /{version}/files/settings/max-upload-size`
+  ///
+  /// Sets the biggest file the project accepts, for every environment. Body: `maxUploadSizeMb` (required, 1 to 5120).
+  /// A bigger upload is refused when it is committed (`CM-ERRORS-FILES-035`), and an import from a link stops at the limit.
+  /// The current value is `maxUploadSizeMb` on the project; none means 500. Answers an empty response.
+  Future<Object?> updateFilesMaxUploadSize(
+      {Map<String, Object?>? query,
+      Object? body,
+      Map<String, String>? headers}) {
+    return transport.send(
+      route: '/{version}/files/settings/max-upload-size',
+      method: 'PATCH',
+      query: query,
+      body: body,
+      headers: headers,
+      pathParams: null,
+    );
+  }
 }
