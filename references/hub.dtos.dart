@@ -1,5 +1,5 @@
 /* Options:
-Date: 2026-12-18 13:16:26
+Date: 2026-12-22 12:47:56
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -2496,6 +2496,12 @@ class GoogleInAppPaymentIntegrationRequest extends PaymentIntegrationRequest imp
     CloudAuthMode? authMode;
 
     String webhookPackageName = "";
+    /**
+    * Required: the email of the service account the Pub/Sub push subscription uses for authentication (…gserviceaccount.com). Norbix accepts a notification only when its token was signed for this account and its audience is the integration's webhook URL. It may differ from serviceAccountEmail, which reads Google Play.
+    */
+    // @ApiMember(Description="Required: the email of the service account the Pub/Sub push subscription uses for authentication (…gserviceaccount.com). Norbix accepts a notification only when its token was signed for this account and its audience is the integration's webhook URL. It may differ from serviceAccountEmail, which reads Google Play.")
+    String pushServiceAccountEmail = "";
+
     String? merchantId;
     String? merchantName;
     String? gateway;
@@ -2542,7 +2548,7 @@ class GoogleInAppPaymentIntegrationRequest extends PaymentIntegrationRequest imp
     // @ApiMember(Description="Re-save only: true removes the saved key or token. An empty privateKeyOrToken keeps the saved one (review batch 3, D3).")
     bool? removePrivateKeyOrToken;
 
-    GoogleInAppPaymentIntegrationRequest({this.provider,this.authMode,this.webhookPackageName="",this.merchantId,this.merchantName,this.gateway,this.projectNumber,this.poolId,this.providerId,this.serviceAccountEmail,this.privateKeyOrToken,this.gatewayMerchantId,this.acceptKeyRisk,this.removePrivateKeyOrToken});
+    GoogleInAppPaymentIntegrationRequest({this.provider,this.authMode,this.webhookPackageName="",this.pushServiceAccountEmail="",this.merchantId,this.merchantName,this.gateway,this.projectNumber,this.poolId,this.providerId,this.serviceAccountEmail,this.privateKeyOrToken,this.gatewayMerchantId,this.acceptKeyRisk,this.removePrivateKeyOrToken});
     GoogleInAppPaymentIntegrationRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -2550,6 +2556,7 @@ class GoogleInAppPaymentIntegrationRequest extends PaymentIntegrationRequest imp
         provider = JsonConverters.fromJson(json['provider'],'PaymentGatewayPlatform',context!);
         authMode = JsonConverters.fromJson(json['authMode'],'CloudAuthMode',context!);
         webhookPackageName = json['webhookPackageName'] ?? "";
+        pushServiceAccountEmail = json['pushServiceAccountEmail'] ?? "";
         merchantId = json['merchantId'];
         merchantName = json['merchantName'];
         gateway = json['gateway'];
@@ -2568,6 +2575,7 @@ class GoogleInAppPaymentIntegrationRequest extends PaymentIntegrationRequest imp
         'provider': JsonConverters.toJson(provider,'PaymentGatewayPlatform',context!),
         'authMode': JsonConverters.toJson(authMode,'CloudAuthMode',context!),
         'webhookPackageName': webhookPackageName,
+        'pushServiceAccountEmail': pushServiceAccountEmail,
         'merchantId': merchantId,
         'merchantName': merchantName,
         'gateway': gateway,
@@ -5119,6 +5127,9 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
     FunctionRefDto? functionRef;
 
     // @DataMember
+    String? runAsUserId;
+
+    // @DataMember
     CodeInvocationType? invocationType;
 
     // @DataMember
@@ -5136,12 +5147,13 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
     // @DataMember
     Map<String,String?>? meta;
 
-    TriggerActionCodeDto({this.functionRef,this.invocationType,this.config,this.deliverySettings,this.functionId,this.activationCode,this.meta});
+    TriggerActionCodeDto({this.functionRef,this.runAsUserId,this.invocationType,this.config,this.deliverySettings,this.functionId,this.activationCode,this.meta});
     TriggerActionCodeDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functionRef = JsonConverters.fromJson(json['functionRef'],'FunctionRefDto',context!);
+        runAsUserId = json['runAsUserId'];
         invocationType = JsonConverters.fromJson(json['invocationType'],'CodeInvocationType',context!);
         config = json['config'];
         deliverySettings = JsonConverters.fromJson(json['deliverySettings'],'CodeDeliverySettingsDto',context!);
@@ -5153,6 +5165,7 @@ class TriggerActionCodeDto extends TriggerActionDto implements IConvertible
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'functionRef': JsonConverters.toJson(functionRef,'FunctionRefDto',context!),
+        'runAsUserId': runAsUserId,
         'invocationType': JsonConverters.toJson(invocationType,'CodeInvocationType',context!),
         'config': config,
         'deliverySettings': JsonConverters.toJson(deliverySettings,'CodeDeliverySettingsDto',context!),
@@ -5427,19 +5440,24 @@ class TriggerActionMarketplaceDto extends TriggerActionDto implements IConvertib
     // @DataMember
     Map<String,String?>? payload;
 
-    TriggerActionMarketplaceDto({this.functionId="",this.payload});
+    // @DataMember
+    String? runAsUserId;
+
+    TriggerActionMarketplaceDto({this.functionId="",this.payload,this.runAsUserId});
     TriggerActionMarketplaceDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         functionId = json['functionId'] ?? "";
         payload = JsonConverters.toStringMap(json['payload']);
+        runAsUserId = json['runAsUserId'];
         return this;
     }
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'functionId': functionId,
         'payload': payload,
+        'runAsUserId': runAsUserId
     });
 
     getTypeName() => "TriggerActionMarketplaceDto";
@@ -7028,6 +7046,7 @@ class AppleInAppPaymentIntegrationDto extends PaymentsIntegrationDto implements 
 class GoogleInAppPaymentIntegrationDto extends PaymentsIntegrationDto implements IConvertible
 {
     String? webhookPackageName;
+    String? pushServiceAccountEmail;
     String? merchantId;
     String? merchantName;
     String? gateway;
@@ -7038,12 +7057,13 @@ class GoogleInAppPaymentIntegrationDto extends PaymentsIntegrationDto implements
     String? providerId;
     String? serviceAccountEmail;
 
-    GoogleInAppPaymentIntegrationDto({this.webhookPackageName,this.merchantId,this.merchantName,this.gateway,this.gatewayMerchantId,this.authMode,this.projectNumber,this.poolId,this.providerId,this.serviceAccountEmail});
+    GoogleInAppPaymentIntegrationDto({this.webhookPackageName,this.pushServiceAccountEmail,this.merchantId,this.merchantName,this.gateway,this.gatewayMerchantId,this.authMode,this.projectNumber,this.poolId,this.providerId,this.serviceAccountEmail});
     GoogleInAppPaymentIntegrationDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
         super.fromMap(json);
         webhookPackageName = json['webhookPackageName'];
+        pushServiceAccountEmail = json['pushServiceAccountEmail'];
         merchantId = json['merchantId'];
         merchantName = json['merchantName'];
         gateway = json['gateway'];
@@ -7058,6 +7078,7 @@ class GoogleInAppPaymentIntegrationDto extends PaymentsIntegrationDto implements
 
     Map<String, dynamic> toJson() => super.toJson()..addAll({
         'webhookPackageName': webhookPackageName,
+        'pushServiceAccountEmail': pushServiceAccountEmail,
         'merchantId': merchantId,
         'merchantName': merchantName,
         'gateway': gateway,
@@ -15105,10 +15126,10 @@ class WorkflowStepDto implements IConvertible
     String id = "";
 
     /**
-    * email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach
+    * email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach | files.delete
     */
     // @DataMember
-    // @ApiMember(Description="email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach", IsRequired=true)
+    // @ApiMember(Description="email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach | files.delete", IsRequired=true)
     String kind = "";
 
     // @DataMember
@@ -19393,6 +19414,9 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
     bool? emailClickTracking;
 
     // @DataMember
+    int? maxUploadSizeMb;
+
+    // @DataMember
     List<ProjectEnvironmentAdminUrlDto>? environmentAdminUrls;
 
     // @DataMember
@@ -19494,7 +19518,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
     // @DataMember
     int connections = 0;
 
-    ProjectDto({this.accountViewId="",this.projectStatus,this.isActive,this.viewId="",this.name="",this.uniqueName="",this.hostLabel,this.apiHost,this.createdOn,this.description,this.marketingUrl,this.adminUrl,this.effectiveAdminUrl,this.defaultLanguage="",this.languages=const [],this.primaryRegion,this.additionalRegions,this.isMultiRegionEligible,this.brand,this.notificationSettings,this.allowedOrigins,this.emailClickTracking,this.environmentAdminUrls,this.defaultExecutionIdentities,this.adminPortalServiceUserId,this.membershipAuthenticationFlows,this.aiChat,this.legalTermsMarkdown,this.legalPrivacyMarkdown,this.environments=const [],this.environmentRanks=const {},this.database,this.email,this.ai,this.membership,this.logging,this.serverEvents,this.push,this.scheduler,this.code,this.files,this.payments,this.sms,this.databaseEnabled,this.emailEnabled,this.membershipEnabled,this.loggingEnabled,this.serverEventsEnabled,this.pushEnabled,this.schedulerEnabled,this.codeEnabled,this.filesEnabled,this.paymentsEnabled,this.smsEnabled,this.defaultLlmIntegrationViewId,this.connections=0});
+    ProjectDto({this.accountViewId="",this.projectStatus,this.isActive,this.viewId="",this.name="",this.uniqueName="",this.hostLabel,this.apiHost,this.createdOn,this.description,this.marketingUrl,this.adminUrl,this.effectiveAdminUrl,this.defaultLanguage="",this.languages=const [],this.primaryRegion,this.additionalRegions,this.isMultiRegionEligible,this.brand,this.notificationSettings,this.allowedOrigins,this.emailClickTracking,this.maxUploadSizeMb,this.environmentAdminUrls,this.defaultExecutionIdentities,this.adminPortalServiceUserId,this.membershipAuthenticationFlows,this.aiChat,this.legalTermsMarkdown,this.legalPrivacyMarkdown,this.environments=const [],this.environmentRanks=const {},this.database,this.email,this.ai,this.membership,this.logging,this.serverEvents,this.push,this.scheduler,this.code,this.files,this.payments,this.sms,this.databaseEnabled,this.emailEnabled,this.membershipEnabled,this.loggingEnabled,this.serverEventsEnabled,this.pushEnabled,this.schedulerEnabled,this.codeEnabled,this.filesEnabled,this.paymentsEnabled,this.smsEnabled,this.defaultLlmIntegrationViewId,this.connections=0});
     ProjectDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -19520,6 +19544,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
         notificationSettings = JsonConverters.fromJson(json['notificationSettings'],'NotificationSettingsDto',context!);
         allowedOrigins = JsonConverters.fromJson(json['allowedOrigins'],'List<String>',context!);
         emailClickTracking = json['emailClickTracking'];
+        maxUploadSizeMb = json['maxUploadSizeMb'];
         environmentAdminUrls = JsonConverters.fromJson(json['environmentAdminUrls'],'List<ProjectEnvironmentAdminUrlDto>',context!);
         defaultExecutionIdentities = JsonConverters.fromJson(json['defaultExecutionIdentities'],'List<ProjectEnvironmentExecutionIdentityDto>',context!);
         adminPortalServiceUserId = json['adminPortalServiceUserId'];
@@ -19580,6 +19605,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
         'notificationSettings': JsonConverters.toJson(notificationSettings,'NotificationSettingsDto',context!),
         'allowedOrigins': JsonConverters.toJson(allowedOrigins,'List<String>',context!),
         'emailClickTracking': emailClickTracking,
+        'maxUploadSizeMb': maxUploadSizeMb,
         'environmentAdminUrls': JsonConverters.toJson(environmentAdminUrls,'List<ProjectEnvironmentAdminUrlDto>',context!),
         'defaultExecutionIdentities': JsonConverters.toJson(defaultExecutionIdentities,'List<ProjectEnvironmentExecutionIdentityDto>',context!),
         'adminPortalServiceUserId': adminPortalServiceUserId,
@@ -51274,6 +51300,38 @@ class SaveFilesTrigger extends SaveTrigger implements IReturn<IdResponse>, IConv
     TypeContext? context = _ctx;
 }
 
+/**
+* Changes the biggest file the project accepts, 1 to 5120 MB (500 MB until you change it). A bigger upload is refused when it is committed, and an import from a link stops at the limit.
+*/
+// @Route("/{version}/files/settings/max-upload-size", "PATCH")
+// @Api(Description="Changes the biggest file the project accepts, 1 to 5120 MB (500 MB until you change it). A bigger upload is refused when it is committed, and an import from a link stops at the limit.")
+class UpdateFilesMaxUploadSize extends CodeMashRequestBase implements IReturn<EmptyResponse>, IConvertible, IPatch
+{
+    /**
+    * The limit for one file, in MB: 1 to 5120.
+    */
+    // @ApiMember(Description="The limit for one file, in MB: 1 to 5120.", IsRequired=true)
+    int maxUploadSizeMb = 0;
+
+    UpdateFilesMaxUploadSize({this.maxUploadSizeMb=0});
+    UpdateFilesMaxUploadSize.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        maxUploadSizeMb = json['maxUploadSizeMb'] ?? 0;
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'maxUploadSizeMb': maxUploadSizeMb
+    });
+
+    createResponse() => EmptyResponse();
+    getResponseTypeName() => "EmptyResponse";
+    getTypeName() => "UpdateFilesMaxUploadSize";
+    TypeContext? context = _ctx;
+}
+
 // @Route("/{version}/files/integrations/{Id}", "DELETE")
 class DeleteFilesIntegrationRequest extends CodeMashRequestBase implements IReturn<EmptyResponse>, IConvertible, IDelete
 {
@@ -61309,9 +61367,9 @@ class RequestFileUploadLink extends CodeMashRequestBase implements IReturn<Reque
     String fileContentType = "";
 
     /**
-    * Optional. How long the link works, in seconds (default 15 minutes).
+    * Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).
     */
-    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).")
     int? expirationSeconds;
 
     RequestFileUploadLink({this.filesIntegrationId="",this.path="",this.fileContentType="",this.expirationSeconds});
@@ -66277,6 +66335,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'GetFilesTrigger': TypeInfo(TypeOf.Class, create:() => GetFilesTrigger()),
     'GetFilesTriggers': TypeInfo(TypeOf.Class, create:() => GetFilesTriggers()),
     'SaveFilesTrigger': TypeInfo(TypeOf.Class, create:() => SaveFilesTrigger()),
+    'UpdateFilesMaxUploadSize': TypeInfo(TypeOf.Class, create:() => UpdateFilesMaxUploadSize()),
     'DeleteFilesIntegrationRequest': TypeInfo(TypeOf.Class, create:() => DeleteFilesIntegrationRequest()),
     'DisableFilesIntegrationRequest': TypeInfo(TypeOf.Class, create:() => DisableFilesIntegrationRequest()),
     'EnableFilesIntegrationRequest': TypeInfo(TypeOf.Class, create:() => EnableFilesIntegrationRequest()),

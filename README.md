@@ -1397,6 +1397,14 @@ await hub.files.makeFolderPrivate(
 );
 ```
 
+The biggest file a project accepts is one setting for all its environments, 1 to
+5120 MB. A bigger upload is refused when it is committed. The current value is
+`maxUploadSizeMb` on the project; none means 500.
+
+```dart
+await hub.files.updateFilesMaxUploadSize(body: {'maxUploadSizeMb': 1024});
+```
+
 Reading a published file is the one call in this SDK that goes out with **no**
 credentials — the link has to work in an e-mail, in an `<img src>`, or in a
 browser on a stranger's phone. It answers with the raw bytes:

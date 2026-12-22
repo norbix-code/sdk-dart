@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:norbix/norbix_hub.dart';
 import 'package:test/test.dart';
 
@@ -144,6 +146,21 @@ void main() {
         query: {'filesIntegrationId': 'nbin_1', 'path': 'docs/a.pdf'},
       );
       expect(driver.lastRequest!.url.path, equals('/v3/files/item'));
+    });
+  });
+
+  group('hub.files — settings', () {
+    test('updateFilesMaxUploadSize sends the limit in the body', () async {
+      final driver = FakeHttpDriver();
+      await _client(driver)
+          .files
+          .updateFilesMaxUploadSize(body: {'maxUploadSizeMb': 1024});
+
+      final req = driver.lastRequest!;
+      expect(req.method, equals('PATCH'));
+      expect(req.url.path, equals('/v3/files/settings/max-upload-size'));
+      expect(req.url.query, isEmpty);
+      expect(jsonDecode(req.body!), equals({'maxUploadSizeMb': 1024}));
     });
   });
 }
