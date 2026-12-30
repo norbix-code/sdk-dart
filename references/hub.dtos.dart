@@ -19432,10 +19432,8 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
     ProjectAiSettingsDto? aiChat;
 
     // @DataMember
-    String? legalTermsMarkdown;
 
     // @DataMember
-    String? legalPrivacyMarkdown;
 
     // @DataMember
     List<String> environments = [];
@@ -19518,7 +19516,7 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
     // @DataMember
     int connections = 0;
 
-    ProjectDto({this.accountViewId="",this.projectStatus,this.isActive,this.viewId="",this.name="",this.uniqueName="",this.hostLabel,this.apiHost,this.createdOn,this.description,this.marketingUrl,this.adminUrl,this.effectiveAdminUrl,this.defaultLanguage="",this.languages=const [],this.primaryRegion,this.additionalRegions,this.isMultiRegionEligible,this.brand,this.notificationSettings,this.allowedOrigins,this.emailClickTracking,this.maxUploadSizeMb,this.environmentAdminUrls,this.defaultExecutionIdentities,this.adminPortalServiceUserId,this.membershipAuthenticationFlows,this.aiChat,this.legalTermsMarkdown,this.legalPrivacyMarkdown,this.environments=const [],this.environmentRanks=const {},this.database,this.email,this.ai,this.membership,this.logging,this.serverEvents,this.push,this.scheduler,this.code,this.files,this.payments,this.sms,this.databaseEnabled,this.emailEnabled,this.membershipEnabled,this.loggingEnabled,this.serverEventsEnabled,this.pushEnabled,this.schedulerEnabled,this.codeEnabled,this.filesEnabled,this.paymentsEnabled,this.smsEnabled,this.defaultLlmIntegrationViewId,this.connections=0});
+    ProjectDto({this.accountViewId="",this.projectStatus,this.isActive,this.viewId="",this.name="",this.uniqueName="",this.hostLabel,this.apiHost,this.createdOn,this.description,this.marketingUrl,this.adminUrl,this.effectiveAdminUrl,this.defaultLanguage="",this.languages=const [],this.primaryRegion,this.additionalRegions,this.isMultiRegionEligible,this.brand,this.notificationSettings,this.allowedOrigins,this.emailClickTracking,this.maxUploadSizeMb,this.environmentAdminUrls,this.defaultExecutionIdentities,this.adminPortalServiceUserId,this.membershipAuthenticationFlows,this.aiChat,this.environments=const [],this.environmentRanks=const {},this.database,this.email,this.ai,this.membership,this.logging,this.serverEvents,this.push,this.scheduler,this.code,this.files,this.payments,this.sms,this.databaseEnabled,this.emailEnabled,this.membershipEnabled,this.loggingEnabled,this.serverEventsEnabled,this.pushEnabled,this.schedulerEnabled,this.codeEnabled,this.filesEnabled,this.paymentsEnabled,this.smsEnabled,this.defaultLlmIntegrationViewId,this.connections=0});
     ProjectDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
 
     fromMap(Map<String, dynamic> json) {
@@ -19550,8 +19548,6 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
         adminPortalServiceUserId = json['adminPortalServiceUserId'];
         membershipAuthenticationFlows = JsonConverters.fromJson(json['membershipAuthenticationFlows'],'List<AuthenticationFlowSummaryDto>',context!);
         aiChat = JsonConverters.fromJson(json['aiChat'],'ProjectAiSettingsDto',context!);
-        legalTermsMarkdown = json['legalTermsMarkdown'];
-        legalPrivacyMarkdown = json['legalPrivacyMarkdown'];
         environments = JsonConverters.fromJson(json['environments'],'List<String>',context!) ?? [];
         environmentRanks = JsonConverters.fromJson(json['environmentRanks'],'Map<String,int?>',context!) ?? {};
         database = JsonConverters.fromJson(json['database'],'DatabaseDto',context!);
@@ -19611,8 +19607,6 @@ class ProjectDto implements IHasViewId, IBindableContract, IConvertible
         'adminPortalServiceUserId': adminPortalServiceUserId,
         'membershipAuthenticationFlows': JsonConverters.toJson(membershipAuthenticationFlows,'List<AuthenticationFlowSummaryDto>',context!),
         'aiChat': JsonConverters.toJson(aiChat,'ProjectAiSettingsDto',context!),
-        'legalTermsMarkdown': legalTermsMarkdown,
-        'legalPrivacyMarkdown': legalPrivacyMarkdown,
         'environments': JsonConverters.toJson(environments,'List<String>',context!),
         'environmentRanks': JsonConverters.toJson(environmentRanks,'Map<String,int?>',context!),
         'database': JsonConverters.toJson(database,'DatabaseDto',context!),
@@ -32182,35 +32176,6 @@ class PublicProjectConfigDto implements IConvertible
     TypeContext? context = _ctx;
 }
 
-class PublicLegalDocumentDto implements IConvertible
-{
-    String kind = "";
-    String? title;
-    String body = "";
-    bool? available;
-
-    PublicLegalDocumentDto({this.kind="",this.title,this.body="",this.available});
-    PublicLegalDocumentDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        kind = json['kind'] ?? "";
-        title = json['title'];
-        body = json['body'] ?? "";
-        available = json['available'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'kind': kind,
-        'title': title,
-        'body': body,
-        'available': available
-    };
-
-    getTypeName() => "PublicLegalDocumentDto";
-    TypeContext? context = _ctx;
-}
-
 // @DataContract
 class CheckTriggerExecutionIdentityResponse extends ResponseBase implements IConvertible
 {
@@ -42030,33 +41995,6 @@ class GetPublicProjectConfig extends RequestBase implements IReturn<PublicProjec
     TypeContext? context = _ctx;
 }
 
-// @Route("/{version}/public/projects/{ProjectId}/legal/{Kind}", "GET")
-class GetPublicProjectLegal extends RequestBase implements IReturn<PublicLegalDocumentDto>, IConvertible, IGet
-{
-    String? projectId;
-    String? kind;
-
-    GetPublicProjectLegal({this.projectId,this.kind});
-    GetPublicProjectLegal.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        super.fromMap(json);
-        projectId = json['projectId'];
-        kind = json['kind'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'projectId': projectId,
-        'kind': kind
-    });
-
-    createResponse() => PublicLegalDocumentDto();
-    getResponseTypeName() => "PublicLegalDocumentDto";
-    getTypeName() => "GetPublicProjectLegal";
-    TypeContext? context = _ctx;
-}
-
 /**
 * Check a trigger action's execution identity
 */
@@ -44680,46 +44618,6 @@ class CheckProjectLanguages extends CodeMashRequestBase implements IReturn<Check
     createResponse() => CheckProjectLanguagesResponse();
     getResponseTypeName() => "CheckProjectLanguagesResponse";
     getTypeName() => "CheckProjectLanguages";
-    TypeContext? context = _ctx;
-}
-
-/**
-* Updates the project's public legal documents (Terms & Conditions, Privacy Policy)
-*/
-// @Route("/{version}/account/projects/{projectId}/settings/legal", "PATCH")
-// @Api(Description="Updates the project's public legal documents (Terms & Conditions, Privacy Policy)")
-class UpdateProjectLegalDocuments extends CodeMashRequestBase implements IReturn<EmptyResponse>, IConvertible, IPatch
-{
-    /**
-    * Terms & Conditions document, Markdown. Null/empty clears it.
-    */
-    // @ApiMember(Description="Terms & Conditions document, Markdown. Null/empty clears it.")
-    String? termsMarkdown;
-
-    /**
-    * Privacy Policy document, Markdown. Null/empty clears it.
-    */
-    // @ApiMember(Description="Privacy Policy document, Markdown. Null/empty clears it.")
-    String? privacyMarkdown;
-
-    UpdateProjectLegalDocuments({this.termsMarkdown,this.privacyMarkdown});
-    UpdateProjectLegalDocuments.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        super.fromMap(json);
-        termsMarkdown = json['termsMarkdown'];
-        privacyMarkdown = json['privacyMarkdown'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'termsMarkdown': termsMarkdown,
-        'privacyMarkdown': privacyMarkdown
-    });
-
-    createResponse() => EmptyResponse();
-    getResponseTypeName() => "EmptyResponse";
-    getTypeName() => "UpdateProjectLegalDocuments";
     TypeContext? context = _ctx;
 }
 
@@ -65594,7 +65492,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'EchoResponse': TypeInfo(TypeOf.Class, create:() => EchoResponse()),
     'List<EchoRegionDto>': TypeInfo(TypeOf.Class, create:() => <EchoRegionDto>[]),
     'PublicProjectConfigDto': TypeInfo(TypeOf.Class, create:() => PublicProjectConfigDto()),
-    'PublicLegalDocumentDto': TypeInfo(TypeOf.Class, create:() => PublicLegalDocumentDto()),
     'CheckTriggerExecutionIdentityResponse': TypeInfo(TypeOf.Class, create:() => CheckTriggerExecutionIdentityResponse()),
     'List<ExecutionIdentityRefusalDto>': TypeInfo(TypeOf.Class, create:() => <ExecutionIdentityRefusalDto>[]),
     'GetTriggerDefinitionResponse': TypeInfo(TypeOf.Class, create:() => GetTriggerDefinitionResponse()),
@@ -66079,7 +65976,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'Echo': TypeInfo(TypeOf.Class, create:() => Echo()),
     'GetPublicProjectBrandAsset': TypeInfo(TypeOf.Class, create:() => GetPublicProjectBrandAsset()),
     'GetPublicProjectConfig': TypeInfo(TypeOf.Class, create:() => GetPublicProjectConfig()),
-    'GetPublicProjectLegal': TypeInfo(TypeOf.Class, create:() => GetPublicProjectLegal()),
     'CheckTriggerExecutionIdentityRequest': TypeInfo(TypeOf.Class, create:() => CheckTriggerExecutionIdentityRequest()),
     'GetTriggerDefinition': TypeInfo(TypeOf.Class, create:() => GetTriggerDefinition()),
     'GetTriggersNeedingAttention': TypeInfo(TypeOf.Class, create:() => GetTriggersNeedingAttention()),
@@ -66155,7 +66051,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'EnableProject': TypeInfo(TypeOf.Class, create:() => EnableProject()),
     'UpdateProjectLanguages': TypeInfo(TypeOf.Class, create:() => UpdateProjectLanguages()),
     'CheckProjectLanguages': TypeInfo(TypeOf.Class, create:() => CheckProjectLanguages()),
-    'UpdateProjectLegalDocuments': TypeInfo(TypeOf.Class, create:() => UpdateProjectLegalDocuments()),
     'UpdateProjectUrl': TypeInfo(TypeOf.Class, create:() => UpdateProjectUrl()),
     'UpdateProjectName': TypeInfo(TypeOf.Class, create:() => UpdateProjectName()),
     'UpdateProjectRegions': TypeInfo(TypeOf.Class, create:() => UpdateProjectRegions()),

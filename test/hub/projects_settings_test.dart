@@ -9,7 +9,7 @@ NorbixHub _client(FakeHttpDriver driver) => NorbixHub(
     );
 
 void main() {
-  group('projects — admin portal and legal settings', () {
+  group('projects — admin portal settings', () {
     test(
         'updateProjectAdminUrl sends PATCH /{version}/account/projects/{projectId}/settings/admin-url',
         () async {
@@ -19,17 +19,6 @@ void main() {
       expect(driver.lastRequest!.method, equals('PATCH'));
       expect(driver.lastRequest!.url.toString(),
           endsWith('/v3/account/projects/projectId_1/settings/admin-url'));
-      expect(driver.lastRequest!.headers['x-api-key'], equals('k'));
-    });
-    test(
-        'updateProjectLegalDocuments sends PATCH /{version}/account/projects/{projectId}/settings/legal',
-        () async {
-      final driver = FakeHttpDriver();
-      await _client(driver).projects.updateProjectLegalDocuments(
-          projectId: 'projectId_1', body: {'probe': 'value'});
-      expect(driver.lastRequest!.method, equals('PATCH'));
-      expect(driver.lastRequest!.url.toString(),
-          endsWith('/v3/account/projects/projectId_1/settings/legal'));
       expect(driver.lastRequest!.headers['x-api-key'], equals('k'));
     });
     test(
