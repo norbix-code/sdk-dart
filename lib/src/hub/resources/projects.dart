@@ -508,24 +508,6 @@ class ProjectsResource extends Resource {
     );
   }
 
-  /// `PATCH /{version}/account/projects/{projectId}/settings/legal`
-  ///
-  /// Save the project's terms and privacy texts. Body: `{'termsMarkdown': '...', 'privacyMarkdown': '...'}`.
-  Future<Object?> updateProjectLegalDocuments(
-      {required Object projectId,
-      Map<String, Object?>? query,
-      Object? body,
-      Map<String, String>? headers}) {
-    return transport.send(
-      route: '/{version}/account/projects/{projectId}/settings/legal',
-      method: 'PATCH',
-      query: query,
-      body: body,
-      headers: headers,
-      pathParams: <String, Object?>{'projectId': projectId},
-    );
-  }
-
   /// `GET /{version}/account/projects/{projectId}/admin-portal/structure`
   ///
   /// The admin portal's structure (collections, sections) for the project.

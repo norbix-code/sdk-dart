@@ -27,23 +27,4 @@ class PublicProjectsResource extends Resource {
     );
   }
 
-  /// `GET /{version}/public/projects/{ProjectId}/legal/{Kind}`
-  ///
-  /// One public legal document; [kind] is `terms` or `privacy`. When the project does not expose it, the answer has `available: false` — it never says why.
-  Future<Object?> getPublicProjectLegal(
-      {required Object projectId,
-      required Object kind,
-      Map<String, Object?>? query,
-      Object? body,
-      Map<String, String>? headers}) {
-    return transport.send(
-      route: '/{version}/public/projects/{ProjectId}/legal/{Kind}',
-      method: 'GET',
-      query: query,
-      body: body,
-      headers: headers,
-      pathParams: <String, Object?>{'ProjectId': projectId, 'Kind': kind},
-      authenticated: false,
-    );
-  }
 }

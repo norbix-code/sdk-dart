@@ -2359,17 +2359,8 @@ Project settings on `hub.projects`:
 | Method | Route |
 |--------|-------|
 | `updateProjectAdminUrl` | `PATCH /{version}/account/projects/{projectId}/settings/admin-url` |
-| `updateProjectLegalDocuments` | `PATCH /{version}/account/projects/{projectId}/settings/legal` |
 | `getAdminPortalStructure` | `GET /{version}/account/projects/{projectId}/admin-portal/structure` |
 | `assignAdminPortalServiceUser` | `PUT /{version}/account/projects/{projectId}/settings/admin-portal/service-user` |
-
-```dart
-await hub.projects.updateProjectLegalDocuments(
-  projectId: projectId,
-  body: {'termsMarkdown': '# Terms', 'privacyMarkdown': '# Privacy'},
-);
-// Saved documents, the brand and the sign-in settings are always public.
-```
 
 Public project routes on the API host, `api.publicProjects`. They need no
 sign-in and go out **without credentials**, even when the client has a key:
@@ -2377,13 +2368,6 @@ sign-in and go out **without credentials**, even when the client has a key:
 | Method | Route |
 |--------|-------|
 | `getPublicProjectConfig` | `GET /{version}/public/projects/{ProjectId}/config` |
-| `getPublicProjectLegal` | `GET /{version}/public/projects/{ProjectId}/legal/{Kind}` (`terms` or `privacy`) |
-
-```dart
-final terms = await NorbixApi().publicProjects
-    .getPublicProjectLegal(projectId: projectId, kind: 'terms');
-// {kind: terms, title: ..., body: <markdown>, available: true}
-```
 
 The developer MCP endpoint and AI service users on `hub.accounts`:
 

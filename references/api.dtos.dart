@@ -7276,35 +7276,6 @@ class PublicProjectConfigDto implements IConvertible
     TypeContext? context = _ctx;
 }
 
-class PublicLegalDocumentDto implements IConvertible
-{
-    String kind = "";
-    String? title;
-    String body = "";
-    bool? available;
-
-    PublicLegalDocumentDto({this.kind="",this.title,this.body="",this.available});
-    PublicLegalDocumentDto.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        kind = json['kind'] ?? "";
-        title = json['title'];
-        body = json['body'] ?? "";
-        available = json['available'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => {
-        'kind': kind,
-        'title': title,
-        'body': body,
-        'available': available
-    };
-
-    getTypeName() => "PublicLegalDocumentDto";
-    TypeContext? context = _ctx;
-}
-
 class ListEndUserChatAttachmentsResponse extends ResponseBase implements IConvertible
 {
     List<EndUserChatAttachment> attachments = [];
@@ -9969,33 +9940,6 @@ class GetPublicProjectConfig extends RequestBase implements IReturn<PublicProjec
     createResponse() => PublicProjectConfigDto();
     getResponseTypeName() => "PublicProjectConfigDto";
     getTypeName() => "GetPublicProjectConfig";
-    TypeContext? context = _ctx;
-}
-
-// @Route("/{version}/public/projects/{ProjectId}/legal/{Kind}", "GET")
-class GetPublicProjectLegal extends RequestBase implements IReturn<PublicLegalDocumentDto>, IConvertible, IGet
-{
-    String? projectId;
-    String? kind;
-
-    GetPublicProjectLegal({this.projectId,this.kind});
-    GetPublicProjectLegal.fromJson(Map<String, dynamic> json) { fromMap(json); }
-
-    fromMap(Map<String, dynamic> json) {
-        super.fromMap(json);
-        projectId = json['projectId'];
-        kind = json['kind'];
-        return this;
-    }
-
-    Map<String, dynamic> toJson() => super.toJson()..addAll({
-        'projectId': projectId,
-        'kind': kind
-    });
-
-    createResponse() => PublicLegalDocumentDto();
-    getResponseTypeName() => "PublicLegalDocumentDto";
-    getTypeName() => "GetPublicProjectLegal";
     TypeContext? context = _ctx;
 }
 
@@ -19395,7 +19339,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'EchoResponse': TypeInfo(TypeOf.Class, create:() => EchoResponse()),
     'List<EchoRegionDto>': TypeInfo(TypeOf.Class, create:() => <EchoRegionDto>[]),
     'PublicProjectConfigDto': TypeInfo(TypeOf.Class, create:() => PublicProjectConfigDto()),
-    'PublicLegalDocumentDto': TypeInfo(TypeOf.Class, create:() => PublicLegalDocumentDto()),
     'ListEndUserChatAttachmentsResponse': TypeInfo(TypeOf.Class, create:() => ListEndUserChatAttachmentsResponse()),
     'List<EndUserChatAttachment>': TypeInfo(TypeOf.Class, create:() => <EndUserChatAttachment>[]),
     'ListEndUserChatMemoryResponse': TypeInfo(TypeOf.Class, create:() => ListEndUserChatMemoryResponse()),
@@ -19535,7 +19478,6 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'Echo': TypeInfo(TypeOf.Class, create:() => Echo()),
     'GetPublicProjectBrandAsset': TypeInfo(TypeOf.Class, create:() => GetPublicProjectBrandAsset()),
     'GetPublicProjectConfig': TypeInfo(TypeOf.Class, create:() => GetPublicProjectConfig()),
-    'GetPublicProjectLegal': TypeInfo(TypeOf.Class, create:() => GetPublicProjectLegal()),
     'UploadEndUserChatAttachmentRequest': TypeInfo(TypeOf.Class, create:() => UploadEndUserChatAttachmentRequest()),
     'ListEndUserChatAttachmentsRequest': TypeInfo(TypeOf.Class, create:() => ListEndUserChatAttachmentsRequest()),
     'DeleteEndUserChatAttachmentRequest': TypeInfo(TypeOf.Class, create:() => DeleteEndUserChatAttachmentRequest()),
