@@ -541,7 +541,9 @@ out. Refusals throw a `NorbixError`: `CM-ERRORS-MEMBERSHIP-063` (the token is
 not valid — `meta.Reason` says why: signature, issuer, audience, expiry,
 nonce, already used; or a provider with no ID token), `-049` (the provider is
 not offered in this environment), `-054` (refused: `email_in_use`,
-`invite_only`, `user_blocked`, …).
+`invite_only`, `user_blocked`, …), `-068` (409: the e-mail already has a
+password account — read it with `socialMergeRequiredOf(e)` and finish with
+`mergeSocialSignIn`, see [The merge step](#the-merge-step)).
 
 ### Flutter, the browser way (`flutter_web_auth_2`)
 
@@ -584,8 +586,10 @@ Future<void> signInWithGitHub() async {
   switch (result) {
     case SocialSignedIn(:final bearerToken):
       api.setBearerToken(bearerToken); // the SDK does not store it
+    case SocialMergeRequired():
+      await mergeWithPassword(result); // see "The merge step" below
     case SocialSignInError(:final error):
-      showError(error); // access_denied, email_in_use, invite_only, …
+      showError(error); // access_denied, invite_only, user_blocked, …
     case SocialLinkCode() || SocialNoReturn():
       break; // not a sign-in answer
   }
@@ -631,9 +635,12 @@ its own browser):
 - `users.completeSocialSignIn(callbackUrl, codeVerifier:, env:)` →
   `SocialSignedIn` (`bearerToken`, `userId`, `displayName`, `expiresAt`,
   `credentialVersion`, `response`) after the exchange; or, with no call made,
-  `SocialSignInError` (`error=…`), `SocialLinkCode` (`intent=link`: finish it
-  with `users.linkIdentity`) or `SocialNoReturn`. Give it the same `env` as
-  the start: the code is only found in that environment.
+  `SocialMergeRequired` (`error=merge_required&ticket=…`: the `ticket`, the
+  masked `email`, and the `codeVerifier` / `env` you passed handed back —
+  finish with `users.mergeSocialSignIn`), `SocialSignInError` (any other
+  `error=…`), `SocialLinkCode` (`intent=link`: finish it with
+  `users.linkIdentity`) or `SocialNoReturn`. Give it the same `env` as the
+  start: the code is only found in that environment.
 - `parseSocialReturn(url)` reads a callback (app scheme, https or a bare
   query) without a call.
 
@@ -658,6 +665,8 @@ the PKCE verifier in `sessionStorage` (`package:web`), not in memory.
 ### Errors on the app page
 
 `error=` is one of: `access_denied` (or another provider error),
+`merge_required` (with `provider`, `ticket` and a masked `email`: the e-mail
+already has a password account — [The merge step](#the-merge-step)),
 `email_in_use`, `invite_only`, `user_blocked`, `state_mismatch` (the callback
 came back in another browser, or the cookie was lost), `return_url_not_allowed`,
 `provider_not_available`, `integration_not_configured`, `provider_error`,
@@ -665,6 +674,85 @@ came back in another browser, or the cookie was lost), `return_url_not_allowed`,
 JSON errors at the start: `CM-ERRORS-MEMBERSHIP-052` (no `returnUrl` and the
 environment has no Admin Portal, or `returnUrl` refused with no portal to
 send the error to), `-059` (the PKCE challenge is not S256).
+
+### The merge step
+
+A person signs up with e-mail + password in a project that does not verify
+e-mails, then presses "Continue with Google" with the same e-mail. Instead of
+a dead end (`email_in_use`), the gateway answers **`merge_required`** with a
+short-lived ticket. Ask for the existing account's password once and call
+`mergeSocialSignIn`: the e-mail is verified, the provider is linked, and the
+person is signed in — the same `SocialSignedIn` as any social sign-in.
+Providers: `google`, `apple`, `facebook`, `github`.
+
+The answer comes in two shapes, and the SDK reads both:
+
+- **Browser way** — the return page gets
+  `?error=merge_required&provider=google&ticket=…&email=o%2A%2A%2A%40example.com`
+  (no code). `completeSocialSignIn` (and `parseSocialReturn`) answers a
+  `SocialMergeRequired` — `provider`, `ticket`, masked `email`, and the
+  `codeVerifier` / `env` you passed, handed back so the merge can send them.
+  No call is made.
+- **Native way** — `signInWithIdToken` (and the exchange) throws a
+  `NorbixError`, HTTP 409 `CM-ERRORS-MEMBERSHIP-068`. `socialMergeRequiredOf(e)`
+  reads it into the same `SocialMergeRequired` (plus the gateway's `message`
+  and `nextStep`), or gives `null` for any other error.
+
+```dart
+// Browser way: the merge answer comes back as a value.
+Future<void> mergeWithPassword(SocialMergeRequired merge) async {
+  final password = await askPassword(merge.email); // "o***@example.com"
+  final result = await api.users.mergeSocialSignIn(merge.provider,
+      ticket: merge.ticket,
+      password: password,
+      codeVerifier: merge.codeVerifier, // the start's PKCE verifier, kept for you
+      env: merge.env);
+  api.setBearerToken(result.bearerToken);
+}
+
+// Native way: the merge answer is the error the sign-in threw.
+Future<void> signInWithGoogleOrMerge(String idToken) async {
+  try {
+    final result = await api.users.signInWithIdToken('google', idToken: idToken);
+    api.setBearerToken(result.bearerToken);
+  } on NorbixError catch (e) {
+    final merge = socialMergeRequiredOf(e);
+    if (merge == null) rethrow;
+    final password = await askPassword(merge.email);
+    final result = await api.users.mergeSocialSignIn(merge.provider,
+        ticket: merge.ticket, password: password); // no verifier: native
+    api.setBearerToken(result.bearerToken);
+  }
+}
+```
+
+`users.mergeSocialSignIn(provider, ticket:, password:, codeVerifier:, env:)`
+→ `POST /v3/membership/auth/social/{provider}/merge` → `SocialSignedIn`.
+Sends no credentials; the password goes as typed; a blank `codeVerifier` is
+left out. `codeVerifier` is required when the browser start sent a PKCE
+challenge and must be left out after a native id-token sign-in — a wrong or
+missing one spends the ticket. The ticket is short-lived and allows 5
+password tries; keep it in memory only (`SocialMergeRequired.toString()`
+never prints it).
+
+`SocialMergeRequired` is a `SocialSignInError` with `error` `merge_required`,
+so an older `switch` over `completeSocialSignIn`'s answer keeps compiling and
+shows the reason; match `SocialMergeRequired` **before** `SocialSignInError`
+to handle the merge.
+
+Refusals of the merge throw, as every call does (each carries
+`context.Reason` and `context.NextStep`):
+
+- `CM-ERRORS-MEMBERSHIP-069` (401, `wrong_password`) — `socialMergeAttemptsLeft(e)`
+  reads `context.AttemptsLeft` (`4`…`0`); each wrong try also counts toward
+  the account's own lockout, and at `0` the ticket is spent.
+- `-070` (400, `ticket_invalid`) — unknown, used up, expired, another
+  provider, or a wrong / missing `codeVerifier`; the ticket is spent: start
+  the sign-in again.
+- `-054` (400, `account_locked` or `user_blocked`, after the password was
+  checked).
+- An older gateway does not know the route (404, `NorbixNotFoundError`) and
+  keeps answering `email_in_use`.
 
 ### The calls one by one
 

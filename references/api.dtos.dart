@@ -11855,6 +11855,78 @@ class SignInWithSocialIdTokenRequest extends CodeMashRequestBase implements IRet
 /**
 * Membership
 */
+// Hand-added from the gateway (branch feat/social-merge-step, MergeSocialSignInService);
+// the next regeneration from the gateway replaces this block.
+// @Route("/{version}/membership/auth/social/{Provider}/merge", "POST")
+// @Api(Description="Membership")
+// @DataContract
+class MergeSocialSignInRequest extends CodeMashRequestBase implements IReturn<SocialSignInTokenResponse>, IConvertible, IPost
+{
+    /**
+    * google, apple, facebook or github — the provider that answered merge_required.
+    */
+    // @DataMember
+    // @ApiMember(Description="google, apple, facebook or github — the provider that answered merge_required.", IsRequired=true)
+    String provider = "";
+
+    /**
+    * The ticket of the merge_required answer (context.Ticket of CM-ERRORS-MEMBERSHIP-068, or ticket= on the return page). Short-lived; 5 password tries.
+    */
+    // @DataMember
+    // @ApiMember(Description="The ticket of the merge_required answer (context.Ticket of CM-ERRORS-MEMBERSHIP-068, or ticket= on the return page). Short-lived; 5 password tries.", IsRequired=true)
+    String ticket = "";
+
+    /**
+    * The existing account's password.
+    */
+    // @DataMember
+    // @ApiMember(Description="The existing account's password.", IsRequired=true)
+    String password = "";
+
+    /**
+    * The PKCE verifier of a web start (required when the start had a codeChallenge; leave out for a native id-token sign-in). Wrong or missing: CM-ERRORS-MEMBERSHIP-070 and the ticket is spent.
+    */
+    // @DataMember
+    // @ApiMember(Description="The PKCE verifier of a web start (required when the start had a codeChallenge; leave out for a native id-token sign-in). Wrong or missing: CM-ERRORS-MEMBERSHIP-070 and the ticket is spent.")
+    String? codeVerifier;
+
+    /**
+    * How the sign-in ends: token (default), session or browserSession — as on the exchange. Unknown: CM-ERRORS-MEMBERSHIP-065 (the ticket is not touched).
+    */
+    // @DataMember
+    // @ApiMember(Description="How the sign-in ends: token (default), session or browserSession — as on the exchange. Unknown: CM-ERRORS-MEMBERSHIP-065 (the ticket is not touched).")
+    String? mode;
+
+    MergeSocialSignInRequest({this.provider="",this.ticket="",this.password="",this.codeVerifier,this.mode});
+    MergeSocialSignInRequest.fromJson(Map<String, dynamic> json) { fromMap(json); }
+
+    fromMap(Map<String, dynamic> json) {
+        super.fromMap(json);
+        provider = json['provider'] ?? "";
+        ticket = json['ticket'] ?? "";
+        password = json['password'] ?? "";
+        codeVerifier = json['codeVerifier'];
+        mode = json['mode'];
+        return this;
+    }
+
+    Map<String, dynamic> toJson() => super.toJson()..addAll({
+        'provider': provider,
+        'ticket': ticket,
+        'password': password,
+        'codeVerifier': codeVerifier,
+        'mode': mode
+    });
+
+    createResponse() => SocialSignInTokenResponse();
+    getResponseTypeName() => "SocialSignInTokenResponse";
+    getTypeName() => "MergeSocialSignInRequest";
+    TypeContext? context = _ctx;
+}
+
+/**
+* Membership
+*/
 // @Route("/{version}/membership/auth/unblock", "PATCH")
 // @Api(Description="Membership")
 // @DataContract
@@ -19523,6 +19595,7 @@ TypeContext _ctx = TypeContext(library: 'localhost', types: <String, TypeInfo> {
     'SocialSignInCallbackRequest': TypeInfo(TypeOf.Class, create:() => SocialSignInCallbackRequest()),
     'ExchangeSocialSignInCodeRequest': TypeInfo(TypeOf.Class, create:() => ExchangeSocialSignInCodeRequest()),
     'SignInWithSocialIdTokenRequest': TypeInfo(TypeOf.Class, create:() => SignInWithSocialIdTokenRequest()),
+    'MergeSocialSignInRequest': TypeInfo(TypeOf.Class, create:() => MergeSocialSignInRequest()),
     'UnblockUserRequest': TypeInfo(TypeOf.Class, create:() => UnblockUserRequest()),
     'UnsubscribeContactRequest': TypeInfo(TypeOf.Class, create:() => UnsubscribeContactRequest()),
     'UpdateUserRequest': TypeInfo(TypeOf.Class, create:() => UpdateUserRequest()),
