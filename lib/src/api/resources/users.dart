@@ -262,7 +262,9 @@ class UsersResource extends Resource {
   /// `api.setBearerToken(result.bearerToken)`. A refusal throws, as every
   /// call does: CM-ERRORS-MEMBERSHIP-063 (token not valid, `meta.Reason`),
   /// -049 (provider not offered), -054 (refused: `email_in_use`,
-  /// `invite_only`, …).
+  /// `invite_only`, …), -068 (409: the e-mail already has a password account
+  /// — read it with `socialMergeRequiredOf(e)` and finish with
+  /// [mergeSocialSignIn]).
   ///
   /// Hand-written.
   Future<SocialSignedIn> signInWithIdToken(String provider,
@@ -304,7 +306,10 @@ class UsersResource extends Resource {
   /// [callbackUrl] is the [Uri] or [String] the auth session answered (or
   /// only its query). In this order:
   ///
-  /// 1. `error=…` → [SocialSignInError], no call;
+  /// 1. `error=merge_required&ticket=…` → [SocialMergeRequired] carrying the
+  ///    [codeVerifier] and [env] you passed, no call — ask for the password
+  ///    and finish with [mergeSocialSignIn]; any other `error=…` →
+  ///    [SocialSignInError], no call;
   /// 2. `intent=link` → [SocialLinkCode], no call (an exchange would use the
   ///    link code up) — finish it with [linkIdentity];
   /// 3. no `code` or no `provider` → [SocialNoReturn], no call;
@@ -330,6 +335,9 @@ class UsersResource extends Resource {
         signIn = answer;
       case SocialLinkCode():
         return answer;
+      // Before SocialSignInError: a merge keeps the verifier of the start.
+      case SocialMergeRequired():
+        return answer.withStart(codeVerifier: codeVerifier, env: env);
       case SocialSignInError():
         return answer;
       case SocialNoReturn():
@@ -348,6 +356,66 @@ class UsersResource extends Resource {
       authenticated: false,
     );
     return _signedIn(signIn.provider, response, 'the social sign-in exchange');
+  }
+
+  /// `POST /{version}/membership/auth/social/{Provider}/merge` — the merge
+  /// step of a social sign-in: the e-mail the provider gave already belongs
+  /// to a password account of this project, and the sign-in answered
+  /// `merge_required` with a [ticket] (a [SocialMergeRequired] from
+  /// [completeSocialSignIn], or `socialMergeRequiredOf(e)` on the error
+  /// [signInWithIdToken] threw). Send the ticket with that account's
+  /// [password]: the e-mail is verified, the provider is linked, the person
+  /// is signed in. Same answer as the exchange, as [SocialSignedIn].
+  ///
+  /// - [provider]: google, apple, facebook or github — the one that answered.
+  /// - [ticket]: short-lived, 5 password tries; each wrong try also counts
+  ///   toward the account's own lockout.
+  /// - [password]: the existing account's password, sent as typed.
+  /// - [codeVerifier]: the PKCE verifier of a browser start
+  ///   ([SocialMergeRequired.codeVerifier]) — required when the start sent a
+  ///   challenge; leave it out after a native id-token sign-in. A wrong or
+  ///   missing one spends the ticket. Blank is left out.
+  /// - [env]: the same env as the sign-in ([SocialMergeRequired.env]).
+  ///
+  /// Sends no credentials. The SDK does not store the token: call
+  /// `api.setBearerToken(result.bearerToken)`. A refusal throws, as every
+  /// call does: CM-ERRORS-MEMBERSHIP-069 (401, wrong password —
+  /// `socialMergeAttemptsLeft(e)` reads `context.AttemptsLeft`; at 0 the
+  /// ticket is spent), -070 (400, the ticket is unknown, used up, expired,
+  /// for another provider, or the verifier is wrong: start the sign-in
+  /// again), -054 (`account_locked`, `user_blocked`). An older gateway
+  /// answers 404 and keeps refusing the sign-in with `email_in_use`.
+  ///
+  /// Hand-written.
+  Future<SocialSignedIn> mergeSocialSignIn(String provider,
+      {required String ticket,
+      required String password,
+      String? codeVerifier,
+      String? env,
+      Map<String, String>? headers}) async {
+    if (ticket.trim().isEmpty) {
+      throw ArgumentError.value(ticket, 'ticket',
+          'the ticket of the merge_required answer (SocialMergeRequired.ticket)');
+    }
+    if (password.isEmpty) {
+      throw ArgumentError.value(
+          password, 'password', "the existing account's password");
+    }
+    final response = await transport.send(
+      route: '/{version}/membership/auth/social/{Provider}/merge',
+      method: 'POST',
+      body: <String, Object?>{
+        'ticket': ticket,
+        'password': password,
+        if (codeVerifier != null && codeVerifier.trim().isNotEmpty)
+          'codeVerifier': codeVerifier,
+      },
+      headers: headers,
+      pathParams: <String, Object?>{'Provider': provider},
+      env: env,
+      authenticated: false,
+    );
+    return _signedIn(provider, response, 'the social sign-in merge');
   }
 
   static SocialSignedIn _signedIn(
